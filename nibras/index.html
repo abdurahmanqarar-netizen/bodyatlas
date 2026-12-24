@@ -2,45 +2,154 @@
 <html lang="ps" dir="rtl">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="preload" href="BahijJanna-Bold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="BahijJanna-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#003040" />
-    <link rel="apple-touch-icon" href="logo-480.png" />
-    <link rel="icon" href="logo-480.png" />
     <title>د النبراس خبري پوسټر جوړوونکی · Al-Nibras News Poster Maker</title>
+    <link rel="preload" href="BahijJanna-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="BahijJanna-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="hark.css" />
     <link rel="stylesheet" href="hark-hero.css" />
     <style>
       @font-face { font-family: "Bahij Janna"; font-weight: 400; font-style: normal; font-display: block; src: url(BahijJanna-Regular.woff2) format("woff2"); }
       @font-face { font-family: "Bahij Janna"; font-weight: 700; font-style: normal; font-display: block; src: url(BahijJanna-Bold.woff2) format("woff2"); }
 
-      html, body { background: #003040; }
+      html, body { background: #002630; height: 100%; overflow: hidden; overscroll-behavior: none; }
       .x-app {
-        --x-navy: #003040; --x-deep: #004050; --x-teal: #208090; --x-cyan: #20B0C0; --x-flame: #F57220;
+        --x-navy: #003040; --x-deep: #004050; --x-teal: #208090; --x-cyan: #20B0C0; --x-flame: #F57220; --x-ink: #002630;
         font-family: "Bahij Janna", var(--sans);
         color: #fff;
         direction: rtl;
-        max-width: 560px;
-        margin: 0 auto;
-        padding: 16px 16px 40px;
-        display: grid;
-        gap: 16px;
+        position: fixed;
+        inset: 0;
+        height: 100vh;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--x-ink);
       }
       .x-app * { font-family: inherit; }
-      .x-top { display: flex; align-items: center; gap: 12px; padding: 4px 2px; }
-      .x-top img { height: 56px; width: auto; }
-      .x-top h1 { font-weight: 700; font-size: 20px; line-height: 1.5; margin: 0; color: #fff; }
-      .x-top p { margin: 0; font-size: 13px; color: rgba(255,255,255,.72); font-weight: 400; }
 
-      .x-panel {
-        background: var(--x-deep);
-        border: 1px solid rgba(32,176,192,.22);
-        border-radius: var(--r-l);
-        padding: 16px;
-        display: grid;
-        gap: 14px;
+      /* top bar */
+      .x-bar {
+        flex: none;
+        height: 48px;
+        padding: env(safe-area-inset-top) 12px 0 6px;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        background: var(--x-navy);
+        border-bottom: 1px solid rgba(32,176,192,.18);
       }
+      .x-brand { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 700; font-size: 17px; line-height: 1; color: #fff; }
+      .x-brand img { height: 30px; width: auto; }
+      .x-iconbtn {
+        width: var(--tap); height: var(--tap);
+        display: grid; place-items: center;
+        border: 0; border-radius: var(--r-s);
+        background: #C4520C; color: #fff; cursor: pointer;
+      }
+      .x-iconbtn:active { transform: translateY(1px); }
+      .x-iconbtn--plain { background: transparent; border: 1px solid rgba(255,255,255,.25); }
+
+      /* poster stage */
+      .x-stage {
+        flex: 1 1 0;
+        min-height: 0;
+        position: relative;
+        display: flex; align-items: center; justify-content: center;
+        padding: 12px;
+        background: var(--x-ink);
+        overflow: hidden;
+      }
+      .x-stage canvas {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 8px;
+        box-shadow: 0 10px 28px rgba(0,0,0,.45);
+        background: var(--x-deep);
+      }
+      .x-stage canvas.is-draggable { touch-action: none; cursor: grab; }
+      .x-stage canvas.is-draggable:active { cursor: grabbing; }
+      .x-toast {
+        position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+        max-width: calc(100% - 32px);
+        margin: 0; padding: 8px 14px;
+        border-radius: var(--r-pill);
+        background: rgba(0,48,64,.94); border: 1px solid rgba(245,114,32,.5);
+        font-size: 13px; line-height: 1.6; text-align: center; color: #fff;
+      }
+
+      /* tool panel */
+      .x-tray {
+        flex: none;
+        max-height: 38vh;
+        max-height: 38dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: var(--x-deep);
+        border-top: 1px solid rgba(32,176,192,.25);
+        border-radius: var(--r-m) var(--r-m) 0 0;
+        padding: 14px 16px;
+      }
+
+      /* bottom nav */
+      .x-nav {
+        flex: none;
+        display: flex;
+        overflow-x: auto;
+        scrollbar-width: none;
+        background: var(--x-navy);
+        border-top: 1px solid rgba(32,176,192,.18);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .x-nav::-webkit-scrollbar { display: none; }
+      .x-nav button {
+        flex: 1 0 64px;
+        position: relative;
+        min-height: 58px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        padding: 6px 4px 8px;
+        border: 0; background: transparent;
+        color: rgba(255,255,255,.72);
+        font-weight: 700; font-size: 12px; line-height: 1.2;
+        cursor: pointer;
+      }
+      .x-nav button[aria-pressed="true"] { color: var(--x-cyan); }
+      .x-nav button[aria-pressed="true"]::after {
+        content: ""; position: absolute; bottom: 4px; left: 28%; right: 28%;
+        height: 3px; border-radius: 3px; background: var(--x-flame);
+      }
+      .x-nav button:focus-visible { outline: 2px solid var(--x-cyan); outline-offset: -4px; }
+
+      /* download sheet */
+      .x-sheet {
+        position: fixed; inset: 0; z-index: 50;
+        display: flex; align-items: flex-end; justify-content: center;
+        background: rgba(0,20,26,.62);
+      }
+      .x-sheet__card {
+        width: 100%; max-width: 560px;
+        max-height: 88vh; max-height: 88dvh;
+        overflow-y: auto;
+        box-sizing: border-box;
+        display: grid; gap: 10px;
+        padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+        background: var(--x-deep);
+        border-radius: var(--r-l) var(--r-l) 0 0;
+        border-top: 1px solid rgba(245,114,32,.45);
+      }
+      .x-sheet__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .x-sheet__head h2 { font-weight: 700; font-size: 16px; color: #fff; }
+      .x-sheet p.x-note { margin: 0; font-weight: 700; font-size: 14px; line-height: 1.7; text-align: center; color: #fff; }
+      .x-sheet img {
+        width: auto; max-width: 100%; max-height: 52vh; max-height: 52dvh;
+        margin: 0 auto; display: block; border-radius: var(--r-s);
+        -webkit-touch-callout: default; user-select: auto;
+      }
+      .x-status { margin: 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.75); min-height: 1.5em; }
+
+      /* controls */
+      .x-pane { display: grid; gap: 14px; }
       .x-field { display: grid; gap: 6px; }
       .x-label { font-weight: 700; font-size: 15px; color: #fff; display: flex; justify-content: space-between; align-items: center; }
       .x-label small { font-weight: 400; font-size: 12px; color: rgba(255,255,255,.65); }
@@ -62,11 +171,10 @@
       }
       .x-input::placeholder { color: rgba(255,255,255,.45); }
       .x-input:focus { border-color: var(--x-cyan); box-shadow: 0 0 0 3px rgba(32,176,192,.25); }
-      textarea.x-input { resize: vertical; min-height: 104px; font-weight: 700; }
+      textarea.x-input { resize: none; min-height: 84px; font-weight: 700; }
       .x-row { display: flex; gap: 8px; align-items: stretch; }
       .x-row .x-input { flex: 1; min-width: 0; }
       .x-date { color-scheme: dark; direction: ltr; text-align: left; }
-      #date-opts[hidden] { display: none; }
 
       .x-upload {
         position: relative;
@@ -74,7 +182,7 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
-        min-height: 72px;
+        min-height: 64px;
         border: 2px dashed rgba(32,176,192,.6);
         border-radius: var(--r-m);
         background: #0a4a5a;
@@ -90,6 +198,7 @@
       .x-upload svg { flex: none; }
       .x-upload.is-set { border-style: solid; border-color: var(--x-cyan); }
       .x-upload__name { font-weight: 400; font-size: 13px; color: rgba(255,255,255,.7); display: block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .x-upload--sm { min-height: 56px; font-size: 15px; }
 
       .x-ghost {
         min-height: var(--tap);
@@ -106,6 +215,7 @@
       .x-ghost:active { background: rgba(255,255,255,.08); }
 
       .x-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--x-navy); padding: 4px; border-radius: var(--r-s); }
+      .x-seg--2 { grid-template-columns: repeat(2, 1fr); }
       .x-seg button {
         min-height: var(--tap);
         border: 0;
@@ -121,48 +231,7 @@
       .x-seg button small { display: block; font-weight: 400; font-size: 12px; direction: ltr; opacity: .75; }
       .x-seg button[aria-pressed="true"] { background: var(--x-teal); color: #fff; }
 
-      .x-preview { display: grid; gap: 8px; }
-      .x-preview canvas {
-        width: 100%;
-        height: auto;
-        display: block;
-        border-radius: var(--r-m);
-        box-shadow: 0 12px 32px rgba(0,0,0,.35);
-        background: var(--x-deep);
-      }
-
-      .x-actions { display: grid; gap: 8px; }
-      .x-primary {
-        min-height: 56px;
-        border: 0;
-        border-radius: var(--r-pill);
-        background: #C4520C;
-        color: #fff;
-        font-weight: 700;
-        font-size: 18px;
-        cursor: pointer;
-        display: flex; align-items: center; justify-content: center; gap: 10px;
-        box-shadow: 0 6px 18px rgba(245,114,32,.35);
-      }
-      .x-primary:active { transform: translateY(1px); }
-      .x-secondary {
-        min-height: 50px;
-        border-radius: var(--r-pill);
-        border: 1px solid var(--x-cyan);
-        background: transparent;
-        color: #fff;
-        font-weight: 700;
-        font-size: 16px;
-        cursor: pointer;
-      }
-      .x-status { margin: 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.75); min-height: 1.5em; }
-
-      .x-out { display: grid; gap: 8px; background: var(--x-deep); border-radius: var(--r-l); padding: 12px; border: 1px solid rgba(245,114,32,.4); }
-      .x-out[hidden] { display: none; }
-      .x-out p { margin: 0; font-weight: 700; font-size: 14px; line-height: 1.7; text-align: center; color: #fff; }
-      .x-out img { width: 100%; height: auto; display: block; border-radius: var(--r-s); -webkit-touch-callout: default; user-select: auto; }
       .x-hidden { display: none; }
-      .x-upload--sm { min-height: 56px; font-size: 15px; }
       .x-btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
       .x-btnrow .x-ghost { flex: 1; }
       .x-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--tap); }
@@ -185,9 +254,6 @@
       .x-switch:focus-visible { outline: 2px solid var(--x-cyan); outline-offset: 2px; border-radius: var(--r-s); }
 
       .x-app [hidden] { display: none !important; }
-      .x-seg--2 { grid-template-columns: repeat(2, 1fr); }
-      .x-tabs button { font-size: 16px; }
-      .x-pane { display: grid; gap: 14px; }
       .x-sizer { display: flex; align-items: center; gap: 8px; direction: ltr; }
       .x-sizer .x-ghost { flex: none; font-size: 16px; }
       .x-sizer .x-ghost:disabled { opacity: .4; cursor: default; }
@@ -203,47 +269,131 @@
       .x-slot { display: grid; gap: 8px; }
       .x-slot + .x-slot { border-top: 1px solid rgba(32,176,192,.22); padding-top: 14px; }
       .x-hint { margin: 0; font-size: 12px; line-height: 1.7; text-align: center; color: rgba(255,255,255,.7); }
-      .x-preview canvas.is-draggable { touch-action: none; cursor: grab; }
-      .x-preview canvas.is-draggable:active { cursor: grabbing; }
     </style>
   </head>
   <body>
     <div class="page" id="top">
       <main class="x-app">
-        <header class="x-top">
-          <img id="brand-logo" src="logo-480.png" alt="النبراس" />
-          <div>
-            <h1>د النبراس خبري پوسټر جوړوونکی</h1>
-            <p>سرلیک، ځای او انځور ورکړئ؛ پوسټر پخپله جوړېږي.</p>
-          </div>
+        <header class="x-bar">
+          <p class="x-brand"><img id="brand-logo" src="logo-480.png" alt="" />النبراس</p>
+          <button type="button" class="x-iconbtn" id="download" aria-label="پوسټر ښکته کړه">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+          </button>
         </header>
 
-        <section class="x-panel" aria-label="د پوسټر معلومات">
-          <div class="x-seg x-tabs" role="group" aria-label="برخې">
-            <button type="button" data-tab="text" aria-pressed="true">متن</button>
-            <button type="button" data-tab="photo" aria-pressed="false">انځور</button>
-            <button type="button" data-tab="logo" aria-pressed="false">لوګو</button>
-          </div>
+        <section class="x-stage" id="stage" aria-label="د پوسټر بڼه">
+          <canvas id="poster" width="1080" height="1080" role="img" aria-label="د خبري پوسټر بڼه"></canvas>
+          <p class="x-toast" id="toast" role="status" hidden></p>
+        </section>
 
+        <section class="x-tray" id="tray" aria-label="وسایل">
           <div class="x-pane" id="pane-text">
-          <div class="x-field">
-            <label class="x-label" for="headline">سرلیک</label>
-            <textarea id="headline" class="x-input" rows="3" placeholder="د خبر سرلیک دلته ولیکئ…"></textarea>
-          </div>
-          <div class="x-field">
-            <span class="x-label" id="hsize-label">د خط اندازه</span>
-            <div class="x-sizer" role="group" aria-labelledby="hsize-label">
-              <button type="button" class="x-ghost" id="hsize-down" aria-label="کوچنی خط">A−</button>
-              <span class="x-readout" id="hsize-val" aria-live="polite">۱۰۰٪</span>
-              <button type="button" class="x-ghost" id="hsize-up" aria-label="لوی خط">A+</button>
-              <button type="button" class="x-ghost" id="hsize-reset">اصلي</button>
+            <div class="x-field">
+              <label class="x-label" for="headline">سرلیک</label>
+              <textarea id="headline" class="x-input" rows="3" placeholder="د خبر سرلیک دلته ولیکئ…"></textarea>
+            </div>
+            <div class="x-field">
+              <label class="x-label" for="place">ځای</label>
+              <input id="place" class="x-input" type="text" placeholder="کابل" autocomplete="off" />
             </div>
           </div>
-          <div class="x-field">
-            <label class="x-label" for="place">ځای</label>
-            <input id="place" class="x-input" type="text" placeholder="کابل" autocomplete="off" />
+
+          <div class="x-pane" id="pane-type" hidden>
+            <div class="x-field">
+              <span class="x-label" id="hsize-label">د خط اندازه</span>
+              <div class="x-sizer" role="group" aria-labelledby="hsize-label">
+                <button type="button" class="x-ghost" id="hsize-down" aria-label="کوچنی خط">A−</button>
+                <span class="x-readout" id="hsize-val" aria-live="polite">۱۰۰٪</span>
+                <button type="button" class="x-ghost" id="hsize-up" aria-label="لوی خط">A+</button>
+                <button type="button" class="x-ghost" id="hsize-reset">اصلي</button>
+              </div>
+            </div>
+            <div class="x-toggle-row">
+              <span class="x-label" id="tag-label">تازه خبر تڼۍ</span>
+              <button type="button" class="x-switch" id="tag-toggle" role="switch" aria-checked="true" aria-labelledby="tag-label">
+                <span class="x-switch__state" id="tag-state">ON</span>
+                <span class="x-switch__track" aria-hidden="true"></span>
+              </button>
+            </div>
           </div>
-          <div class="x-field">
+
+          <div class="x-pane" id="pane-photo" hidden>
+            <div class="x-field">
+              <span class="x-label">انځورونه</span>
+              <div class="x-seg x-seg--2" role="group" aria-label="د انځورونو شمېر">
+                <button type="button" data-layout="1" aria-pressed="true">یو انځور</button>
+                <button type="button" data-layout="2" aria-pressed="false">دوه انځوره</button>
+              </div>
+              <div class="x-seg x-seg--2" id="split-seg" role="group" aria-label="د وېش بڼه" hidden>
+                <button type="button" data-split="h" aria-pressed="true">ښي-کیڼ</button>
+                <button type="button" data-split="v" aria-pressed="false">پورته-ښکته</button>
+              </div>
+            </div>
+            <div class="x-slot" id="slot-0" data-slot="0">
+              <span class="x-label"><span id="slot-title-0">انځور</span> <small id="slot-where-0"></small></span>
+              <label class="x-upload" id="upload-0">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#20B0C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>
+                <span><span id="upload-text-0">انځور وټاکئ</span><span class="x-upload__name" id="upload-name-0"></span></span>
+                <input id="photo-0" type="file" accept="image/*" aria-label="لومړی انځور" />
+              </label>
+              <div class="x-adjust" id="adjust-0" hidden>
+                <label class="x-label" for="zoom-0">زووم <small id="zoom-val-0">۱۰۰٪</small></label>
+                <input type="range" class="x-range" id="zoom-0" min="100" max="300" step="1" value="100" />
+                <span class="x-label">ځای</span>
+                <div class="x-pad" role="group" aria-label="انځور وخوځوه">
+                  <button type="button" class="x-ghost" data-move="-1,0" aria-label="کیڼ لوري ته">←</button>
+                  <button type="button" class="x-ghost" data-move="1,0" aria-label="ښي لوري ته">→</button>
+                  <button type="button" class="x-ghost" data-move="0,-1" aria-label="پورته">↑</button>
+                  <button type="button" class="x-ghost" data-move="0,1" aria-label="ښکته">↓</button>
+                </div>
+                <div class="x-btnrow">
+                  <button type="button" class="x-ghost" data-reset>بیا تنظیم</button>
+                  <button type="button" class="x-ghost" data-clear>انځور لرې کړه</button>
+                </div>
+              </div>
+            </div>
+            <div class="x-slot" id="slot-1" data-slot="1" hidden>
+              <span class="x-label"><span>دوهم انځور</span> <small id="slot-where-1">کیڼ اړخ</small></span>
+              <label class="x-upload" id="upload-1">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#20B0C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>
+                <span><span id="upload-text-1">انځور وټاکئ</span><span class="x-upload__name" id="upload-name-1"></span></span>
+                <input id="photo-1" type="file" accept="image/*" aria-label="دوهم انځور" />
+              </label>
+              <div class="x-adjust" id="adjust-1" hidden>
+                <label class="x-label" for="zoom-1">زووم <small id="zoom-val-1">۱۰۰٪</small></label>
+                <input type="range" class="x-range" id="zoom-1" min="100" max="300" step="1" value="100" />
+                <span class="x-label">ځای</span>
+                <div class="x-pad" role="group" aria-label="انځور وخوځوه">
+                  <button type="button" class="x-ghost" data-move="-1,0" aria-label="کیڼ لوري ته">←</button>
+                  <button type="button" class="x-ghost" data-move="1,0" aria-label="ښي لوري ته">→</button>
+                  <button type="button" class="x-ghost" data-move="0,-1" aria-label="پورته">↑</button>
+                  <button type="button" class="x-ghost" data-move="0,1" aria-label="ښکته">↓</button>
+                </div>
+                <div class="x-btnrow">
+                  <button type="button" class="x-ghost" data-reset>بیا تنظیم</button>
+                  <button type="button" class="x-ghost" data-clear>انځور لرې کړه</button>
+                </div>
+              </div>
+            </div>
+            <p class="x-hint">په پوسټر کې انځور په ګوته کش کړئ؛ په دوو ګوتو یې لوی او کوچنی کړئ.</p>
+          </div>
+
+          <div class="x-pane" id="pane-logo" hidden>
+            <div class="x-field">
+              <span class="x-label">لوګو <small>اختیاري</small></span>
+              <label class="x-upload x-upload--sm" id="logo-upload">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#20B0C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                <span><span id="logo-text">لوګو وټاکئ</span><span class="x-upload__name" id="logo-name"></span></span>
+                <input id="logo-file" type="file" accept="image/*" aria-label="لوګو" />
+              </label>
+              <div class="x-btnrow">
+                <button type="button" class="x-ghost" id="logo-brand">د النبراس لوګو</button>
+                <button type="button" class="x-ghost x-hidden" id="logo-clear">لوګو لرې کړه</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="x-pane" id="pane-date" hidden>
             <div class="x-toggle-row">
               <span class="x-label" id="date-on-label">نېټه وښیه</span>
               <button type="button" class="x-switch" id="date-toggle" role="switch" aria-checked="true" aria-labelledby="date-on-label">
@@ -265,119 +415,53 @@
               <p class="x-hint" id="date-preview" aria-live="polite"></p>
             </div>
           </div>
-          <div class="x-field">
-            <div class="x-toggle-row">
-              <span class="x-label" id="tag-label">تازه خبر تڼۍ</span>
-              <button type="button" class="x-switch" id="tag-toggle" role="switch" aria-checked="true" aria-labelledby="tag-label">
-                <span class="x-switch__state" id="tag-state">ON</span>
-                <span class="x-switch__track" aria-hidden="true"></span>
+
+          <div class="x-pane" id="pane-size" hidden>
+            <div class="x-field">
+              <span class="x-label">کچه</span>
+              <div class="x-seg" role="group" aria-label="د پوسټر کچه">
+                <button type="button" data-size="square" aria-pressed="true">مربع<small>1080×1080</small></button>
+                <button type="button" data-size="portrait" aria-pressed="false">عمودي<small>1080×1350</small></button>
+                <button type="button" data-size="story" aria-pressed="false">سټوري<small>1080×1920</small></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <nav class="x-nav" aria-label="وسایل">
+          <button type="button" data-tool="text" aria-pressed="true" aria-controls="tray">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M12 6v13M9 19h6"/></svg>متن
+          </button>
+          <button type="button" data-tool="type" aria-pressed="false" aria-controls="tray">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19L8 6l5 13M5 14.5h6M15 19l3-8 3 8M16 16.5h4"/></svg>خط
+          </button>
+          <button type="button" data-tool="photo" aria-pressed="false" aria-controls="tray">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>انځور
+          </button>
+          <button type="button" data-tool="logo" aria-pressed="false" aria-controls="tray">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.6-3.4 7.9-8 9-4.6-1.1-8-4.4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>لوګو
+          </button>
+          <button type="button" data-tool="date" aria-pressed="false" aria-controls="tray">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>نېټه
+          </button>
+          <button type="button" data-tool="size" aria-pressed="false" aria-controls="tray">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>کچه
+          </button>
+        </nav>
+
+        <div class="x-sheet" id="out" hidden>
+          <div class="x-sheet__card" role="dialog" aria-modal="true" aria-labelledby="out-title">
+            <div class="x-sheet__head">
+              <h2 id="out-title">ستاسو پوسټر</h2>
+              <button type="button" class="x-iconbtn x-iconbtn--plain" id="out-close" aria-label="بندول">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
               </button>
             </div>
-          </div>
-          </div>
-
-          <div class="x-pane" id="pane-photo" hidden>
-          <div class="x-field">
-            <span class="x-label">انځورونه</span>
-            <div class="x-seg x-seg--2" role="group" aria-label="د انځورونو شمېر">
-              <button type="button" data-layout="1" aria-pressed="true">یو انځور</button>
-              <button type="button" data-layout="2" aria-pressed="false">دوه انځوره</button>
-            </div>
-            <div class="x-seg x-seg--2" id="split-seg" role="group" aria-label="د وېش بڼه" hidden>
-              <button type="button" data-split="h" aria-pressed="true">ښي-کیڼ</button>
-              <button type="button" data-split="v" aria-pressed="false">پورته-ښکته</button>
-            </div>
-          </div>
-          <div class="x-slot" id="slot-0" data-slot="0">
-            <span class="x-label"><span id="slot-title-0">انځور</span> <small id="slot-where-0"></small></span>
-            <label class="x-upload" id="upload-0">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#20B0C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>
-              <span><span id="upload-text-0">انځور وټاکئ</span><span class="x-upload__name" id="upload-name-0"></span></span>
-              <input id="photo-0" type="file" accept="image/*" aria-label="لومړی انځور" />
-            </label>
-            <div class="x-adjust" id="adjust-0" hidden>
-              <label class="x-label" for="zoom-0">زووم <small id="zoom-val-0">۱۰۰٪</small></label>
-              <input type="range" class="x-range" id="zoom-0" min="100" max="300" step="1" value="100" />
-              <span class="x-label">ځای</span>
-              <div class="x-pad" role="group" aria-label="انځور وخوځوه">
-                <button type="button" class="x-ghost" data-move="-1,0" aria-label="کیڼ لوري ته">←</button>
-                <button type="button" class="x-ghost" data-move="1,0" aria-label="ښي لوري ته">→</button>
-                <button type="button" class="x-ghost" data-move="0,-1" aria-label="پورته">↑</button>
-                <button type="button" class="x-ghost" data-move="0,1" aria-label="ښکته">↓</button>
-              </div>
-              <div class="x-btnrow">
-                <button type="button" class="x-ghost" data-reset>بیا تنظیم</button>
-                <button type="button" class="x-ghost" data-clear>انځور لرې کړه</button>
-              </div>
-            </div>
-          </div>
-          <div class="x-slot" id="slot-1" data-slot="1" hidden>
-            <span class="x-label"><span>دوهم انځور</span> <small id="slot-where-1">کیڼ اړخ</small></span>
-            <label class="x-upload" id="upload-1">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#20B0C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>
-              <span><span id="upload-text-1">انځور وټاکئ</span><span class="x-upload__name" id="upload-name-1"></span></span>
-              <input id="photo-1" type="file" accept="image/*" aria-label="دوهم انځور" />
-            </label>
-            <div class="x-adjust" id="adjust-1" hidden>
-              <label class="x-label" for="zoom-1">زووم <small id="zoom-val-1">۱۰۰٪</small></label>
-              <input type="range" class="x-range" id="zoom-1" min="100" max="300" step="1" value="100" />
-              <span class="x-label">ځای</span>
-              <div class="x-pad" role="group" aria-label="انځور وخوځوه">
-                <button type="button" class="x-ghost" data-move="-1,0" aria-label="کیڼ لوري ته">←</button>
-                <button type="button" class="x-ghost" data-move="1,0" aria-label="ښي لوري ته">→</button>
-                <button type="button" class="x-ghost" data-move="0,-1" aria-label="پورته">↑</button>
-                <button type="button" class="x-ghost" data-move="0,1" aria-label="ښکته">↓</button>
-              </div>
-              <div class="x-btnrow">
-                <button type="button" class="x-ghost" data-reset>بیا تنظیم</button>
-                <button type="button" class="x-ghost" data-clear>انځور لرې کړه</button>
-              </div>
-            </div>
-          </div>
-          <p class="x-hint">په پوسټر کې انځور په ګوته کش کړئ؛ په دوو ګوتو یې لوی او کوچنی کړئ.</p>
-          </div>
-
-          <div class="x-pane" id="pane-logo" hidden>
-          <div class="x-field">
-            <span class="x-label">لوګو <small>اختیاري</small></span>
-            <label class="x-upload x-upload--sm" id="logo-upload">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#20B0C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-              <span><span id="logo-text">لوګو وټاکئ</span><span class="x-upload__name" id="logo-name"></span></span>
-              <input id="logo-file" type="file" accept="image/*" aria-label="لوګو" />
-            </label>
-            <div class="x-btnrow">
-              <button type="button" class="x-ghost" id="logo-brand">د النبراس لوګو</button>
-              <button type="button" class="x-ghost x-hidden" id="logo-clear">لوګو لرې کړه</button>
-            </div>
-          </div>
-          </div>
-
-          <div class="x-field">
-            <span class="x-label">کچه</span>
-            <div class="x-seg" role="group" aria-label="د پوسټر کچه">
-              <button type="button" data-size="square" aria-pressed="true">مربع<small>1080×1080</small></button>
-              <button type="button" data-size="portrait" aria-pressed="false">عمودي<small>1080×1350</small></button>
-              <button type="button" data-size="story" aria-pressed="false">سټوري<small>1080×1920</small></button>
-            </div>
-          </div>
-        </section>
-
-        <section class="x-preview" aria-label="د پوسټر بڼه">
-          <canvas id="poster" width="1080" height="1080" role="img" aria-label="د خبري پوسټر بڼه"></canvas>
-        </section>
-
-        <section class="x-actions">
-          <button type="button" class="x-primary" id="download">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-            پوسټر ښکته کړه
-          </button>
-          <button type="button" class="x-secondary x-hidden" id="share">شریکول</button>
-          <p class="x-status" id="status" role="status"></p>
-          <div class="x-out" id="out" hidden>
-            <p>که ډاونلوډ ونه شو، په انځور ګوته ونیسئ او Save image کېکاږئ</p>
+            <p class="x-status" id="status" role="status"></p>
+            <p class="x-note">که ډاونلوډ ونه شو، په انځور ګوته ونیسئ او Save image کېکاږئ</p>
             <img id="out-img" alt="جوړ شوی خبري پوسټر" width="1" height="1" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
           </div>
-        </section>
+        </div>
       </main>
     </div>
     <script src="hark.js"></script>
@@ -389,10 +473,34 @@
         var FONT = '"Bahij Janna"';
         var cv = $("poster"), ctx = cv.getContext("2d");
         var brandLogo = $("brand-logo");
+        var stage = $("stage");
         function blankSlot() { return { img: null, name: "", zoom: 1, px: 0, py: 0 }; }
         var state = { size: "square", logo: null, tag: true, hScale: 1, layout: 1, split: "h", photos: [blankSlot(), blankSlot()] };
         var FOOT_H = 100;
         function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+        // fit the poster preview inside the stage, keeping its aspect ratio
+        function fit() {
+          var cs = getComputedStyle(stage);
+          var aw = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          var ah = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+          if (aw <= 0 || ah <= 0) return;
+          var s = Math.min(aw / cv.width, ah / cv.height);
+          cv.style.width = Math.floor(cv.width * s) + "px";
+          cv.style.height = Math.floor(cv.height * s) + "px";
+        }
+        if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
+        window.addEventListener("resize", fit);
+        fit();
+
+        var toastTimer = null;
+        function toast(t) {
+          var el = $("toast");
+          el.textContent = t;
+          el.hidden = false;
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { el.hidden = true; }, 3500);
+        }
         // photo areas: one photo fills the poster; two share the area above the footer
         function slotRects(W, H) {
           if (state.layout === 1) return [{ x: 0, y: 0, w: W, h: H }];
@@ -524,8 +632,10 @@
         function draw() {
           queued = false;
           var W = SIZES[state.size][0], H = SIZES[state.size][1];
+          var resized = cv.width !== W || cv.height !== H;
           if (cv.width !== W) cv.width = W;
           if (cv.height !== H) cv.height = H;
+          if (resized) fit();
           ctx.setTransform(1, 0, 0, 1, 0, 0);
           ctx.direction = "rtl";
           ctx.textBaseline = "alphabetic";
@@ -643,10 +753,10 @@
           var raw = $("headline").value.trim();
           var text = raw || "د خبر سرلیک دلته ښکاري";
           var maxS = state.size === "story" ? 112 : state.size === "portrait" ? 104 : 96;
-          var fit = fitHeadline(text, W - M * 2, maxS, 40);
-          var s = fit.size, lines = fit.lines;
+          var fit2 = fitHeadline(text, W - M * 2, maxS, 40);
+          var s = fit2.size, lines = fit2.lines;
           if (state.hScale !== 1) {
-            s = Math.max(20, Math.round(fit.size * state.hScale));
+            s = Math.max(20, Math.round(fit2.size * state.hScale));
             ctx.font = "700 " + s + "px " + FONT;
             lines = wrap(text, W - M * 2);
           }
@@ -722,14 +832,46 @@
           queued = true;
           ready.then(function () { requestAnimationFrame(draw); });
         }
-
+        // download sheet
         function exportUrl() { return cv.toDataURL("image/png"); }
         function renderOut() {
-          try { $("out-img").src = exportUrl(); $("out").hidden = false; outShown = true; }
+          $("out").hidden = false;
+          outShown = true;
+          try { $("out-img").src = exportUrl(); }
           catch (e) { status("انځور جوړ نه شو، بیا هڅه وکړئ."); }
         }
         function status(t) { $("status").textContent = t; }
+        function openSheet(t) { status(t); renderOut(); $("out-close").focus(); }
+        function closeSheet() {
+          $("out").hidden = true;
+          outShown = false;
+          clearTimeout(outTimer);
+          $("download").focus();
+        }
+        $("out-close").addEventListener("click", closeSheet);
+        $("out").addEventListener("click", function (e) { if (e.target === this) closeSheet(); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("out").hidden) closeSheet(); });
         function fileName() { return "al-nibras-" + new Date().toISOString().slice(0, 10) + "-" + Date.now().toString().slice(-5) + ".png"; }
+
+        // bottom nav: one tool open at a time; tapping the open tool collapses it
+        var TOOLS = ["text", "type", "photo", "logo", "date", "size"];
+        var current = "text";
+        function openTool(t) {
+          current = t;
+          document.querySelectorAll("button[data-tool]").forEach(function (o) {
+            o.setAttribute("aria-pressed", String(o.getAttribute("data-tool") === t));
+          });
+          TOOLS.forEach(function (n) { $("pane-" + n).hidden = n !== t; });
+          $("tray").hidden = !t;
+          $("tray").scrollTop = 0;
+          fit();
+        }
+        document.querySelectorAll("button[data-tool]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var t = b.getAttribute("data-tool");
+            openTool(current === t ? null : t);
+          });
+        });
 
         ["headline", "place"].forEach(function (id) { $(id).addEventListener("input", schedule); });
         function syncDate() { $("date-preview").textContent = dateLine(); schedule(); }
@@ -760,15 +902,6 @@
             state.size = b.getAttribute("data-size");
             pressGroup("button[data-size]", b);
             schedule();
-          });
-        });
-
-        // tabs
-        document.querySelectorAll("button[data-tab]").forEach(function (b) {
-          b.addEventListener("click", function () {
-            var t = b.getAttribute("data-tab");
-            pressGroup("button[data-tab]", b);
-            ["text", "photo", "logo"].forEach(function (n) { $("pane-" + n).hidden = n !== t; });
           });
         });
 
@@ -845,7 +978,7 @@
               syncSlot(i);
               schedule();
             };
-            im.onerror = function () { status("دا انځور پرانیستل نه شو، بل انځور وټاکئ."); };
+            im.onerror = function () { toast("دا انځور پرانیستل نه شو، بل انځور وټاکئ."); };
             im.src = URL.createObjectURL(f);
           });
           $("zoom-" + i).addEventListener("input", function () {
@@ -945,7 +1078,7 @@
           if (!f) return;
           var im = new Image();
           im.onload = function () { setLogo(im, f.name); };
-          im.onerror = function () { status("دا لوګو پرانیستل نه شو، بل انځور وټاکئ."); };
+          im.onerror = function () { toast("دا لوګو پرانیستل نه شو، بل انځور وټاکئ."); };
           im.src = URL.createObjectURL(f);
         });
         $("logo-brand").addEventListener("click", function () {
@@ -965,71 +1098,51 @@
           schedule();
         });
 
-        function plainDownload(blob) {
+        // phones share the PNG file; everything else downloads it
+        var shareFiles = false;
+        try {
+          var probe = new File([new Blob(["x"], { type: "image/png" })], "p.png", { type: "image/png" });
+          var phone = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+          shareFiles = !!(phone && navigator.share && navigator.canShare && navigator.canShare({ files: [probe] }));
+        } catch (e) {}
+
+        function anchorDownload(blob) {
           var u = URL.createObjectURL(blob);
           var a = document.createElement("a");
-          a.href = u; a.download = fileName();
-          document.body.appendChild(a); a.click(); a.remove();
+          a.href = u;
+          a.download = fileName();
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
           setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+          openSheet("پوسټر چمتو دی. که ډاونلوډ پیل نه شو، لاندې انځور خوندي کړئ.");
         }
+
         $("download").addEventListener("click", function () {
+          var btn = this;
+          btn.disabled = true;
           ready.then(function () {
             draw();
-            renderOut();
-            var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-            if (mobile && navigator.canShare) {
-              cv.toBlob(function (blob) {
-                if (!blob) return;
-                var file = new File([blob], fileName(), { type: "image/png" });
-                if (navigator.canShare({ files: [file] })) {
-                  navigator.share({ files: [file], title: "النبراس" }).then(function () {
-                    status("پوسټر چمتو دی.");
-                  }).catch(function () {
-                    status("که خوندي نه شو، لاندې انځور ته ګوته ونیسئ او Save image کېکاږئ.");
-                  });
-                } else { plainDownload(blob); }
-              }, "image/png");
-              return;
-            }
             try {
               cv.toBlob(function (blob) {
-                if (!blob) return;
-                var u = URL.createObjectURL(blob);
-                var a = document.createElement("a");
-                a.href = u;
-                a.download = fileName();
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
-                status("پوسټر چمتو دی. که ډاونلوډ پیل نه شو، لاندې انځور خوندي کړئ.");
+                btn.disabled = false;
+                if (!blob) { openSheet("لاندې انځور ته ګوته ونیسئ او خوندي یې کړئ."); return; }
+                if (shareFiles) {
+                  var file = new File([blob], fileName(), { type: "image/png" });
+                  navigator.share({ files: [file], title: "النبراس" }).catch(function (err) {
+                    if (err && err.name === "AbortError") return;
+                    openSheet("شریکول ونه شول؛ لاندې انځور ته ګوته ونیسئ او خوندي یې کړئ.");
+                  });
+                  return;
+                }
+                anchorDownload(blob);
               }, "image/png");
             } catch (e) {
-              status("لاندې انځور ته ګوته ونیسئ او خوندي یې کړئ.");
+              btn.disabled = false;
+              openSheet("لاندې انځور ته ګوته ونیسئ او خوندي یې کړئ.");
             }
           });
         });
-
-        // native share where supported
-        try {
-          var probe = new File([new Blob(["x"], { type: "image/png" })], "p.png", { type: "image/png" });
-          if (navigator.canShare && navigator.canShare({ files: [probe] })) {
-            $("share").classList.remove("x-hidden");
-            $("share").addEventListener("click", function () {
-              ready.then(function () {
-                draw();
-                cv.toBlob(function (blob) {
-                  if (!blob) return;
-                  var file = new File([blob], fileName(), { type: "image/png" });
-                  navigator.share({ files: [file], title: "النبراس" }).catch(function () {
-                    renderOut();
-                    status("شریکول ونه شول؛ لاندې انځور خوندي کړئ.");
-                  });
-                }, "image/png");
-              });
-            });
-          }
-        } catch (e) {}
 
         schedule();
       })();
