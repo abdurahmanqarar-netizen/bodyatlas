@@ -434,6 +434,29 @@
                 <button type="button" class="x-ghost x-hidden" id="logo-clear">لوګو لرې کړه</button>
               </div>
             </div>
+            <div class="x-field">
+              <span class="x-label" id="lsize-label">د لوګو اندازه</span>
+              <div class="x-sizer" role="group" aria-labelledby="lsize-label">
+                <button type="button" class="x-ghost" id="lsize-down" aria-label="کوچنی لوګو">A−</button>
+                <span class="x-readout" id="lsize-val" aria-live="polite">۱۰۰٪</span>
+                <button type="button" class="x-ghost" id="lsize-up" aria-label="لوی لوګو">A+</button>
+                <button type="button" class="x-ghost" id="lsize-reset">اصلي</button>
+              </div>
+              <input type="range" class="x-range" id="lsize-range" min="40" max="250" step="1" value="100" aria-labelledby="lsize-label" />
+            </div>
+            <div class="x-field">
+              <span class="x-label">د لوګو ځای</span>
+              <div class="x-pad" role="group" aria-label="لوګو وخوځوه">
+                <button type="button" class="x-ghost" data-lmove="-1,0" aria-label="کیڼ لوري ته">←</button>
+                <button type="button" class="x-ghost" data-lmove="1,0" aria-label="ښي لوري ته">→</button>
+                <button type="button" class="x-ghost" data-lmove="0,-1" aria-label="پورته">↑</button>
+                <button type="button" class="x-ghost" data-lmove="0,1" aria-label="ښکته">↓</button>
+              </div>
+              <div class="x-btnrow">
+                <button type="button" class="x-ghost" id="lpos-reset">بیا تنظیم</button>
+              </div>
+            </div>
+            <p class="x-hint">په پوسټر کې لوګو په ګوته کش کړئ؛ په دوو ګوتو یې لوی او کوچنی کړئ.</p>
           </div>
 
           <div class="x-pane" id="pane-date" hidden>
@@ -529,7 +552,7 @@
         var brandLogo = $("brand-logo");
         var stage = $("stage");
         function blankSlot() { return { img: null, name: "", zoom: 1, px: 0, py: 0 }; }
-        var state = { hColor: "", eColor: "", template: "classic", size: "square", logo: null, tag: true, decor: true, hScale: 1, layout: 1, split: "h", photos: [blankSlot(), blankSlot()] };
+        var state = { hColor: "", eColor: "", template: "classic", size: "square", logo: null, tag: true, decor: true, hScale: 1, logoScale: 1, logoDx: 0, logoDy: 0, logoRect: null, layout: 1, split: "h", photos: [blankSlot(), blankSlot()] };
         var FOOT_H = 100;
         function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -758,14 +781,27 @@
           });
         }
         // logo contained in a box, nothing behind it; returns drawn height
-        function drawLogoBox(x, y, boxW, boxH, align) {
+        // the template's default rect, scaled about its centre and offset by the user, kept inside the poster;
+        // returns the drawn bottom measured from y (so callers place content under the real logo)
+        function drawLogoBox(x, y, boxW, boxH, align, vcenter) {
           var logo = state.logo;
+          state.logoRect = null;
           if (!(logo && logo.naturalWidth && logo.naturalHeight)) return 0;
+          var W = cv.width, H = cv.height;
           var ls = Math.min(boxW / logo.naturalWidth, boxH / logo.naturalHeight);
-          var dw = Math.round(logo.naturalWidth * ls), dh = Math.round(logo.naturalHeight * ls);
+          var dw = logo.naturalWidth * ls, dh = logo.naturalHeight * ls;
           var lx = align === "center" ? x + (boxW - dw) / 2 : align === "right" ? x + boxW - dw : x;
-          ctx.drawImage(logo, lx, y, dw, dh);
-          return dh;
+          var ly = vcenter ? y + (boxH - dh) / 2 : y;
+          var s = state.logoScale, cx = lx + dw / 2, cy = ly + dh / 2;
+          var sw = dw * s, sh = dh * s;
+          if (sw > W) { sh *= W / sw; sw = W; }
+          if (sh > H) { sw *= H / sh; sh = H; }
+          var nx = clamp(cx - sw / 2 + state.logoDx * W, 0, W - sw);
+          var ny = clamp(cy - sh / 2 + state.logoDy * H, 0, H - sh);
+          nx = Math.round(nx); ny = Math.round(ny); sw = Math.round(sw); sh = Math.round(sh);
+          ctx.drawImage(logo, nx, ny, sw, sh);
+          state.logoRect = { x: nx, y: ny, w: sw, h: sh, bx: cx - sw / 2, by: cy - sh / 2 };
+          return Math.max(1, ny + sh - y);
         }
         function footStrip(W, H, FOOT) {
           ctx.fillStyle = "#004050";
@@ -1308,6 +1344,7 @@
           ctx.textBaseline = "alphabetic";
           ctx.globalAlpha = 1;
           var T = state.template;
+          state.logoRect = null;
           (T === "half" ? drawHalfPanel : T === "breaking" ? drawBreaking : T === "banner" ? drawBanner : T === "flame" ? drawFlame : drawClassic)(W, H);
           if (outShown) {
             clearTimeout(outTimer);
@@ -1439,15 +1476,9 @@
 
           // logo, top right
           var lh2 = Math.round(W * 0.17), ly = 44;
-          var logo = state.logo;
-          if (logo && logo.naturalWidth && logo.naturalHeight) {
-            // contain inside a box, aspect ratio kept, anchored top right
-            var boxW = Math.round(W * 0.32), boxH = lh2;
-            var ls = Math.min(boxW / logo.naturalWidth, boxH / logo.naturalHeight);
-            var dw2 = Math.round(logo.naturalWidth * ls), dh2 = Math.round(logo.naturalHeight * ls);
-            var lx = right - dw2 + 6, ly2 = ly + Math.round((boxH - dh2) / 2);
-            ctx.drawImage(logo, lx, ly2, dw2, dh2);
-          }
+          // contain inside a box, aspect ratio kept, anchored top right
+          var boxW = Math.round(W * 0.32);
+          drawLogoBox(right + 6 - boxW, ly, boxW, lh2, "right", true);
 
           // tag pill, top left
           if (state.tag) {
@@ -1572,7 +1603,7 @@
 
         // photos
         function syncDrag() {
-          var any = false;
+          var any = !!state.logo;
           for (var i = 0; i < state.layout; i++) if (state.photos[i].img) any = true;
           cv.classList.toggle("is-draggable", any);
         }
@@ -1675,23 +1706,37 @@
           var k = Object.keys(ptrs), a = ptrs[k[0]], b = ptrs[k[1]];
           return Math.hypot(a.x - b.x, a.y - b.y) || 1;
         }
+        function onLogo(pt) {
+          var r = state.logoRect, m = 12;
+          return !!(state.logo && r && pt.x >= r.x - m && pt.x <= r.x + r.w + m && pt.y >= r.y - m && pt.y <= r.y + r.h + m);
+        }
         cv.addEventListener("pointerdown", function (e) {
           var pt = toCanvas(e);
           if (!drag) {
-            var i = slotAt(pt);
-            if (i < 0) return;
-            drag = { slot: i, pinch: null };
+            if (onLogo(pt)) drag = { logo: true, pinch: null };
+            else {
+              var i = slotAt(pt);
+              if (i < 0) return;
+              drag = { slot: i, pinch: null };
+            }
           }
           ptrs[e.pointerId] = pt;
           try { cv.setPointerCapture(e.pointerId); } catch (_) {}
           e.preventDefault();
-          if (Object.keys(ptrs).length === 2) drag.pinch = { d: pinchDist(), z: state.photos[drag.slot].zoom };
+          if (Object.keys(ptrs).length === 2) drag.pinch = { d: pinchDist(), z: drag.logo ? state.logoScale : state.photos[drag.slot].zoom };
         });
         cv.addEventListener("pointermove", function (e) {
           if (!drag || !ptrs[e.pointerId]) return;
           e.preventDefault();
           var pt = toCanvas(e), prev = ptrs[e.pointerId];
           ptrs[e.pointerId] = pt;
+          if (drag.logo) {
+            if (!state.logo) return;
+            var nl = Object.keys(ptrs).length;
+            if (nl >= 2 && drag.pinch) setLogoScale(drag.pinch.z * pinchDist() / drag.pinch.d, true);
+            else if (nl === 1) moveLogo((pt.x - prev.x) / cv.width, (pt.y - prev.y) / cv.height);
+            return;
+          }
           var n = Object.keys(ptrs).length, p = state.photos[drag.slot];
           if (!p.img) return;
           if (n >= 2 && drag.pinch) {
@@ -1724,8 +1769,47 @@
           $("logo-text").textContent = on ? "لوګو بدل کړه" : "لوګو وټاکئ";
           $("logo-name").textContent = name || "";
           $("logo-clear").classList.toggle("x-hidden", !on);
+          syncDrag();
           schedule();
         }
+        // logo size and position, relative to each template's default rect
+        function syncLogoSize() {
+          var pc = Math.round(state.logoScale * 100);
+          $("lsize-val").textContent = fa(pc) + "٪";
+          $("lsize-range").value = pc;
+          $("lsize-down").disabled = state.logoScale <= 0.4 + 1e-6;
+          $("lsize-up").disabled = state.logoScale >= 2.5 - 1e-6;
+        }
+        function clampLogoPos() {
+          var r = state.logoRect, W = cv.width, H = cv.height;
+          if (!r) return;
+          state.logoDx = clamp(state.logoDx, -r.bx / W, (W - r.w - r.bx) / W);
+          state.logoDy = clamp(state.logoDy, -r.by / H, (H - r.h - r.by) / H);
+        }
+        function setLogoScale(v, live) {
+          state.logoScale = Math.round(clamp(v, 0.4, 2.5) * 100) / 100;
+          syncLogoSize();
+          if (live) { draw(); clampLogoPos(); } else schedule();
+        }
+        function moveLogo(dx, dy) {
+          state.logoDx += dx;
+          state.logoDy += dy;
+          clampLogoPos();
+          schedule();
+        }
+        $("lsize-down").addEventListener("click", function () { setLogoScale(state.logoScale - 0.1); });
+        $("lsize-up").addEventListener("click", function () { setLogoScale(state.logoScale + 0.1); });
+        $("lsize-reset").addEventListener("click", function () { setLogoScale(1); });
+        $("lsize-range").addEventListener("input", function () { setLogoScale(+this.value / 100); });
+        document.querySelectorAll("button[data-lmove]").forEach(function (b) {
+          var d = b.getAttribute("data-lmove").split(",");
+          b.addEventListener("click", function () {
+            var W = cv.width, H = cv.height;
+            moveLogo(+d[0] * 0.02, +d[1] * 0.02 * W / H);
+          });
+        });
+        $("lpos-reset").addEventListener("click", function () { state.logoDx = 0; state.logoDy = 0; schedule(); });
+        syncLogoSize();
         $("logo-file").addEventListener("change", function (e) {
           var f = e.target.files && e.target.files[0];
           if (!f) return;
