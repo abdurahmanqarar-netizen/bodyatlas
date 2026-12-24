@@ -287,10 +287,22 @@
         </section>
 
         <section class="x-tray" id="tray" aria-label="وسایل">
+          <div class="x-pane" id="pane-design" hidden>
+            <div class="x-field">
+              <span class="x-label">ډیزاین</span>
+              <div class="x-seg" role="group" aria-label="د پوسټر ډیزاین">
+                <button type="button" data-template="classic" aria-pressed="true">کلاسیک</button>
+                <button type="button" data-template="half" aria-pressed="false">نیم پینل</button>
+                <button type="button" data-template="breaking" aria-pressed="false">بیړنۍ</button>
+              </div>
+            </div>
+          </div>
+
           <div class="x-pane" id="pane-text">
             <div class="x-field">
               <label class="x-label" for="headline">سرلیک</label>
               <textarea id="headline" class="x-input" rows="3" placeholder="د خبر سرلیک دلته ولیکئ…"></textarea>
+              <p class="x-hint">د رنګ لپاره کلمې په * * کې ولیکئ</p>
             </div>
             <div class="x-field">
               <label class="x-label" for="place">ځای</label>
@@ -412,6 +424,11 @@
                 <input id="date" class="x-input x-date" type="date" aria-label="میلادي نېټه وټاکئ" />
                 <button type="button" class="x-ghost" id="date-today" aria-label="د نن نېټه">نن</button>
               </div>
+              <label class="x-label" for="date-manual">لاسي نېټه</label>
+              <div class="x-row">
+                <input id="date-manual" class="x-input" type="text" placeholder="نېټه پخپله ولیکئ" autocomplete="off" />
+                <button type="button" class="x-ghost" id="date-manual-clear">پاک</button>
+              </div>
               <p class="x-hint" id="date-preview" aria-live="polite"></p>
             </div>
           </div>
@@ -429,6 +446,9 @@
         </section>
 
         <nav class="x-nav" aria-label="وسایل">
+          <button type="button" data-tool="design" aria-pressed="false" aria-controls="tray">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M12 12h9"/></svg>ډیزاین
+          </button>
           <button type="button" data-tool="text" aria-pressed="true" aria-controls="tray">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M12 6v13M9 19h6"/></svg>متن
           </button>
@@ -475,7 +495,7 @@
         var brandLogo = $("brand-logo");
         var stage = $("stage");
         function blankSlot() { return { img: null, name: "", zoom: 1, px: 0, py: 0 }; }
-        var state = { size: "square", logo: null, tag: true, hScale: 1, layout: 1, split: "h", photos: [blankSlot(), blankSlot()] };
+        var state = { template: "classic", size: "square", logo: null, tag: true, hScale: 1, layout: 1, split: "h", photos: [blankSlot(), blankSlot()] };
         var FOOT_H = 100;
         function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -503,7 +523,8 @@
         }
         // photo areas: one photo fills the poster; two share the area above the footer
         function slotRects(W, H) {
-          if (state.layout === 1) return [{ x: 0, y: 0, w: W, h: H }];
+          if (state.template === "half") return [{ x: W / 2, y: 0, w: W / 2, h: H - FOOT_H }];
+          if (state.template === "breaking" || state.layout === 1) return [{ x: 0, y: 0, w: W, h: H }];
           var A = H - FOOT_H;
           if (state.split === "h") return [{ x: W / 2, y: 0, w: W / 2, h: A }, { x: 0, y: 0, w: W / 2, h: A }];
           return [{ x: 0, y: 0, w: W, h: A / 2 }, { x: 0, y: A / 2, w: W, h: A / 2 }];
@@ -560,6 +581,8 @@
         function solarText(d) { var j = toSolar(d); return fa(j[2]) + " " + SOLAR_MONTHS[j[1] - 1] + " " + fa(j[0]) + " ل"; }
         function gregText(d) { return fa(d.getDate()) + " " + MONTHS[d.getMonth()] + " " + fa(d.getFullYear()) + " م"; }
         function dateLine() {
+          var manual = $("date-manual").value.trim();
+          if (manual) return manual;
           var d = pickedDate();
           if (dateOpt.mode === "solar") return solarText(d);
           if (dateOpt.mode === "greg") return gregText(d);
@@ -629,6 +652,247 @@
           ctx.fill();
         }
 
+        // two-tone headline: words inside *stars* draw orange, the rest in the base color
+        function parseRich(text) {
+          var paras = [], hl = false;
+          text.split("\n").forEach(function (para) {
+            var words = [], word = [], buf = "";
+            function pushSeg() { if (buf) { word.push({ t: buf, hl: hl }); buf = ""; } }
+            function pushWord() { pushSeg(); if (word.length) words.push(word); word = []; }
+            for (var i = 0; i < para.length; i++) {
+              var c = para[i];
+              if (c === "*") { pushSeg(); hl = !hl; }
+              else if (/\s/.test(c)) pushWord();
+              else buf += c;
+            }
+            pushWord();
+            if (words.length) paras.push(words);
+          });
+          return paras;
+        }
+        function wordText(w) { return w.map(function (s) { return s.t; }).join(""); }
+        function lineText(l) { return l.map(wordText).join(" "); }
+        function wrapRich(paras, maxW) {
+          var out = [];
+          paras.forEach(function (words) {
+            var line = [words[0]];
+            for (var i = 1; i < words.length; i++) {
+              if (ctx.measureText(lineText(line.concat([words[i]]))).width <= maxW) line.push(words[i]);
+              else { out.push(line); line = [words[i]]; }
+            }
+            out.push(line);
+          });
+          return out;
+        }
+        // auto-fit, then apply the A−/A+ scale
+        function fitRich(text, maxW, maxS, minS, maxLines) {
+          var paras = parseRich(text), s, lines;
+          for (s = maxS; s >= minS; s -= 2) {
+            ctx.font = "700 " + s + "px " + FONT;
+            lines = wrapRich(paras, maxW);
+            if (lines.length <= maxLines && lines.every(function (l) { return ctx.measureText(lineText(l)).width <= maxW; })) break;
+          }
+          if (s < minS) s = minS;
+          if (state.hScale !== 1) s = Math.max(20, Math.round(s * state.hScale));
+          ctx.font = "700 " + s + "px " + FONT;
+          return { size: s, lines: wrapRich(paras, maxW) };
+        }
+        // one line, runs drawn right to left, each run one fillText
+        function drawRichLine(line, x, y, align, base) {
+          var runs = [];
+          line.forEach(function (w, wi) {
+            w.forEach(function (sg, si) {
+              var t = sg.t + (wi < line.length - 1 && si === w.length - 1 ? " " : "");
+              var last = runs[runs.length - 1];
+              if (last && last.hl === sg.hl) last.t += t;
+              else runs.push({ t: t, hl: sg.hl });
+            });
+          });
+          var total = ctx.measureText(lineText(line)).width;
+          var cur = align === "center" ? x + total / 2 : align === "left" ? x + total : x;
+          ctx.direction = "rtl";
+          ctx.textAlign = "right";
+          runs.forEach(function (r) {
+            ctx.fillStyle = r.hl ? "#F57220" : base;
+            ctx.fillText(r.t, cur, y);
+            cur -= ctx.measureText(r.t).width;
+          });
+        }
+        // logo contained in a box, nothing behind it; returns drawn height
+        function drawLogoBox(x, y, boxW, boxH, align) {
+          var logo = state.logo;
+          if (!(logo && logo.naturalWidth && logo.naturalHeight)) return 0;
+          var ls = Math.min(boxW / logo.naturalWidth, boxH / logo.naturalHeight);
+          var dw = Math.round(logo.naturalWidth * ls), dh = Math.round(logo.naturalHeight * ls);
+          var lx = align === "center" ? x + (boxW - dw) / 2 : align === "right" ? x + boxW - dw : x;
+          ctx.drawImage(logo, lx, y, dw, dh);
+          return dh;
+        }
+        function footStrip(W, H, FOOT) {
+          ctx.fillStyle = "#004050";
+          ctx.fillRect(0, H - FOOT, W, FOOT);
+          ctx.fillStyle = "#F57220";
+          ctx.fillRect(0, H - FOOT, W, 5);
+          ctx.textBaseline = "middle";
+          ctx.direction = "rtl";
+          ctx.textAlign = "right";
+          ctx.font = "700 40px " + FONT;
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillText("النبراس", W - 64, H - FOOT / 2 + 4);
+          ctx.direction = "ltr";
+          ctx.textAlign = "left";
+          ctx.font = "700 30px " + FONT;
+          ctx.fillStyle = "rgba(255,255,255,0.88)";
+          ctx.fillText("@al_nibras", 64, H - FOOT / 2 + 4);
+          ctx.direction = "rtl";
+          ctx.textBaseline = "alphabetic";
+        }
+        function headText() {
+          var raw = $("headline").value.trim();
+          return { raw: raw, text: raw || "د خبر سرلیک دلته ښکاري", base: raw ? "#FFFFFF" : "rgba(255,255,255,0.45)" };
+        }
+
+        function drawHalfPanel(W, H) {
+          var FOOT = FOOT_H, A = H - FOOT, PW = W / 2, P = 44;
+          ctx.fillStyle = "#003040";
+          ctx.fillRect(0, 0, PW, A);
+          var sp = state.photos[0], rc = slotRects(W, H)[0];
+          if (sp.img) {
+            var gm = geom(sp, rc);
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(rc.x, rc.y, rc.w, rc.h);
+            ctx.clip();
+            ctx.drawImage(sp.img, gm.x, gm.y, gm.dw, gm.dh);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = "#004050";
+            ctx.fillRect(PW, 0, PW, A);
+          }
+          // orange slanted ribbon, bottom right over the photo
+          var rh = Math.round(W * 0.1), ry = A - rh - 60, rx = PW + W * 0.08;
+          ctx.fillStyle = "#F57220";
+          ctx.beginPath();
+          ctx.moveTo(rx + rh * 0.6, ry);
+          ctx.lineTo(W, ry);
+          ctx.lineTo(W, ry + rh);
+          ctx.lineTo(rx, ry + rh);
+          ctx.closePath();
+          ctx.fill();
+          if (state.tag) {
+            ctx.font = "700 " + Math.round(rh * 0.46) + "px " + FONT;
+            ctx.fillStyle = "#FFFFFF";
+            ctx.textAlign = "right";
+            ctx.textBaseline = "middle";
+            ctx.fillText("تازه خبر", W - 48, ry + rh / 2 + 3);
+            ctx.textBaseline = "alphabetic";
+          }
+          // logo at the top of the panel
+          var top = 48, lh = drawLogoBox(P, top, PW - P * 2, Math.round(W * 0.15), "center");
+          if (lh) top += lh + 36;
+          // meta at the panel bottom
+          var place = $("place").value.trim(), date = dateOpt.on ? dateLine() : "";
+          var mb = A - 48, right = PW - P;
+          ctx.textAlign = "right";
+          if (date) {
+            ctx.font = "400 28px " + FONT;
+            ctx.fillStyle = "#F57220";
+            ctx.fillText(date, right, mb, PW - P * 2);
+            mb -= 46;
+          }
+          if (place) {
+            ctx.font = "700 32px " + FONT;
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillText(place, right, mb, PW - P * 2);
+            mb -= 46;
+          }
+          // headline, centered vertically in the space left
+          var h = headText();
+          var f = fitRich(h.text, PW - P * 2, 84, 30, 8);
+          var lhh = Math.round(f.size * 1.45), n = f.lines.length;
+          var bottom = mb - 20, room = bottom - top;
+          var blockH = (n - 1) * lhh + f.size;
+          var y0 = top + Math.max(0, (room - blockH) / 2) + f.size * 0.9;
+          ctx.fillStyle = "#F57220";
+          ctx.fillRect(right - 90, y0 - f.size - 24, 90, 8);
+          for (var i = 0; i < n; i++) drawRichLine(f.lines[i], right, y0 + i * lhh, "right", h.base);
+          footStrip(W, H, FOOT);
+        }
+
+        function drawBreaking(W, H) {
+          var FOOT = FOOT_H, A = H - FOOT, M = 64;
+          var g = ctx.createLinearGradient(0, 0, 0, H);
+          g.addColorStop(0, "#002630");
+          g.addColorStop(1, "#004050");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+          var sp = state.photos[0];
+          if (sp.img) {
+            var rc = slotRects(W, H)[0], gm = geom(sp, rc);
+            ctx.globalAlpha = 0.25;
+            ctx.drawImage(sp.img, gm.x, gm.y, gm.dw, gm.dh);
+            ctx.globalAlpha = 1;
+          }
+          // faint diagonal bands
+          ctx.save();
+          ctx.translate(W / 2, H / 2);
+          ctx.rotate(-Math.PI / 5);
+          ctx.fillStyle = "rgba(255,255,255,0.04)";
+          [-0.7, -0.25, 0.3, 0.75].forEach(function (o, k) { ctx.fillRect(-H * 1.5, o * H - 40, H * 3, 60 + k * 30); });
+          ctx.restore();
+          // logo top right
+          drawLogoBox(W - M - Math.round(W * 0.3), 48, Math.round(W * 0.3), Math.round(W * 0.15), "right");
+          // breaking word
+          if (state.tag) {
+            var by = Math.round(A * 0.3), bs = Math.round(W * 0.15), dx = W - M - 40;
+            ctx.strokeStyle = "#F57220";
+            ctx.fillStyle = "#F57220";
+            ctx.beginPath(); ctx.arc(dx, by - bs * 0.32, 14, 0, Math.PI * 2); ctx.fill();
+            ctx.lineWidth = 4;
+            [28, 42].forEach(function (r, k) {
+              ctx.globalAlpha = k ? 0.4 : 0.7;
+              ctx.beginPath(); ctx.arc(dx, by - bs * 0.32, r, 0, Math.PI * 2); ctx.stroke();
+            });
+            ctx.globalAlpha = 1;
+            ctx.font = "700 " + bs + "px " + FONT;
+            ctx.textAlign = "right";
+            ctx.fillText("بیړنۍ", dx - 70, by);
+          }
+          // headline inside a corner-bracket frame
+          var h = headText(), fw = W - 2 * 110;
+          var f = fitRich(h.text, fw - 80, 92, 34, 5);
+          var lhh = Math.round(f.size * 1.45), n = f.lines.length;
+          var blockH = (n - 1) * lhh + f.size * 1.2;
+          var cy = state.tag ? A * 0.6 : A * 0.5;
+          var fy = cy - blockH / 2 - 50, fh = blockH + 100, fx = 110;
+          var c = 56;
+          ctx.strokeStyle = "rgba(255,255,255,0.85)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(fx, fy + c); ctx.lineTo(fx, fy); ctx.lineTo(fx + c, fy);
+          ctx.moveTo(fx + fw - c, fy); ctx.lineTo(fx + fw, fy); ctx.lineTo(fx + fw, fy + c);
+          ctx.moveTo(fx + fw, fy + fh - c); ctx.lineTo(fx + fw, fy + fh); ctx.lineTo(fx + fw - c, fy + fh);
+          ctx.moveTo(fx + c, fy + fh); ctx.lineTo(fx, fy + fh); ctx.lineTo(fx, fy + fh - c);
+          ctx.stroke();
+          var y0 = cy - blockH / 2 + f.size * 0.95;
+          for (var i = 0; i < n; i++) drawRichLine(f.lines[i], W / 2, y0 + i * lhh, "center", h.base);
+          // place bottom right, date bottom left
+          var mb = A - 48, place = $("place").value.trim();
+          if (place) {
+            ctx.font = "700 34px " + FONT;
+            ctx.fillStyle = "#FFFFFF";
+            ctx.textAlign = "right";
+            ctx.fillText(place, W - M, mb, W / 2 - M);
+          }
+          if (dateOpt.on) {
+            ctx.font = "400 32px " + FONT;
+            ctx.fillStyle = "#F57220";
+            ctx.textAlign = "left";
+            ctx.fillText(dateLine(), M, mb, W / 2 - M);
+          }
+          footStrip(W, H, FOOT);
+        }
+
         function draw() {
           queued = false;
           var W = SIZES[state.size][0], H = SIZES[state.size][1];
@@ -639,6 +903,15 @@
           ctx.setTransform(1, 0, 0, 1, 0, 0);
           ctx.direction = "rtl";
           ctx.textBaseline = "alphabetic";
+          ctx.globalAlpha = 1;
+          (state.template === "half" ? drawHalfPanel : state.template === "breaking" ? drawBreaking : drawClassic)(W, H);
+          if (outShown) {
+            clearTimeout(outTimer);
+            outTimer = setTimeout(renderOut, 700);
+          }
+        }
+
+        function drawClassic(W, H) {
           var M = 64, FOOT = 100, g;
 
           // background
@@ -753,22 +1026,15 @@
           var raw = $("headline").value.trim();
           var text = raw || "د خبر سرلیک دلته ښکاري";
           var maxS = state.size === "story" ? 112 : state.size === "portrait" ? 104 : 96;
-          var fit2 = fitHeadline(text, W - M * 2, maxS, 40);
+          var fit2 = fitRich(text, W - M * 2, maxS, 40, 4);
           var s = fit2.size, lines = fit2.lines;
-          if (state.hScale !== 1) {
-            s = Math.max(20, Math.round(fit2.size * state.hScale));
-            ctx.font = "700 " + s + "px " + FONT;
-            lines = wrap(text, W - M * 2);
-          }
           var lh = Math.round(s * 1.5);
           var blockBottom = hasMeta ? metaBase - 62 : H - FOOT - 48;
           var lastBase = blockBottom - s * 0.3;
-          ctx.fillStyle = raw ? "#FFFFFF" : "rgba(255,255,255,0.45)";
           ctx.shadowColor = "rgba(0,0,0,0.35)";
           ctx.shadowBlur = 12;
-          ctx.textAlign = "right";
           for (var i = 0; i < lines.length; i++) {
-            ctx.fillText(lines[i], right, lastBase - (lines.length - 1 - i) * lh);
+            drawRichLine(lines[i], right, lastBase - (lines.length - 1 - i) * lh, "right", raw ? "#FFFFFF" : "rgba(255,255,255,0.45)");
           }
           ctx.shadowBlur = 0;
           ctx.shadowColor = "transparent";
@@ -791,12 +1057,6 @@
             var ls = Math.min(boxW / logo.naturalWidth, boxH / logo.naturalHeight);
             var dw2 = Math.round(logo.naturalWidth * ls), dh2 = Math.round(logo.naturalHeight * ls);
             var lx = right - dw2 + 6, ly2 = ly + Math.round((boxH - dh2) / 2);
-            var rr2 = Math.max(dw2, dh2) * 0.85;
-            var rg = ctx.createRadialGradient(lx + dw2 / 2, ly2 + dh2 / 2, 0, lx + dw2 / 2, ly2 + dh2 / 2, rr2);
-            rg.addColorStop(0, "rgba(0,48,64,0.55)");
-            rg.addColorStop(1, "rgba(0,48,64,0)");
-            ctx.fillStyle = rg;
-            ctx.fillRect(lx + dw2 / 2 - rr2, ly2 + dh2 / 2 - rr2, rr2 * 2, rr2 * 2);
             ctx.drawImage(logo, lx, ly2, dw2, dh2);
           }
 
@@ -819,11 +1079,6 @@
           ctx.textBaseline = "middle";
           ctx.fillText(tag, M + pw - padX - dotGap, py + ph / 2 + 3);
           ctx.textBaseline = "alphabetic";
-          }
-
-          if (outShown) {
-            clearTimeout(outTimer);
-            outTimer = setTimeout(renderOut, 700);
           }
         }
 
@@ -854,7 +1109,7 @@
         function fileName() { return "al-nibras-" + new Date().toISOString().slice(0, 10) + "-" + Date.now().toString().slice(-5) + ".png"; }
 
         // bottom nav: one tool open at a time; tapping the open tool collapses it
-        var TOOLS = ["text", "type", "photo", "logo", "date", "size"];
+        var TOOLS = ["design", "text", "type", "photo", "logo", "date", "size"];
         var current = "text";
         function openTool(t) {
           current = t;
@@ -878,6 +1133,15 @@
         $("date").addEventListener("input", syncDate);
         $("date").addEventListener("change", syncDate);
         $("date-today").addEventListener("click", function () { $("date").value = isoToday(); syncDate(); });
+        $("date-manual").addEventListener("input", syncDate);
+        document.querySelectorAll("button[data-template]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            state.template = b.getAttribute("data-template");
+            document.querySelectorAll("button[data-template]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+            schedule();
+          });
+        });
+        $("date-manual-clear").addEventListener("click", function () { $("date-manual").value = ""; syncDate(); $("date-manual").focus(); });
         document.querySelectorAll("button[data-datemode]").forEach(function (b) {
           b.addEventListener("click", function () {
             dateOpt.mode = b.getAttribute("data-datemode");
