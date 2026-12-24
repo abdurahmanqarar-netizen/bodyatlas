@@ -231,6 +231,20 @@
       .x-seg button small { display: block; font-weight: 400; font-size: 12px; direction: ltr; opacity: .75; }
       .x-seg button[aria-pressed="true"] { background: var(--x-teal); color: #fff; }
 
+      .x-swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .x-swatch {
+        position: relative;
+        width: var(--tap); height: var(--tap);
+        padding: 0; border-radius: 50%;
+        border: 2px solid rgba(255,255,255,.35);
+        cursor: pointer; overflow: hidden;
+        color: #fff; font-weight: 700; font-size: 12px;
+      }
+      .x-swatch[aria-pressed="true"], .x-swatch[data-on="true"] { box-shadow: 0 0 0 3px var(--x-deep), 0 0 0 5px var(--x-cyan); border-color: #fff; }
+      .x-swatch:focus-visible { outline: 2px solid var(--x-cyan); outline-offset: 3px; }
+      .x-swatch--auto { background: var(--x-navy); }
+      .x-swatch--custom { background: conic-gradient(#E3262B, #FFC21A, #20B0C0, #F57220, #E3262B); }
+      .x-swatch--custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
       .x-hidden { display: none; }
       .x-btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
       .x-btnrow .x-ghost { flex: 1; }
@@ -293,7 +307,7 @@
               <div class="x-seg" role="group" aria-label="د پوسټر ډیزاین">
                 <button type="button" data-template="classic" aria-pressed="true">کلاسیک</button>
                 <button type="button" data-template="half" aria-pressed="false">نیم پینل</button>
-                <button type="button" data-template="breaking" aria-pressed="false">بیړنۍ</button>
+                <button type="button" data-template="breaking" aria-pressed="false">بېړنی</button>
                 <button type="button" data-template="banner" aria-pressed="false">پټه</button>
                 <button type="button" data-template="flame" aria-pressed="false">لمبه</button>
               </div>
@@ -321,6 +335,14 @@
                 <button type="button" class="x-ghost" id="hsize-up" aria-label="لوی خط">A+</button>
                 <button type="button" class="x-ghost" id="hsize-reset">اصلي</button>
               </div>
+            </div>
+            <div class="x-field">
+              <span class="x-label" id="hcolor-label">د سرلیک رنګ</span>
+              <div class="x-swatches" data-color="hColor" role="group" aria-labelledby="hcolor-label"></div>
+            </div>
+            <div class="x-field">
+              <span class="x-label" id="ecolor-label">د ټینګار رنګ <small>* * کلمې</small></span>
+              <div class="x-swatches" data-color="eColor" role="group" aria-labelledby="ecolor-label"></div>
             </div>
             <div class="x-toggle-row">
               <span class="x-label" id="tag-label">تازه خبر تڼۍ</span>
@@ -480,8 +502,11 @@
               </button>
             </div>
             <p class="x-status" id="status" role="status"></p>
-            <p class="x-note">که ډاونلوډ ونه شو، په انځور ګوته ونیسئ او Save image کېکاږئ</p>
+            <p class="x-note" id="out-note">که ډاونلوډ ونه شو، په انځور ګوته ونیسئ او Save image کېکاږئ</p>
             <img id="out-img" alt="جوړ شوی خبري پوسټر" width="1" height="1" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+            <div class="x-btnrow" id="share-row" hidden>
+              <button type="button" class="x-ghost" id="out-share">شریکول</button>
+            </div>
           </div>
         </div>
       </main>
@@ -497,7 +522,7 @@
         var brandLogo = $("brand-logo");
         var stage = $("stage");
         function blankSlot() { return { img: null, name: "", zoom: 1, px: 0, py: 0 }; }
-        var state = { template: "classic", size: "square", logo: null, tag: true, hScale: 1, layout: 1, split: "h", photos: [blankSlot(), blankSlot()] };
+        var state = { hColor: "", eColor: "", template: "classic", size: "square", logo: null, tag: true, hScale: 1, layout: 1, split: "h", photos: [blankSlot(), blankSlot()] };
         var FOOT_H = 100;
         function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -720,7 +745,7 @@
           ctx.direction = "rtl";
           ctx.textAlign = "right";
           runs.forEach(function (r) {
-            ctx.fillStyle = r.hl ? "#F57220" : base;
+            ctx.fillStyle = r.hl ? (state.eColor || tplColors().e) : base;
             ctx.fillText(r.t, cur, y);
             cur -= ctx.measureText(r.t).width;
           });
@@ -754,9 +779,13 @@
           ctx.direction = "rtl";
           ctx.textBaseline = "alphabetic";
         }
+        // each template's own headline and *star* colors, used when the swatch is "auto"
+        function tplColors() {
+          return state.template === "breaking" ? { h: "#E3262B", e: "#FFFFFF" } : { h: "#FFFFFF", e: "#F57220" };
+        }
         function headText() {
           var raw = $("headline").value.trim();
-          return { raw: raw, text: raw || "د خبر سرلیک دلته ښکاري", base: raw ? "#FFFFFF" : "rgba(255,255,255,0.45)" };
+          return { raw: raw, text: raw || "د خبر سرلیک دلته ښکاري", base: raw ? (state.hColor || tplColors().h) : "rgba(255,255,255,0.45)" };
         }
 
         function drawHalfPanel(W, H) {
@@ -863,7 +892,7 @@
             ctx.globalAlpha = 1;
             ctx.font = "700 " + bs + "px " + FONT;
             ctx.textAlign = "right";
-            ctx.fillText("بیړنۍ", dx - 70, by);
+            ctx.fillText("بېړنی", dx - 70, by);
           }
           // headline inside a corner-bracket frame
           var h = headText(), fw = W - 2 * 110;
@@ -1561,49 +1590,125 @@
           schedule();
         });
 
-        // phones share the PNG file; everything else downloads it
-        var shareFiles = false;
-        try {
-          var probe = new File([new Blob(["x"], { type: "image/png" })], "p.png", { type: "image/png" });
-          var phone = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-          shareFiles = !!(phone && navigator.share && navigator.canShare && navigator.canShare({ files: [probe] }));
-        } catch (e) {}
+        // text color swatches: "auto" keeps each template's own colors
+        var SWATCHES = [["سپین", "#FFFFFF"], ["نارنجي", "#F57220"], ["سور", "#E3262B"], ["ژېړ", "#FFC21A"], ["فیروزي", "#20B0C0"], ["تور", "#0A0A0A"]];
+        Array.prototype.forEach.call(document.querySelectorAll(".x-swatches"), function (row) {
+          var key = row.getAttribute("data-color");
+          var btns = [], custom, picker;
+          function mark() {
+            var v = state[key], matched = false;
+            btns.forEach(function (b) {
+              var on = b.getAttribute("data-val") === v;
+              if (on) matched = true;
+              b.setAttribute("aria-pressed", String(on));
+            });
+            custom.setAttribute("data-on", String(!matched));
+            if (!matched) custom.style.background = v;
+          }
+          function pick(v) { state[key] = v; mark(); schedule(); }
+          function add(val, name, cls, txt) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "x-swatch" + (cls ? " " + cls : "");
+            b.setAttribute("data-val", val);
+            b.setAttribute("aria-label", name);
+            b.title = name;
+            if (val) b.style.background = val;
+            if (txt) b.textContent = txt;
+            b.addEventListener("click", function () { pick(val); });
+            btns.push(b);
+            row.appendChild(b);
+          }
+          add("", "اصلي رنګ", "x-swatch--auto", "اصلي");
+          SWATCHES.forEach(function (s) { add(s[1], s[0]); });
+          custom = document.createElement("label");
+          custom.className = "x-swatch x-swatch--custom";
+          custom.title = "بل رنګ";
+          picker = document.createElement("input");
+          picker.type = "color";
+          picker.value = "#20B0C0";
+          picker.setAttribute("aria-label", "بل رنګ");
+          picker.addEventListener("input", function () { pick(picker.value.toUpperCase()); });
+          custom.appendChild(picker);
+          row.appendChild(custom);
+          mark();
+          custom.style.background = "";
+        });
 
-        function anchorDownload(blob) {
+        // download: everything runs synchronously inside the tap, so phones keep the user gesture
+        var isAndroid = /Android/i.test(navigator.userAgent);
+        var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var lastFile = null;
+        function dataUrlToBlob(url) {
+          var bin = atob(url.split(",")[1]), n = bin.length, arr = new Uint8Array(n);
+          for (var i = 0; i < n; i++) arr[i] = bin.charCodeAt(i);
+          return new Blob([arr], { type: "image/png" });
+        }
+        function canShareFile(file) {
+          try { return !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); }
+          catch (e) { return false; }
+        }
+        function anchorDownload(blob, name) {
           var u = URL.createObjectURL(blob);
           var a = document.createElement("a");
           a.href = u;
-          a.download = fileName();
+          a.download = name;
+          a.rel = "noopener";
           document.body.appendChild(a);
           a.click();
           a.remove();
-          setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
-          openSheet("پوسټر چمتو دی. که ډاونلوډ پیل نه شو، لاندې انځور خوندي کړئ.");
+          setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
         }
+        function showOut(dataUrl, msg, note) {
+          $("status").textContent = msg;
+          $("out-note").textContent = note;
+          $("share-row").hidden = !canShareFile(lastFile);
+          $("out").hidden = false;
+          outShown = true;
+          $("out-img").src = dataUrl;
+          $("out-close").focus();
+        }
+        var IOS_NOTE = "انځور ته ګوته ونیسئ او Save to Photos/Add to Photos کېکاږئ";
 
         $("download").addEventListener("click", function () {
-          var btn = this;
-          btn.disabled = true;
-          ready.then(function () {
+          var dataUrl, blob, name = "alnibras-poster-" + Date.now() + ".png";
+          try {
             draw();
-            try {
-              cv.toBlob(function (blob) {
-                btn.disabled = false;
-                if (!blob) { openSheet("لاندې انځور ته ګوته ونیسئ او خوندي یې کړئ."); return; }
-                if (shareFiles) {
-                  var file = new File([blob], fileName(), { type: "image/png" });
-                  navigator.share({ files: [file], title: "النبراس" }).catch(function (err) {
-                    if (err && err.name === "AbortError") return;
-                    openSheet("شریکول ونه شول؛ لاندې انځور ته ګوته ونیسئ او خوندي یې کړئ.");
-                  });
-                  return;
-                }
-                anchorDownload(blob);
-              }, "image/png");
-            } catch (e) {
-              btn.disabled = false;
-              openSheet("لاندې انځور ته ګوته ونیسئ او خوندي یې کړئ.");
+            dataUrl = cv.toDataURL("image/png");
+            blob = dataUrlToBlob(dataUrl);
+            lastFile = new File([blob], name, { type: "image/png" });
+          } catch (e) {
+            openSheet("لاندې انځور ته ګوته ونیسئ او خوندي یې کړئ.");
+            return;
+          }
+          if (isAndroid) {
+            anchorDownload(blob, name);
+            toast("پوسټر Downloads ته خوندي شو");
+            showOut(dataUrl, "پوسټر Downloads ته خوندي شو", "د واټساپ او نورو لپاره شریکول کېکاږئ");
+            return;
+          }
+          if (isIOS) {
+            if (canShareFile(lastFile)) {
+              try {
+                navigator.share({ files: [lastFile] }).catch(function (err) {
+                  if (err && err.name === "AbortError") return;
+                  showOut(dataUrl, "پوسټر چمتو دی", IOS_NOTE);
+                });
+                return;
+              } catch (e) {}
             }
+            showOut(dataUrl, "پوسټر چمتو دی", IOS_NOTE);
+            return;
+          }
+          anchorDownload(blob, name);
+          showOut(dataUrl, "پوسټر ښکته شو", "که ډاونلوډ پیل نه شو، په انځور ګوته ونیسئ او Save image کېکاږئ");
+        });
+
+        $("out-share").addEventListener("click", function () {
+          if (!canShareFile(lastFile)) return;
+          navigator.share({ files: [lastFile], title: "النبراس" }).catch(function (err) {
+            if (err && err.name === "AbortError") return;
+            toast("شریکول ونه شول");
           });
         });
 
