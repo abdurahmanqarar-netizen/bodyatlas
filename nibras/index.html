@@ -294,6 +294,8 @@
                 <button type="button" data-template="classic" aria-pressed="true">کلاسیک</button>
                 <button type="button" data-template="half" aria-pressed="false">نیم پینل</button>
                 <button type="button" data-template="breaking" aria-pressed="false">بیړنۍ</button>
+                <button type="button" data-template="banner" aria-pressed="false">پټه</button>
+                <button type="button" data-template="flame" aria-pressed="false">لمبه</button>
               </div>
             </div>
           </div>
@@ -524,7 +526,12 @@
         // photo areas: one photo fills the poster; two share the area above the footer
         function slotRects(W, H) {
           if (state.template === "half") return [{ x: W / 2, y: 0, w: W / 2, h: H - FOOT_H }];
-          if (state.template === "breaking" || state.layout === 1) return [{ x: 0, y: 0, w: W, h: H }];
+          if (state.template === "banner") {
+            var bg = bannerGeo(W, H);
+            if (state.layout !== 2) return [{ x: 0, y: 0, w: W, h: bg.ph }];
+            return [{ x: 0, y: 0, w: W, h: bg.ph }, { x: bg.cx - bg.cr, y: bg.cy - bg.cr, w: bg.cr * 2, h: bg.cr * 2 }];
+          }
+          if (state.template === "breaking" || state.template === "flame" || state.layout === 1) return [{ x: 0, y: 0, w: W, h: H }];
           var A = H - FOOT_H;
           if (state.split === "h") return [{ x: W / 2, y: 0, w: W / 2, h: A }, { x: 0, y: 0, w: W / 2, h: A }];
           return [{ x: 0, y: 0, w: W, h: A / 2 }, { x: 0, y: A / 2, w: W, h: A / 2 }];
@@ -893,6 +900,197 @@
           footStrip(W, H, FOOT);
         }
 
+        // shared pieces for پټه and لمبه
+        function bannerGeo(W, H) {
+          var ph = Math.round(H * 0.58), cr = Math.round(W * 0.15);
+          return { ph: ph, cr: cr, cx: Math.round(W * 0.06) + cr, cy: Math.round(ph * 0.45) };
+        }
+        function photoIn(i, rc, fallback) {
+          var sp = state.photos[i];
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(rc.x, rc.y, rc.w, rc.h);
+          ctx.clip();
+          if (sp.img) {
+            var gm = geom(sp, rc);
+            ctx.drawImage(sp.img, gm.x, gm.y, gm.dw, gm.dh);
+          } else {
+            ctx.fillStyle = fallback;
+            ctx.fillRect(rc.x, rc.y, rc.w, rc.h);
+          }
+          ctx.restore();
+        }
+        function cornerTab(W, tw, th) {
+          var tx = W - tw, s = th * 0.6;
+          ctx.fillStyle = "#F57220";
+          ctx.beginPath();
+          ctx.moveTo(tx, 0);
+          ctx.lineTo(W, 0);
+          ctx.lineTo(W, th);
+          ctx.lineTo(tx + s, th);
+          ctx.closePath();
+          ctx.fill();
+          var pad = Math.round(th * 0.18);
+          drawLogoBox(tx + s + pad, pad, tw - s - pad * 2 - 16, th - pad * 2, "right");
+        }
+        function tagPill(W) {
+          if (!state.tag) return;
+          var fs = Math.round(W * 0.03), x = Math.round(W * 0.06), y = Math.round(W * 0.045);
+          ctx.font = "700 " + fs + "px " + FONT;
+          var tw = ctx.measureText("تازه خبر").width, ph = Math.round(fs * 1.9), pw = Math.round(tw + fs * 1.6);
+          ctx.fillStyle = "#F57220";
+          rr(x, y, pw, ph, ph / 2);
+          ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.direction = "rtl";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("تازه خبر", x + pw / 2, y + ph / 2 + 2);
+          ctx.textBaseline = "alphabetic";
+        }
+        // fit the two-tone headline within a height budget too
+        function fitRichH(text, maxW, maxS, minS, maxLines, maxH) {
+          var f, s = maxS;
+          for (var k = 0; k < 12; k++) {
+            f = fitRich(text, maxW, s, minS, maxLines);
+            var bh = (f.lines.length - 1) * Math.round(f.size * 1.4) + f.size;
+            if (bh <= maxH || s <= minS) break;
+            s = Math.max(minS, Math.floor(s * 0.9));
+          }
+          return f;
+        }
+
+        function drawBanner(W, H) {
+          var FOOT = FOOT_H, bg = bannerGeo(W, H), rects = slotRects(W, H);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, W, H);
+          photoIn(0, rects[0], "#004050");
+          // photo 2 as a circle on the left
+          if (state.layout === 2 && state.photos[1].img) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(bg.cx, bg.cy, bg.cr, 0, Math.PI * 2);
+            ctx.clip();
+            photoIn(1, rects[1], "#004050");
+            ctx.restore();
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(bg.cx, bg.cy, bg.cr, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          cornerTab(W, Math.round(W * 0.4), Math.round(W * 0.12));
+          tagPill(W);
+          // navy box overlapping the photo bottom
+          var bx = Math.round(W * 0.06), bw = W - bx * 2, by = bg.ph - 50, bh = H - FOOT - 28 - by, P = 48;
+          ctx.fillStyle = "#003040";
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.fillStyle = "#F57220";
+          ctx.fillRect(bx, by, bw, 6);
+          var place = $("place").value.trim(), date = dateOpt.on ? dateLine() : "";
+          var meta = place || date, metaH = meta ? 58 : 0;
+          var h = headText();
+          var f = fitRichH(h.text, bw - P * 2, 76, 28, 4, bh - 88 - metaH);
+          var lhh = Math.round(f.size * 1.4), n = f.lines.length;
+          var blockH = (n - 1) * lhh + f.size + metaH;
+          var y0 = by + Math.max(44, (bh - blockH) / 2) + f.size * 0.85, right = bx + bw - P;
+          for (var i = 0; i < n; i++) drawRichLine(f.lines[i], right, y0 + i * lhh, "right", h.base);
+          if (meta) {
+            var my = y0 + (n - 1) * lhh + metaH + 6, cur = right;
+            ctx.direction = "rtl";
+            ctx.textAlign = "right";
+            ctx.font = "400 30px " + FONT;
+            if (place) {
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillText(place, cur, my, bw - P * 2);
+              cur -= Math.min(ctx.measureText(place).width, bw - P * 2);
+            }
+            if (place && date) {
+              ctx.fillStyle = "#20B0C0";
+              ctx.fillText(" • ", cur, my);
+              cur -= ctx.measureText(" • ").width;
+            }
+            if (date && cur - (bx + P) > 40) {
+              ctx.fillStyle = "#20B0C0";
+              ctx.fillText(date, cur, my, cur - (bx + P));
+            }
+          }
+          footStrip(W, H, FOOT);
+        }
+
+        function drawFlame(W, H) {
+          var FOOT = FOOT_H, M = Math.round(W * 0.06), g;
+          photoIn(0, { x: 0, y: 0, w: W, h: H }, "#004050");
+          // soft white fade at the top
+          g = ctx.createLinearGradient(0, 0, 0, H * 0.18);
+          g.addColorStop(0, "rgba(255,255,255,0.7)");
+          g.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H * 0.18);
+          // navy gradient over the bottom half
+          g = ctx.createLinearGradient(0, H * 0.5, 0, H);
+          g.addColorStop(0, "rgba(0,48,64,0)");
+          g.addColorStop(1, "rgba(0,48,64,0.95)");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, H * 0.5, W, H * 0.5);
+          cornerTab(W, Math.round(W * 0.32), Math.round(W * 0.1));
+          tagPill(W);
+          // date chip column on the left
+          var date = dateOpt.on ? dateLine() : "", dl = date ? date.split(" | ") : [];
+          var col = dl.length ? Math.round(W * 0.3) : 0;
+          var right = W - M, tw = W - M * 2 - (col ? col + 24 : 0);
+          var place = $("place").value.trim(), h = headText();
+          var bottom = H - FOOT - 60;
+          var f = fitRichH(h.text, tw, 84, 30, 5, H * 0.32);
+          var lhh = Math.round(f.size * 1.4), n = f.lines.length;
+          var first = bottom - (n - 1) * lhh, top = first - f.size;
+          for (var i = 0; i < n; i++) drawRichLine(f.lines[i], right, first + i * lhh, "right", h.base);
+          if (place) {
+            var ly = first - f.size - 28;
+            ctx.fillStyle = "#F57220";
+            ctx.beginPath();
+            ctx.arc(right - 11, ly - 11, 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = "700 34px " + FONT;
+            ctx.fillStyle = "#FFFFFF";
+            ctx.direction = "rtl";
+            ctx.textAlign = "right";
+            ctx.fillText(place, right - 36, ly, tw - 36);
+            top = ly - 34;
+          }
+          if (col) {
+            // thin dotted white line
+            ctx.save();
+            ctx.strokeStyle = "rgba(255,255,255,0.85)";
+            ctx.lineWidth = 3;
+            ctx.lineCap = "round";
+            ctx.setLineDash([2, 10]);
+            ctx.beginPath();
+            ctx.moveTo(M, top);
+            ctx.lineTo(M, bottom + 12);
+            ctx.stroke();
+            ctx.restore();
+            // orange-bordered chip with the date
+            var fs = 26, lh2 = 38, cx = M + 24, cw = col - 24;
+            ctx.font = "400 " + fs + "px " + FONT;
+            var wMax = 0;
+            dl.forEach(function (t) { wMax = Math.max(wMax, ctx.measureText(t).width); });
+            cw = Math.min(cw, Math.round(wMax + 36));
+            var ch = dl.length * lh2 + 22, cy = bottom + 12 - ch;
+            ctx.fillStyle = "rgba(0,48,64,0.6)";
+            rr(cx, cy, cw, ch, 12);
+            ctx.fill();
+            ctx.strokeStyle = "#F57220";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = "#FFFFFF";
+            ctx.direction = "rtl";
+            ctx.textAlign = "center";
+            dl.forEach(function (t, k) { ctx.fillText(t, cx + cw / 2, cy + 11 + lh2 * (k + 1) - 10, cw - 24); });
+          }
+          footStrip(W, H, FOOT);
+        }
+
         function draw() {
           queued = false;
           var W = SIZES[state.size][0], H = SIZES[state.size][1];
@@ -904,7 +1102,8 @@
           ctx.direction = "rtl";
           ctx.textBaseline = "alphabetic";
           ctx.globalAlpha = 1;
-          (state.template === "half" ? drawHalfPanel : state.template === "breaking" ? drawBreaking : drawClassic)(W, H);
+          var T = state.template;
+          (T === "half" ? drawHalfPanel : T === "breaking" ? drawBreaking : T === "banner" ? drawBanner : T === "flame" ? drawFlame : drawClassic)(W, H);
           if (outShown) {
             clearTimeout(outTimer);
             outTimer = setTimeout(renderOut, 700);
@@ -1276,7 +1475,7 @@
         }
         function slotAt(pt) {
           var rs = slotRects(cv.width, cv.height);
-          for (var i = 0; i < rs.length; i++) {
+          for (var i = rs.length - 1; i >= 0; i--) {
             var r = rs[i];
             if (state.photos[i].img && pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h) return i;
           }
