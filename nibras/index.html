@@ -312,6 +312,13 @@
                 <button type="button" data-template="flame" aria-pressed="false">لمبه</button>
               </div>
             </div>
+            <div class="x-toggle-row">
+              <span class="x-label" id="decor-label">سینګار</span>
+              <button type="button" class="x-switch" id="decor-toggle" role="switch" aria-checked="true" aria-labelledby="decor-label">
+                <span class="x-switch__state" id="decor-state">ON</span>
+                <span class="x-switch__track" aria-hidden="true"></span>
+              </button>
+            </div>
           </div>
 
           <div class="x-pane" id="pane-text">
@@ -522,7 +529,7 @@
         var brandLogo = $("brand-logo");
         var stage = $("stage");
         function blankSlot() { return { img: null, name: "", zoom: 1, px: 0, py: 0 }; }
-        var state = { hColor: "", eColor: "", template: "classic", size: "square", logo: null, tag: true, hScale: 1, layout: 1, split: "h", photos: [blankSlot(), blankSlot()] };
+        var state = { hColor: "", eColor: "", template: "classic", size: "square", logo: null, tag: true, decor: true, hScale: 1, layout: 1, split: "h", photos: [blankSlot(), blankSlot()] };
         var FOOT_H = 100;
         function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -765,19 +772,172 @@
           ctx.fillRect(0, H - FOOT, W, FOOT);
           ctx.fillStyle = "#F57220";
           ctx.fillRect(0, H - FOOT, W, 5);
+          drawSocialRow(W / 2, H - FOOT / 2 + 2, Math.round(Math.min(W * 0.04, FOOT * 0.5)));
+        }
+        // social row: four icons, the handle, a globe and the name, centered on x
+        function drawSocialRow(x, y, h) {
+          var NAVY = "#003040", gap = h * 0.32, big = h * 0.6;
+          ctx.save();
           ctx.textBaseline = "middle";
+          ctx.font = "700 " + Math.round(h * 0.72) + "px " + FONT;
+          ctx.direction = "ltr";
+          var hw = ctx.measureText("@al_nibras").width;
           ctx.direction = "rtl";
-          ctx.textAlign = "right";
-          ctx.font = "700 40px " + FONT;
+          var nw = ctx.measureText("النبراس").width;
+          var total = 4 * h + 3 * gap + big + hw + big + h * 0.8 + gap * 0.6 + nw;
+          var cx = x - total / 2, top = y - h / 2;
+          function P(i, fx, fy) { return [cx + fx * h, top + fy * h]; }
+          function line(a, b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+          function poly(pts) { ctx.beginPath(); pts.forEach(function (p, k) { k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fill(); }
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          for (var i = 0; i < 4; i++) {
+            ctx.fillStyle = "rgba(255,255,255,0.9)";
+            rr(cx, top, h, h, h * 0.22);
+            ctx.fill();
+            ctx.fillStyle = NAVY;
+            ctx.strokeStyle = NAVY;
+            if (i === 0) {
+              // X
+              ctx.lineWidth = h * 0.1;
+              line(P(i, 0.28, 0.24), P(i, 0.72, 0.76));
+              ctx.lineWidth = h * 0.06;
+              line(P(i, 0.72, 0.24), P(i, 0.28, 0.76));
+            } else if (i === 1) {
+              // Facebook f
+              ctx.lineWidth = h * 0.12;
+              ctx.lineCap = "butt";
+              ctx.beginPath();
+              var s = P(i, 0.54, 0.84), m = P(i, 0.54, 0.4), c = P(i, 0.54, 0.22), e = P(i, 0.72, 0.24);
+              ctx.moveTo(s[0], s[1]); ctx.lineTo(m[0], m[1]); ctx.quadraticCurveTo(c[0], c[1], e[0], e[1]);
+              ctx.stroke();
+              line(P(i, 0.36, 0.47), P(i, 0.7, 0.47));
+              ctx.lineCap = "round";
+            } else if (i === 2) {
+              // Telegram plane
+              poly([P(i, 0.17, 0.5), P(i, 0.83, 0.24), P(i, 0.68, 0.79)]);
+              ctx.strokeStyle = "rgba(255,255,255,0.9)";
+              ctx.lineWidth = h * 0.05;
+              line(P(i, 0.8, 0.27), P(i, 0.44, 0.58));
+              ctx.fillStyle = NAVY;
+              poly([P(i, 0.42, 0.56), P(i, 0.46, 0.78), P(i, 0.57, 0.66)]);
+            } else {
+              // YouTube
+              var r0 = P(i, 0.16, 0.28);
+              rr(r0[0], r0[1], h * 0.68, h * 0.44, h * 0.12);
+              ctx.fill();
+              ctx.fillStyle = "rgba(255,255,255,0.95)";
+              poly([P(i, 0.43, 0.39), P(i, 0.43, 0.61), P(i, 0.62, 0.5)]);
+            }
+            cx += h + (i < 3 ? gap : 0);
+          }
+          cx += big;
           ctx.fillStyle = "#FFFFFF";
-          ctx.fillText("النبراس", W - 64, H - FOOT / 2 + 4);
           ctx.direction = "ltr";
           ctx.textAlign = "left";
-          ctx.font = "700 30px " + FONT;
-          ctx.fillStyle = "rgba(255,255,255,0.88)";
-          ctx.fillText("@al_nibras", 64, H - FOOT / 2 + 4);
+          ctx.fillText("@al_nibras", cx, y + h * 0.06);
+          cx += hw + big;
+          // globe
+          var gr = h * 0.4, gx = cx + gr;
+          ctx.strokeStyle = "#20B0C0";
+          ctx.lineWidth = Math.max(2, h * 0.06);
+          ctx.beginPath(); ctx.arc(gx, y, gr, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(gx, y, gr * 0.42, gr, 0, 0, Math.PI * 2); ctx.stroke();
+          line([gx - gr, y], [gx + gr, y]);
+          line([gx, y - gr], [gx, y + gr]);
+          cx += h * 0.8 + gap * 0.6;
+          ctx.fillStyle = "#FFFFFF";
+          ctx.direction = "rtl";
+          ctx.textAlign = "right";
+          ctx.fillText("النبراس", cx + nw, y + h * 0.06);
+          ctx.restore();
           ctx.direction = "rtl";
           ctx.textBaseline = "alphabetic";
+        }
+        // decoration pieces, scaled by u (poster width / 1080)
+        function decoDots(x1, y1, x2, y2, u, color) {
+          ctx.save();
+          ctx.strokeStyle = color || "rgba(255,255,255,0.4)";
+          ctx.lineWidth = 3 * u;
+          ctx.lineCap = "round";
+          ctx.setLineDash([0.1, 12 * u]);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.restore();
+        }
+        function decoRing(cx, cy, r, u, color) {
+          ctx.save();
+          ctx.strokeStyle = color || "rgba(255,255,255,0.35)";
+          ctx.lineWidth = 3 * u;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, r * 0.7, 0, Math.PI * 2); ctx.globalAlpha = 0.5; ctx.stroke();
+          ctx.restore();
+        }
+        function decoCluster(x, y, u) {
+          [["#F57220", 0, 0, 7], ["#20B0C0", 20, 6, 5], ["#F57220", 8, 22, 4]].forEach(function (d) {
+            ctx.fillStyle = d[0];
+            ctx.beginPath(); ctx.arc(x + d[1] * u, y + d[2] * u, d[3] * u, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+        // faint diagonal bands in a corner box; dir 1 leans right, -1 left
+        function decoBands(x, y, w, h, u, dir, color) {
+          ctx.save();
+          ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+          ctx.fillStyle = color || "rgba(255,255,255,0.08)";
+          var b = 34 * u, step = 70 * u, x0 = dir > 0 ? x : x + w;
+          for (var k = 0; k < 4; k++) {
+            var o = dir * (k * step - h * 0.2);
+            ctx.beginPath();
+            ctx.moveTo(x0 + o, y + h);
+            ctx.lineTo(x0 + o + dir * b, y + h);
+            ctx.lineTo(x0 + o + dir * (b + h), y);
+            ctx.lineTo(x0 + o + dir * h, y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.globalAlpha = 0.8 - k * 0.15;
+          }
+          ctx.restore();
+        }
+        // orange + cyan two-tone bar; align "right" ends at x, "center" centers on x
+        function accentBar(x, y, u, align) {
+          if (!state.decor) return;
+          var ow = 110 * u, cw = 24 * u, g = 12 * u, th = 8 * u, tw = ow + g + cw;
+          var r = align === "center" ? x + tw / 2 : x;
+          ctx.fillStyle = "#F57220";
+          rr(r - ow, y, ow, th, th / 2); ctx.fill();
+          ctx.fillStyle = "#20B0C0";
+          rr(r - tw, y, cw, th, th / 2); ctx.fill();
+        }
+        function drawDecor(t, W, H) {
+          if (!state.decor) return;
+          var u = W / 1080, F = FOOT_H, A = H - F, R = W * 0.17;
+          if (t === "classic") {
+            decoDots(30 * u, H * 0.22, 30 * u, H * 0.5, u);
+            decoCluster(26 * u, H * 0.54, u);
+            decoRing(W + R * 0.75, H * 0.4, R, u);
+            decoBands(0, A - H * 0.22, W * 0.3, H * 0.22, u, 1);
+          } else if (t === "half") {
+            decoDots(20 * u, H * 0.2, 20 * u, H * 0.62, u);
+            decoRing(W + R * 0.72, H * 0.38, R, u);
+            decoCluster(W - 60 * u, 50 * u, u);
+            decoBands(0, A - H * 0.2, W * 0.28, H * 0.2, u, 1);
+          } else if (t === "breaking") {
+            decoDots(50 * u, H * 0.22, 50 * u, H * 0.72, u);
+            decoCluster(64 * u, 56 * u, u);
+            decoRing(W + R * 0.8, A * 0.55, R, u);
+            decoBands(W * 0.7, A - H * 0.22, W * 0.3, H * 0.22, u, -1);
+          } else if (t === "banner") {
+            var bx = Math.round(W * 0.06), by = bannerGeo(W, H).ph - 50;
+            decoRing(W + R * 0.7, by * 0.5, R, u);
+            decoDots(bx / 2, by + 30 * u, bx / 2, A - 40 * u, u, "rgba(0,48,64,0.35)");
+            decoCluster(W - bx / 2 - 10 * u, by + 30 * u, u);
+            decoBands(bx, by, W * 0.28, A - 28 - by, u, 1);
+          } else if (t === "flame") {
+            var m = Math.round(W * 0.06), ty = Math.round(W * 0.045) + Math.round(W * 0.03 * 1.9) + 34 * u;
+            decoDots(m, ty, m + W * 0.2, ty, u);
+            decoRing(W + R * 0.75, H * 0.42, R, u);
+            decoCluster(m / 2 - 8 * u, H * 0.44, u);
+            decoBands(0, A - H * 0.2, W * 0.26, H * 0.2, u, 1);
+          }
         }
         // each template's own headline and *star* colors, used when the swatch is "auto"
         function tplColors() {
@@ -805,6 +965,7 @@
             ctx.fillStyle = "#004050";
             ctx.fillRect(PW, 0, PW, A);
           }
+          drawDecor("half", W, H);
           // orange slanted ribbon, bottom right over the photo
           var rh = Math.round(W * 0.1), ry = A - rh - 60, rx = PW + W * 0.08;
           ctx.fillStyle = "#F57220";
@@ -851,6 +1012,7 @@
           var y0 = top + Math.max(0, (room - blockH) / 2) + f.size * 0.9;
           ctx.fillStyle = "#F57220";
           ctx.fillRect(right - 90, y0 - f.size - 24, 90, 8);
+          if (state.decor) { ctx.fillStyle = "#20B0C0"; ctx.fillRect(right - 124, y0 - f.size - 24, 22, 8); }
           for (var i = 0; i < n; i++) drawRichLine(f.lines[i], right, y0 + i * lhh, "right", h.base);
           footStrip(W, H, FOOT);
         }
@@ -876,11 +1038,17 @@
           ctx.fillStyle = "rgba(255,255,255,0.04)";
           [-0.7, -0.25, 0.3, 0.75].forEach(function (o, k) { ctx.fillRect(-H * 1.5, o * H - 40, H * 3, 60 + k * 30); });
           ctx.restore();
-          // logo top right
-          drawLogoBox(W - M - Math.round(W * 0.3), 48, Math.round(W * 0.3), Math.round(W * 0.15), "right");
+          drawDecor("breaking", W, H);
+          // logo top right; everything below starts under its drawn bottom
+          var logoH = drawLogoBox(W - M - Math.round(W * 0.3), 48, Math.round(W * 0.3), Math.round(W * 0.15), "right");
+          var minTop = logoH ? 48 + logoH + Math.round(H * 0.04) : 0;
+          var bs = Math.round(W * 0.15), by = Math.round(A * 0.3);
+          var tagUp = Math.max(bs * 0.32 + 44, bs * 0.85);
+          if (logoH) by = Math.max(by, Math.round(minTop + tagUp));
+          if (state.tag) minTop = by + Math.round(bs * 0.28) + Math.round(H * 0.02);
           // breaking word
           if (state.tag) {
-            var by = Math.round(A * 0.3), bs = Math.round(W * 0.15), dx = W - M - 40;
+            var dx = W - M - 40;
             ctx.strokeStyle = "#F57220";
             ctx.fillStyle = "#F57220";
             ctx.beginPath(); ctx.arc(dx, by - bs * 0.32, 14, 0, Math.PI * 2); ctx.fill();
@@ -896,10 +1064,13 @@
           }
           // headline inside a corner-bracket frame
           var h = headText(), fw = W - 2 * 110;
-          var f = fitRich(h.text, fw - 80, 92, 34, 5);
+          var frameMax = A - 110;
+          var f = fitRichH(h.text, fw - 80, 92, 34, 5, Math.max(80, frameMax - minTop - 100 - 40));
           var lhh = Math.round(f.size * 1.45), n = f.lines.length;
           var blockH = (n - 1) * lhh + f.size * 1.2;
           var cy = state.tag ? A * 0.6 : A * 0.5;
+          cy = Math.max(cy, minTop + 50 + blockH / 2);
+          cy = Math.min(cy, frameMax - 50 - blockH / 2);
           var fy = cy - blockH / 2 - 50, fh = blockH + 100, fx = 110;
           var c = 56;
           ctx.strokeStyle = "rgba(255,255,255,0.85)";
@@ -912,6 +1083,7 @@
           ctx.stroke();
           var y0 = cy - blockH / 2 + f.size * 0.95;
           for (var i = 0; i < n; i++) drawRichLine(f.lines[i], W / 2, y0 + i * lhh, "center", h.base);
+          accentBar(W / 2, fy + fh - 4 * (W / 1080), W / 1080, "center");
           // place bottom right, date bottom left
           var mb = A - 48, place = $("place").value.trim();
           if (place) {
@@ -1016,6 +1188,8 @@
           ctx.fillRect(bx, by, bw, bh);
           ctx.fillStyle = "#F57220";
           ctx.fillRect(bx, by, bw, 6);
+          drawDecor("banner", W, H);
+          accentBar(bx + bw - P, by + 20, W / 1080, "right");
           var place = $("place").value.trim(), date = dateOpt.on ? dateLine() : "";
           var meta = place || date, metaH = meta ? 58 : 0;
           var h = headText();
@@ -1062,6 +1236,7 @@
           g.addColorStop(1, "rgba(0,48,64,0.95)");
           ctx.fillStyle = g;
           ctx.fillRect(0, H * 0.5, W, H * 0.5);
+          drawDecor("flame", W, H);
           cornerTab(W, Math.round(W * 0.32), Math.round(W * 0.1));
           tagPill(W);
           // date chip column on the left
@@ -1087,6 +1262,7 @@
             ctx.fillText(place, right - 36, ly, tw - 36);
             top = ly - 34;
           }
+          accentBar(right, top - 22 * (W / 1080), W / 1080, "right");
           if (col) {
             // thin dotted white line
             ctx.save();
@@ -1180,6 +1356,7 @@
             if (state.split === "h") ctx.fillRect(W / 2 - 3, 0, 6, H - FOOT_H);
             else ctx.fillRect(0, (H - FOOT_H) / 2 - 3, W, 6);
           }
+          drawDecor("classic", W, H);
 
           // top shade for logo and tag
           g = ctx.createLinearGradient(0, 0, 0, Math.min(H * 0.3, 380));
@@ -1201,23 +1378,7 @@
           ctx.fillRect(0, H - FOOT, W, FOOT);
           ctx.fillStyle = "#F57220";
           ctx.fillRect(0, H - FOOT, W, 5);
-          ctx.font = "700 40px " + FONT;
-          ctx.fillStyle = "#FFFFFF";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText("النبراس", W / 2, H - FOOT / 2 + 4);
-          ctx.fillStyle = "#20B0C0";
-          var bw = ctx.measureText("النبراس").width;
-          ctx.fillRect(W / 2 + bw / 2 + 24, H - FOOT / 2 + 1, 56, 3);
-          ctx.fillRect(W / 2 - bw / 2 - 80, H - FOOT / 2 + 1, 56, 3);
-          // handle, left side, LTR
-          ctx.direction = "ltr";
-          ctx.textAlign = "left";
-          ctx.font = "700 30px " + FONT;
-          ctx.fillStyle = "rgba(255,255,255,0.88)";
-          ctx.fillText("@al_nibras", M, H - FOOT / 2 + 4);
-          ctx.direction = "rtl";
-          ctx.textBaseline = "alphabetic";
+          drawSocialRow(W / 2, H - FOOT / 2 + 2, Math.round(Math.min(W * 0.04, FOOT * 0.5)));
 
           // meta line: location + date
           var place = $("place").value.trim();
@@ -1587,6 +1748,12 @@
           state.tag = !state.tag;
           this.setAttribute("aria-checked", String(state.tag));
           $("tag-state").textContent = state.tag ? "ON" : "OFF";
+          schedule();
+        });
+        $("decor-toggle").addEventListener("click", function () {
+          state.decor = !state.decor;
+          this.setAttribute("aria-checked", String(state.decor));
+          $("decor-state").textContent = state.decor ? "ON" : "OFF";
           schedule();
         });
 
