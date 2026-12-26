@@ -111,7 +111,7 @@
   <body class="x-body">
     <div class="page x-screen" id="top">
       <header class="x-top">
-        <img class="x-logo" src="logo-240.png" width="120" height="158" alt="النبراس" />
+        <img class="x-logo" src="logo-480.png" width="120" height="158" alt="النبراس" />
         <h1 class="x-title">النبراس سټوډیو</h1>
         <p class="x-tag">د خبرونو پوسټر، وېډيو او ورځني نرخونه — په یوه ځای کې</p>
       </header>
@@ -155,5 +155,6 @@
       </footer>
     </div>
     <script src="hark.js"></script>
-  </body>
+  <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})})}</script>
+</body>
 </html>

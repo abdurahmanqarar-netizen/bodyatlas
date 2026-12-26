@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#003040" />
     <title>النبراس — د وېډيو خبر جوړونکی</title>
-    <link rel="preload" href="BahijJanna-Bold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="BahijJanna-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../BahijJanna-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../BahijJanna-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <style>
-      @font-face { font-family: "Bahij Janna"; src: url("BahijJanna-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-      @font-face { font-family: "Bahij Janna"; src: url("BahijJanna-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+      @font-face { font-family: "Bahij Janna"; src: url("../BahijJanna-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+      @font-face { font-family: "Bahij Janna"; src: url("../BahijJanna-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
       :root { --d1: #003040; --d2: #004050; --or: #F57220; --te: #20B0C0; --wh: #ffffff; --line: rgba(255,255,255,.14); --soft: rgba(255,255,255,.72); --nav: 62px; }
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body { margin: 0; height: 100%; background: var(--d1); color: var(--wh); font-family: "Bahij Janna", system-ui, sans-serif; font-weight: 400; }
@@ -283,12 +283,13 @@
       </nav>
     </div>
 
-    <img id="logoImg" src="logo-480.png" alt="" />
+    <img id="logoImg" src="../logo-480.png" alt="" />
     <video id="vid" playsinline webkit-playsinline preload="auto" style="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none"></video>
     <audio id="aud" preload="auto"></audio>
 
     <script src="video.js"></script>
     <script src="app.js"></script>
     <script src="scenes.js"></script>
-  </body>
+  <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){})})}</script>
+</body>
 </html>

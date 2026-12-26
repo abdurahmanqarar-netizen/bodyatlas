@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#003040" />
     <title>النبراس — د اسعارو او هوا ورځنی پوسټر</title>
-    <link rel="preload" href="BahijJanna-Bold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="BahijJanna-Regular.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="hark.css" />
+    <link rel="preload" href="../BahijJanna-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../BahijJanna-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../hark.css" />
     <style>
-      @font-face { font-family: "BahijJanna"; src: url("BahijJanna-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-      @font-face { font-family: "BahijJanna"; src: url("BahijJanna-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+      @font-face { font-family: "BahijJanna"; src: url("../BahijJanna-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+      @font-face { font-family: "BahijJanna"; src: url("../BahijJanna-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
       body { background: #003040; color: #fff; margin: 0; }
       .x-app { --x-bg: #003040; --x-bg2: #004050; --x-or: #F57220; --x-teal: #20B0C0; --x-line: rgb(32 176 192 / 0.28);
         font-family: "BahijJanna", sans-serif; font-size: 16px; line-height: 1.4; color: #fff; background: #003040; max-width: 640px; margin: 0 auto; min-height: 100vh; }
@@ -133,8 +133,9 @@
         </main>
       </div>
     </div>
-    <img id="logoDefault" src="logo-480.png" alt="" hidden />
-    <script src="hark.js"></script>
+    <img id="logoDefault" src="../logo-480.png" alt="" hidden />
+    <script src="../hark.js"></script>
     <script src="app.js"></script>
-  </body>
+  <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){})})}</script>
+</body>
 </html>
