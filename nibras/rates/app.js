@@ -121,7 +121,8 @@
   var S = {
     type: "both", size: "sq", titles: Object.assign({}, TITLES), digits: "east", solar: true, greg: true,
     logoOn: true, spread: 0.5, source: "سرچینه: د نړیوال بازار نرخ", day: 0,
-    rates: null, ratesAt: 0, ov: {}, fxOn: {}, wx: null, wxAt: 0, wov: {}, cityOn: {}
+    rates: null, ratesAt: 0, ov: {}, fxOn: {}, wx: null, wxAt: 0, wov: {}, cityOn: {},
+    dDate: "", dWd: "", dSub: "د النبراس خبري اداره", hAdj: -1, dSize: "sq"
   };
   CUR.forEach(function (x) { S.fxOn[x.c] = ["INR", "TRY"].indexOf(x.c) < 0; });
   CITY.forEach(function (x, i) { S.cityOn[i] = i < 8; });
@@ -233,7 +234,146 @@
   }
   function fitFont(s, w, px, maxW) { font(w, px); while (px > 14 && ctx.measureText(s).width > maxW) { px -= 2; font(w, px); } return px; }
 
+  // ---------- date poster (نېټه) ----------
+  var HM = ["محرم الحرام", "صفر المظفر", "ربیع الاول", "ربیع الثاني", "جمادی الاولی", "جمادی الثانیه", "رجب المرجب", "شعبان المعظم", "رمضان المبارک", "شوال المکرم", "ذوالقعده", "ذوالحجه"];
+  function east(n) { return String(n).replace(/[0-9]/g, function (d) { return EAST[d]; }); }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function todayISO() {
+    var g; try { g = parts("en-US", new Date()); } catch (e) { var n = new Date(); g = { year: n.getFullYear(), month: n.getMonth() + 1, day: n.getDate() }; }
+    return g.year + "-" + pad2(g.month) + "-" + pad2(g.day);
+  }
+  function hijriCivil(ms) {
+    var jd = Math.floor(ms / 864e5) + 2440588, l = jd - 1948440 + 10632, n = Math.floor((l - 1) / 10631);
+    l = l - 10631 * n + 354;
+    var j = Math.floor((10985 - l) / 5316) * Math.floor(50 * l / 17719) + Math.floor(l / 5670) * Math.floor(43 * l / 15238);
+    l = l - Math.floor((30 - j) / 15) * Math.floor(17719 * j / 50) - Math.floor(j / 16) * Math.floor(15238 * j / 43) + 29;
+    var m = Math.floor(24 * l / 709);
+    return { year: 30 * n + j - 30, month: m, day: l - Math.floor(709 * m / 24) };
+  }
+  function dateInfo() {
+    var iso = /^\d{4}-\d{2}-\d{2}$/.test(S.dDate) ? S.dDate : todayISO(), p = iso.split("-").map(Number);
+    var ms = Date.UTC(p[0], p[1] - 1, p[2], 12), d = new Date(ms), j, h;
+    try { j = parts("en-u-ca-persian", d); if (!j.year || j.year > 1700) throw 0; }
+    catch (e) {
+      var nr = Date.UTC(p[0], 2, 21, 12), y = p[0] - 621;
+      if (ms < nr) { nr = Date.UTC(p[0] - 1, 2, 21, 12); y--; }
+      var dd = Math.round((ms - nr) / 864e5), m = 0;
+      while (m < 11 && dd >= (m < 6 ? 31 : 30)) { dd -= m < 6 ? 31 : 30; m++; }
+      j = { year: y, month: m + 1, day: dd + 1 };
+    }
+    var hms = ms + (S.hAdj || 0) * 864e5;
+    try { h = parts("en-u-ca-islamic-umalqura", new Date(hms)); if (!h.year || h.year > 1700 || !h.month) throw 0; }
+    catch (e) { h = hijriCivil(hms); }
+    return { iso: iso, wd: WD[d.getUTCDay()], g: { year: p[0], month: p[1], day: p[2] }, j: j, h: h };
+  }
+
+  function stripe(x, y, w, h, sk) {
+    ctx.beginPath(); ctx.moveTo(x + sk, y); ctx.lineTo(x + w + sk, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.closePath();
+    ctx.fillStyle = OR; ctx.fill();
+  }
+  function outlineStar(cx, cy, r) {
+    ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.6; ctx.lineJoin = "round";
+    ctx.stroke(new Path2D(star(cx, cy, r)));
+  }
+  function navyCard(x, y, w, h, r) {
+    var g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, "#0d5566"); g.addColorStop(1, "#012a38");
+    ctx.save(); ctx.shadowColor = "rgba(0,10,16,0.5)"; ctx.shadowBlur = 36; ctx.shadowOffsetY = 14;
+    rr(x, y, w, h, r); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+    rr(x, y, w, h, r); ctx.strokeStyle = "rgba(32,176,192,0.25)"; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  var SOC = [
+    { vb: [24, 24], items: [{ d: "M4 4h4.6l11.4 16h-4.6z", f: "#fff" }, { d: "M19.4 4l-6.5 7.3M11.2 12.9 4.6 20", s: "#fff", w: 1.8 }] },
+    { vb: [24, 24], items: [{ d: "M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z", f: "#fff" }] },
+    { vb: [24, 24], items: [{ d: "M2.8 11.3 20.6 4.4c.8-.3 1.5.2 1.2 1.4l-3 14.2c-.2 1-.8 1.2-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.4-.9.4l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L7 13.9l-4.6-1.4c-1-.3-1-1 .4-1.2z", f: "#fff" }] },
+    { vb: [24, 24], items: [{ d: "M2.5 8.5a3.2 3.2 0 0 1 3.2-3.2h12.6a3.2 3.2 0 0 1 3.2 3.2v7a3.2 3.2 0 0 1-3.2 3.2H5.7a3.2 3.2 0 0 1-3.2-3.2z", f: "#fff" }, { d: "M10 8.8v6.4l5.4-3.2z", f: "#003040" }] }
+  ];
+
+  function drawDate() {
+    var sz = SIZES[S.dSize] || SIZES.sq, W = sz[0], H = sz[1];
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    hits = [];
+    ctx.textBaseline = "middle";
+    var g = ctx.createLinearGradient(0, 0, W * 0.4, H);
+    g.addColorStop(0, "#003040"); g.addColorStop(1, "#004050");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (bgImg) {
+      var k = Math.max(W / bgImg.width, H / bgImg.height), iw = bgImg.width * k, ih = bgImg.height * k;
+      ctx.drawImage(bgImg, (W - iw) / 2, (H - ih) / 2, iw, ih);
+      ctx.fillStyle = "rgba(0,40,54,0.82)"; ctx.fillRect(0, 0, W, H);
+    }
+    var glow = ctx.createRadialGradient(W / 2, H * 0.42, 0, W / 2, H * 0.42, W * 0.6);
+    glow.addColorStop(0, "rgba(32,176,192,0.14)"); glow.addColorStop(1, "rgba(32,176,192,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+
+    var D = dateInfo(), oy = (H - 1080) / 2, top = Math.max(0, oy * 0.55);
+    // logo and subtitle
+    var logo = customLogo || logoImg, sy = top + 120;
+    if (S.logoOn && logo && logo.complete && logo.naturalWidth) {
+      var lh = 150, lw = lh * logo.naturalWidth / logo.naturalHeight;
+      if (lw > 340) { lw = 340; lh = lw * logo.naturalHeight / logo.naturalWidth; }
+      ctx.drawImage(logo, (W - lw) / 2, top + 50, lw, lh);
+      sy = top + 50 + lh + 34;
+    }
+    if (S.dSub) { fitFont(S.dSub, "400", 32, W - 200); text(S.dSub, W / 2, sy, "center", "rgba(255,255,255,0.9)"); }
+
+    ctx.save(); ctx.translate(0, oy);
+    // weekday card with brackets, stars and orange stripes
+    var cx = 240, cyy = 310, cw = 600, chh = 130;
+    ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cx, cyy + 30); ctx.lineTo(166, cyy + 30); ctx.lineTo(166, cyy + 100); ctx.lineTo(cx, cyy + 100); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + cw, cyy + 30); ctx.lineTo(914, cyy + 30); ctx.lineTo(914, cyy + 100); ctx.lineTo(cx + cw, cyy + 100); ctx.stroke();
+    outlineStar(216, cyy + 100, 9); outlineStar(864, cyy + 100, 9);
+    navyCard(cx, cyy, cw, chh, 16);
+    stripe(486, cyy - 16, 110, 30, 22);
+    stripe(470, cyy + chh - 14, 104, 30, 22);
+    var wd = S.dWd || D.wd;
+    fitFont(wd, "700", 86, cw - 80); text(wd, W / 2, cyy + chh / 2 + 4, "center", "#fff");
+    hits.push({ x: cx, y: cyy + oy, w: cw, h: chh, id: "dWdIn" });
+
+    // three date cards, right to left: solar, lunar, gregorian
+    var mg = 82, gap = 78, w = (W - 2 * mg - 2 * gap) / 3, y0 = 520, h = 340, band = 54;
+    var cards = [
+      { lab: "لمریز", day: east(D.j.day), dayC: "#fff", yr: east(D.j.year), mon: SM[D.j.month - 1], monC: OR, id: "dDateIn" },
+      { lab: "سپوږمیز", day: east(D.h.day), dayC: OR, yr: east(D.h.year), mon: HM[D.h.month - 1] || "", monC: "#fff", id: "hijSeg" },
+      { lab: "زېږدیز", day: String(D.g.day), dayC: "#fff", yr: String(D.g.year), mon: GM[D.g.month - 1], monC: OR, id: "dDateIn", ltr: true }
+    ];
+    cards.forEach(function (c, i) {
+      var x = W - mg - w - i * (w + gap);
+      navyCard(x, y0, w, h, 26);
+      ctx.save(); rr(x, y0, w, h, 26); ctx.clip();
+      ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.fillRect(x, y0 + h - band, w, band);
+      ctx.fillStyle = "rgba(255,255,255,0.3)"; ctx.fillRect(x, y0 + h - band, w, 1.5);
+      ctx.restore();
+      var pw = 124, ph = 40;
+      ctx.save(); ctx.shadowColor = "rgba(245,114,32,0.35)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 3;
+      rr(x + (w - pw) / 2, y0 + 30, pw, ph, 8); ctx.fillStyle = OR; ctx.fill(); ctx.restore();
+      font("700", 26); text(c.lab, x + w / 2, y0 + 30 + ph / 2 + 2, "center", "#fff");
+      font("700", 112); text(c.day, x + w / 2, y0 + 150, "center", c.dayC, c.ltr ? "ltr" : "rtl");
+      font("700", 40); text(c.yr, x + w / 2, y0 + 240, "center", "#fff", c.ltr ? "ltr" : "rtl");
+      fitFont(c.mon, "700", 30, w - 24); text(c.mon, x + w / 2, y0 + h - band / 2 + 2, "center", c.monC);
+      hits.push({ x: x, y: y0 + oy, w: w, h: h, id: c.id });
+    });
+    ctx.restore();
+
+    // social row
+    var fy = H - Math.max(56, oy * 0.55 + 56), isz = 34, ig = 10;
+    font("700", 30); var nW = ctx.measureText("النبراس").width;
+    font("400", 28); var hW = ctx.measureText("@al_nibras").width;
+    var tot = SOC.length * isz + (SOC.length - 1) * ig + 24 + hW + 40 + nW, sx = (W - tot) / 2;
+    SOC.forEach(function (ic) {
+      rr(sx, fy - isz / 2, isz, isz, 8); ctx.fillStyle = "rgba(32,176,192,0.3)"; ctx.fill();
+      paintIcon(ctx, ic, sx + 5, fy - isz / 2 + 5, isz - 10);
+      sx += isz + ig;
+    });
+    sx += 24 - ig;
+    text("@al_nibras", sx, fy + 1, "left", "#fff", "ltr"); sx += hW + 20;
+    ctx.fillStyle = "rgba(255,255,255,0.4)"; ctx.fillRect(sx - 1, fy - 14, 2, 28); sx += 20;
+    font("700", 30); text("النبراس", sx, fy + 1, "left", OR, "ltr");
+  }
+
   function draw() {
+    if (S.type === "date") { drawDate(); return; }
     var sz = SIZES[S.size] || SIZES.sq, W = sz[0], H = sz[1];
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     hits = [];
@@ -437,13 +577,23 @@
   }
   function syncUI() {
     segs("typeSeg", S.type, function (v) { S.type = v; commit(); });
-    segs("sizeSeg", S.size, function (v) { S.size = v; commit(); });
+    var isDate = S.type === "date";
+    segs("sizeSeg", isDate ? S.dSize : S.size, function (v) { if (S.type === "date") S.dSize = v; else S.size = v; commit(); });
+    segs("hijSeg", S.hAdj || 0, function (v) { S.hAdj = +v; commit(); });
+    $("dateGroup").hidden = !isDate; $("titleGroup").hidden = isDate;
+    if (isDate) {
+      var di = dateInfo();
+      if (document.activeElement !== $("dDateIn")) $("dDateIn").value = di.iso;
+      $("dWdIn").placeholder = di.wd + " (پخپله)";
+      if (document.activeElement !== $("dWdIn")) $("dWdIn").value = S.dWd || "";
+      if (document.activeElement !== $("dSubIn")) $("dSubIn").value = S.dSub || "";
+    }
     segs("digitSeg", S.digits, function (v) { S.digits = v; commit(); });
     segs("daySeg", S.day, function (v) { S.day = +v; commit(true); });
     $("titleIn").value = S.titles[S.type] || "";
     $("solarCk").checked = S.solar; $("gregCk").checked = S.greg; $("logoCk").checked = S.logoOn;
     $("spreadIn").value = S.spread; $("sourceIn").value = S.source;
-    $("fxGroup").hidden = S.type === "wx"; $("wxGroup").hidden = S.type === "fx";
+    $("fxGroup").hidden = S.type === "wx" || isDate; $("wxGroup").hidden = S.type === "fx" || isDate;
   }
   function commit(rebuild) { save(); syncUI(); if (rebuild) { buildFx(); buildWx(); } draw(); }
 
@@ -453,6 +603,12 @@
   $("solarCk").addEventListener("change", function () { S.solar = this.checked; commit(); });
   $("gregCk").addEventListener("change", function () { S.greg = this.checked; commit(); });
   $("logoCk").addEventListener("change", function () { S.logoOn = this.checked; commit(); });
+  $("dDateIn").addEventListener("change", function () {
+    var v = this.value; S.dDate = !v || v === todayISO() ? "" : v; S.dWd = ""; commit();
+  });
+  $("dTodayBtn").addEventListener("click", function () { S.dDate = ""; S.dWd = ""; commit(); });
+  $("dWdIn").addEventListener("input", function () { S.dWd = this.value.trim(); save(); draw(); });
+  $("dSubIn").addEventListener("input", function () { S.dSub = this.value; save(); draw(); });
   $("logoFile").addEventListener("change", function () {
     var f = this.files[0]; if (!f) return;
     readImage(f, 600, "image/png", function (im, url) { customLogo = im; S.logoOn = true; try { localStorage.setItem(KEY + "-logo", url); } catch (e) {} commit(); });
@@ -471,7 +627,7 @@
     for (var i = 0; i < hits.length; i++) {
       var h = hits[i];
       if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) {
-        var inp = $(h.id); if (inp) { inp.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(function () { inp.focus(); inp.select(); }, 350); }
+        var inp = $(h.id); if (inp) { inp.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(function () { if (inp.focus) inp.focus(); if (inp.select) inp.select(); }, 350); }
         return;
       }
     }

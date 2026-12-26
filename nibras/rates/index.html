@@ -68,6 +68,10 @@
       .x-segs:has(> button:nth-child(3)) { --n: 3; }
       .x-segs:has(> button:nth-child(2)[aria-pressed="true"]) { --i: 1; }
       .x-segs:has(> button:nth-child(3)[aria-pressed="true"]) { --i: 2; }
+      .x-segs:has(> button:nth-child(4)) { --n: 4; }
+      .x-segs:has(> button:nth-child(4)[aria-pressed="true"]) { --i: 3; }
+      .x-in[type="date"] { direction: ltr; text-align: end; color-scheme: dark; }
+      .x-in::placeholder { color: rgb(255 255 255 / 0.45); }
       .x-segs::before { content: ""; position: absolute; z-index: -1; top: 3px; bottom: 3px; inset-inline-start: 3px; width: calc((100% - 6px) / var(--n));
         border-radius: var(--r-pill); background: #2f6575; border: 0.5px solid rgb(255 255 255 / 0.2);
         box-shadow: 0 3px 8px rgb(0 0 0 / 0.18), 0 3px 1px rgb(0 0 0 / 0.04), inset 0 1px 0 rgb(255 255 255 / 0.2);
@@ -160,6 +164,7 @@
             <button type="button" data-v="fx">اسعار</button>
             <button type="button" data-v="wx">هوا</button>
             <button type="button" data-v="both">دواړه</button>
+            <button type="button" data-v="date">نېټه</button>
           </div>
           <div class="x-segs" id="sizeSeg" role="group" aria-label="اندازه">
             <button type="button" data-v="sq">مربع</button>
@@ -173,7 +178,24 @@
           </div>
           </div>
 
-          <section class="x-group">
+          <section class="x-group" id="dateGroup" hidden>
+            <h2>د نېټې پوسټر</h2>
+            <div class="x-card">
+              <label class="x-row x-field"><span>نېټه</span><input class="x-in" id="dDateIn" type="date" /></label>
+              <div class="x-row x-row--wrap"><button type="button" class="x-btn" id="dTodayBtn">نن (د کابل وخت)</button></div>
+              <label class="x-row x-field"><span>د اونۍ ورځ</span><input class="x-in" id="dWdIn" type="text" /></label>
+              <label class="x-row x-field"><span>فرعي کرښه</span><input class="x-in" id="dSubIn" type="text" /></label>
+            </div>
+            <h2>د سپوږمیزې نېټې سمون (±۱ ورځ)</h2>
+            <div class="x-segs" id="hijSeg" role="group" aria-label="د سپوږمیزې نېټې سمون">
+              <button type="button" data-v="-1">۱- ورځ</button>
+              <button type="button" data-v="0">سمون نشته</button>
+              <button type="button" data-v="1">۱+ ورځ</button>
+            </div>
+            <p class="x-note">د میاشتې د لیدو د توپیر لپاره سپوږمیزه نېټه یوه ورځ مخکې یا وروسته کړئ. د اونۍ ورځ خالي پرېږدئ چې پخپله وټاکل شي.</p>
+          </section>
+
+          <section class="x-group" id="titleGroup">
             <h2>سرلیک او نېټه</h2>
             <div class="x-card">
               <label class="x-row x-field"><span>سرلیک</span><input class="x-in" id="titleIn" type="text" /></label>
