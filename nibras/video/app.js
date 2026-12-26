@@ -52,7 +52,7 @@
   }
 
   /* ---------- playback ---------- */
-  function setPlayIcon() { $("playBtn").textContent = playing ? "❚❚" : "▶"; $("playBtn").setAttribute("aria-label", playing ? "درول" : "پلې"); }
+  function setPlayIcon() { NBI.set($("playBtn"), playing ? "pause" : "play", 20); $("playBtn").setAttribute("aria-label", playing ? "درول" : "پلې"); }
   function play() {
     var D = dur();
     if (!D) return Promise.resolve();

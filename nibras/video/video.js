@@ -152,8 +152,14 @@
       S._ex = ex; S._ey = ey;
       ctx.drawImage(vid, -ex / 2 + (S.panX * ex) / 2, -ey / 2 + (S.panY * ey) / 2, dw, dh);
     } else if (!S.hasVideo) {
-      font(ctx, 700, 54 * u); ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.textAlign = "center";
-      ctx.fillText(S.hasAudio ? "🎙" : "🎬 وېډيو انتخاب کړئ", W / 2, H * 0.4);
+      var phC = "rgba(255,255,255,.55)";
+      if (S.hasAudio) {
+        var mS = 110 * u; NBI.draw(ctx, "mic", W / 2 - mS / 2, H * 0.4 - mS / 2, mS, phC, 1.6);
+      } else {
+        var vS = 96 * u; NBI.draw(ctx, "video", W / 2 - vS / 2, H * 0.4 - vS - 10 * u, vS, phC, 1.6);
+        font(ctx, 700, 54 * u); ctx.fillStyle = phC; ctx.textAlign = "center";
+        ctx.fillText("وېډيو انتخاب کړئ", W / 2, H * 0.4 + 36 * u);
+      }
     }
 
     /* footer strip */
@@ -182,19 +188,23 @@
 
     /* meta chips: place and date */
     var top = m, metaH = 0, chips = [];
-    if (S.place.trim()) chips.push("📍 " + S.place.trim());
-    if (S.dateOn && S.date.trim()) chips.push(S.date.trim());
+    if (S.place.trim()) chips.push({ t: S.place.trim(), icon: "map-pin" });
+    if (S.dateOn && S.date.trim()) chips.push({ t: S.date.trim() });
     if (chips.length) {
       metaH = 56 * u;
       font(ctx, 400, 30 * u);
       var alignLeft = S.logoOn && logoH && S.corner === "tr";
       var cx = alignLeft ? m : W - m;
+      var icS = 28 * u, icG = 10 * u;
       chips.forEach(function (c) {
-        var cw = ctx.measureText(c).width + 40 * u;
+        var tw = ctx.measureText(c.t).width, bw = tw + (c.icon ? icS + icG : 0);
+        var cw = bw + 40 * u;
         var x0 = alignLeft ? cx : cx - cw;
         ctx.fillStyle = "rgba(0,48,64,.85)"; rr(ctx, x0, m, cw, metaH, 12 * u); ctx.fill();
         ctx.fillStyle = TE; ctx.fillRect(alignLeft ? x0 : x0 + cw - 5 * u, m + 10 * u, 5 * u, metaH - 20 * u);
-        ctx.fillStyle = WH; ctx.textAlign = "center"; ctx.fillText(c, x0 + cw / 2, m + metaH / 2 + 2 * u);
+        var bR = x0 + cw / 2 + bw / 2;
+        if (c.icon) NBI.draw(ctx, c.icon, bR - icS, m + (metaH - icS) / 2, icS, TE, 2.2);
+        ctx.fillStyle = WH; ctx.textAlign = "right"; ctx.fillText(c.t, bR - (c.icon ? icS + icG : 0), m + metaH / 2 + 2 * u);
         cx = alignLeft ? cx + cw + 12 * u : cx - cw - 12 * u;
       });
     }

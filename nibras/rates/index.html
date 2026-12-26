@@ -11,32 +11,54 @@
     <style>
       @font-face { font-family: "BahijJanna"; src: url("../BahijJanna-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
       @font-face { font-family: "BahijJanna"; src: url("../BahijJanna-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-      body { background: #003040; color: #fff; margin: 0; }
-      .x-app { --x-bg: #003040; --x-bg2: #004050; --x-or: #F57220; --x-teal: #20B0C0; --x-line: rgb(32 176 192 / 0.28);
-        font-family: "BahijJanna", sans-serif; font-size: 16px; line-height: 1.4; color: #fff; background: #003040; max-width: 640px; margin: 0 auto; min-height: 100vh; }
-      .x-app .x-panel, .x-app .x-top { background-color: #003040; }
+      html { background: #003040; }
+      body { background-color: #003040; color: #fff; margin: 0; min-height: 100vh; }
+      .page { background-color: #003040; }
+      .x-app { --x-bg: #003040; --x-bg2: #004050; --x-or: #F57220; --x-teal: #20B0C0; --x-line: rgb(255 255 255 / 0.18);
+        --x-glass: rgb(0 36 48 / 0.30) linear-gradient(rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.10));
+        --x-glass-in: rgb(0 36 48 / 0.35) linear-gradient(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.08)); --x-blur: blur(16px) saturate(140%);
+        --x-shadow: 0 8px 28px rgb(0 10 16 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.14);
+        font-family: "BahijJanna", sans-serif; font-size: 16px; line-height: 1.4; color: #fff; max-width: 640px; margin: 0 auto; min-height: 100vh;
+        background-color: #003040;
+        background-image: radial-gradient(circle at 92% 6%, rgb(245 114 32 / 0.38), rgb(245 114 32 / 0) 300px),
+          radial-gradient(circle at 4% 96%, rgb(32 176 192 / 0.42), rgb(32 176 192 / 0) 360px),
+          radial-gradient(circle at 10% 40%, rgb(32 176 192 / 0.18), rgb(32 176 192 / 0) 260px),
+          linear-gradient(160deg, #003040 0%, #004050 100%);
+        background-attachment: fixed; }
       .x-app button, .x-app input, .x-app select { font: inherit; color: inherit; }
-      .x-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; background: var(--x-bg); }
-      .x-top a { color: var(--x-teal); text-decoration: none; font-size: 14px; min-height: var(--tap); display: inline-flex; align-items: center; }
+      .x-app select option { background: #003040; color: #fff; }
+      .x-glass, .x-group, .x-btn, .x-segs, .x-in, .x-preview { -webkit-backdrop-filter: var(--x-blur); backdrop-filter: var(--x-blur); }
+      .x-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; }
+      .x-top a { color: var(--x-teal); text-decoration: none; font-size: 14px; min-height: var(--tap); display: inline-flex; align-items: center; gap: 6px; }
       .x-top h1 { font-size: 15px; font-weight: 700; margin: 0; }
-      .x-preview { position: sticky; top: 0; z-index: 5; background: linear-gradient(var(--x-bg), var(--x-bg2)); padding: 8px 12px 10px; border-bottom: 1px solid var(--x-line); text-align: center; }
-      .x-preview canvas { display: block; margin: 0 auto; max-width: 100%; max-height: 44vh; width: auto; height: auto; border-radius: var(--r-s); box-shadow: 0 6px 24px rgb(0 0 0 / 0.4); cursor: pointer; touch-action: manipulation; }
-      .x-status { font-size: 13px; color: rgb(255 255 255 / 0.75); margin: 6px 0 0; min-height: 18px; }
+      .x-preview { position: sticky; top: 0; z-index: 5; background: rgb(0 48 64 / 0.55); padding: 8px 12px 10px; border-bottom: 1px solid var(--x-line); text-align: center; box-shadow: 0 8px 24px rgb(0 10 16 / 0.25); }
+      .x-preview canvas { display: block; margin: 0 auto; max-width: 100%; max-height: 44vh; width: auto; height: auto; border-radius: 16px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.4); cursor: pointer; touch-action: manipulation; }
+      .x-status { font-size: 13px; color: rgb(255 255 255 / 0.8); margin: 6px 0 0; min-height: 18px; }
       .x-status.is-err { color: var(--x-or); font-weight: 700; }
       .x-panel { padding: 12px 12px 40px; display: grid; gap: 12px; }
       .x-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-      .x-btn { min-height: var(--tap); border: 1px solid var(--x-line); background: #0d3e4d; color: #fff; border-radius: var(--r-s); padding: 6px 10px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
-      .x-btn--main { background: var(--x-or); border-color: var(--x-or); color: #001a24 !important; }
+      .x-btn { min-height: var(--tap); border: 1px solid var(--x-line); background: var(--x-glass); color: #fff; border-radius: 16px; padding: 6px 10px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: var(--x-shadow); }
+      .x-btn:hover { background: rgb(0 36 48 / 0.30) linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.16)); }
+      .x-btn svg { width: 18px; height: 18px; flex: none; }
+      .x-btn--main { background: rgb(245 114 32 / 0.92); border-color: rgb(255 190 150 / 0.55); color: #001a24 !important; }
+      .x-btn--main:hover { background: #F57220; }
       .x-btn:disabled { opacity: 0.5; }
-      .x-btn--sm { min-height: 36px; padding: 2px 8px; font-size: 13px; font-weight: 400; }
-      .x-segs { display: flex; background: #002430; border-radius: var(--r-pill); padding: 3px; gap: 2px; }
+      .x-btn--sm { min-height: 36px; padding: 2px 8px; font-size: 13px; font-weight: 400; border-radius: 12px; box-shadow: none; }
+      .x-segs { display: flex; background: var(--x-glass-in); border: 1px solid var(--x-line); border-radius: var(--r-pill); padding: 3px; gap: 2px; box-shadow: var(--x-shadow); }
       .x-segs button { flex: 1; min-height: var(--tap, 44px); border: 0; background: none; border-radius: var(--r-pill); cursor: pointer; font-size: 15px; }
-      .x-segs button[aria-pressed="true"] { background: var(--x-teal); color: #00222e; font-weight: 700; }
-      .x-group { background: #0a3a49; color: #fff; border: 1px solid var(--x-line); border-radius: var(--r-m); padding: 12px; display: grid; gap: 10px; }
-      .x-group h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--x-or); }
-      .x-field { display: grid; gap: 4px; font-size: 14px; color: rgb(255 255 255 / 0.8); }
-      .x-in { min-height: 40px; border: 1px solid var(--x-line); background: #002430; border-radius: 10px; padding: 4px 10px; width: 100%; box-sizing: border-box; }
+      .x-segs button[aria-pressed="true"] { background: rgb(32 176 192 / 0.92); color: #00222e; font-weight: 700; box-shadow: 0 2px 10px rgb(32 176 192 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.35); }
+      .x-group { background: var(--x-glass); color: #fff; border: 1px solid var(--x-line); border-radius: 20px; padding: 14px; display: grid; gap: 10px; box-shadow: var(--x-shadow); }
+      .x-group h2 { margin: 0; font-size: 16px; font-weight: 700; color: #FF8A3D; }
+      .x-field { display: grid; gap: 4px; font-size: 14px; color: rgb(255 255 255 / 0.85); }
+      .x-in { min-height: 40px; border: 1px solid var(--x-line); background: var(--x-glass-in); border-radius: 14px; padding: 4px 10px; width: 100%; box-sizing: border-box; box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.15); }
       .x-in:focus { outline: 2px solid var(--x-teal); outline-offset: 1px; }
+      .x-ico { display: block; flex: none; }
+      .x-ico-blank { display: block; flex: none; width: 24px; }
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .x-group, .x-btn { background: #0d4352; }
+        .x-segs, .x-in { background: #023847; }
+        .x-preview { background: #003040; }
+      }
       .x-in.is-edited { border-color: var(--x-or); color: #ffd2b5; }
       .x-row2 { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
       .x-check { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); cursor: pointer; }
@@ -44,11 +66,12 @@
       .x-list { display: grid; gap: 6px; }
       .x-item { display: grid; grid-template-columns: auto 1fr 82px 82px auto; gap: 6px; align-items: center; padding: 4px 0; border-top: 1px solid rgb(32 176 192 / 0.14); }
       .x-item--wx { grid-template-columns: auto 1fr 104px 54px 54px auto; }
-      .x-item .x-in { padding: 4px 6px; text-align: center; direction: ltr; min-height: 38px; }
+      .x-item .x-in { padding: 4px 6px; text-align: center; direction: ltr; min-height: 38px; border-radius: 12px; }
+      .x-item { border-top-color: rgb(255 255 255 / 0.1); }
       .x-item select.x-in { direction: rtl; text-align: right; font-size: 13px; }
       .x-name { font-size: 14px; display: flex; align-items: center; gap: 4px; min-width: 0; }
       .x-name small { color: rgb(255 255 255 / 0.6); font-size: 12px; }
-      .x-head { font-size: 12px; color: var(--x-teal); border-top: 0; }
+      .x-head { font-size: 12px; color: #6FDCE8; border-top: 0; }
       .x-head span { text-align: center; }
       .x-note { font-size: 12px; color: rgb(255 255 255 / 0.65); margin: 0; }
       .x-file { position: relative; overflow: hidden; }
@@ -60,7 +83,7 @@
     <div class="page" id="top">
       <div class="x-app">
         <div class="x-top">
-          <a href="../">← بېرته کور ته</a>
+          <a href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>بېرته کور ته</a>
           <h1>النبراس — د اسعارو او هوا ورځنی پوسټر</h1>
         </div>
 
@@ -81,9 +104,9 @@
             <button type="button" data-v="post">پوسټ</button>
           </div>
           <div class="x-actions">
-            <button type="button" class="x-btn" id="refreshBtn">🔄 تازه کول</button>
-            <button type="button" class="x-btn x-btn--main" id="dlBtn">📥 پوسټر ښکته کړه</button>
-            <button type="button" class="x-btn" id="shareBtn">شریکول</button>
+            <button type="button" class="x-btn" id="refreshBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>تازه کول</button>
+            <button type="button" class="x-btn x-btn--main" id="dlBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>پوسټر ښکته کړه</button>
+            <button type="button" class="x-btn" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>شریکول</button>
           </div>
 
           <section class="x-group">
@@ -122,11 +145,11 @@
             <h2>لوګو او شالید</h2>
             <label class="x-check"><input type="checkbox" id="logoCk" /> لوګو ښکاره کړه</label>
             <div class="x-row2">
-              <span class="x-btn x-file">لوګو بدل کړه<input type="file" id="logoFile" accept="image/*" aria-label="لوګو بدل کړه" /></span>
+              <span class="x-btn x-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>لوګو بدل کړه<input type="file" id="logoFile" accept="image/*" aria-label="لوګو بدل کړه" /></span>
               <button type="button" class="x-btn" id="logoReset">اصلي لوګو</button>
             </div>
             <div class="x-row2">
-              <span class="x-btn x-file">د شالید انځور<input type="file" id="bgFile" accept="image/*" aria-label="د شالید انځور" /></span>
+              <span class="x-btn x-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>د شالید انځور<input type="file" id="bgFile" accept="image/*" aria-label="د شالید انځور" /></span>
               <button type="button" class="x-btn" id="bgReset">شالید لرې کړه</button>
             </div>
           </section>

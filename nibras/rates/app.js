@@ -3,26 +3,112 @@
   var $ = function (id) { return document.getElementById(id); };
   var KEY = "nibras-poster-v1";
   var OR = "#F57220", TEAL = "#20B0C0";
-  var FONT = '"BahijJanna", "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+  var FONT = '"BahijJanna", sans-serif';
 
   var CUR = [
-    { c: "USD", n: "امریکایي ډالر", f: "🇺🇸", m: 1 },
-    { c: "EUR", n: "یورو", f: "🇪🇺", m: 1 },
-    { c: "GBP", n: "برتانوي پونډ", f: "🇬🇧", m: 1 },
-    { c: "AED", n: "اماراتي درهم", f: "🇦🇪", m: 1 },
-    { c: "SAR", n: "سعودي ریال", f: "🇸🇦", m: 1 },
-    { c: "PKR", n: "پاکستاني کلدار", f: "🇵🇰", m: 1000, u: "1000 کلدار" },
-    { c: "INR", n: "هندي کلدار", f: "🇮🇳", m: 1000, u: "1000 کلدار" },
-    { c: "IRR", n: "ایراني تومان", f: "🇮🇷", m: 10000, u: "1000 تومان" },
-    { c: "CNY", n: "چینایي یوان", f: "🇨🇳", m: 1 },
-    { c: "TRY", n: "ترکي لیره", f: "🇹🇷", m: 1 }
+    { c: "USD", n: "امریکایي ډالر", m: 1 },
+    { c: "EUR", n: "یورو", m: 1 },
+    { c: "GBP", n: "برتانوي پونډ", m: 1 },
+    { c: "AED", n: "اماراتي درهم", m: 1 },
+    { c: "SAR", n: "سعودي ریال", m: 1 },
+    { c: "PKR", n: "پاکستاني کلدار", m: 1000, u: "1000 کلدار" },
+    { c: "INR", n: "هندي کلدار", m: 1000, u: "1000 کلدار" },
+    { c: "IRR", n: "ایراني تومان", m: 10000, u: "1000 تومان" },
+    { c: "CNY", n: "چینایي یوان", m: 1 },
+    { c: "TRY", n: "ترکي لیره", m: 1 }
   ];
+
+  // ---------- vector icons (one definition, drawn on canvas and as inline SVG) ----------
+  function f(n) { return Math.round(n * 100) / 100; }
+  function circ(cx, cy, r) { return "M" + f(cx - r) + " " + f(cy) + "a" + f(r) + " " + f(r) + " 0 1 1 " + f(2 * r) + " 0a" + f(r) + " " + f(r) + " 0 1 1 " + f(-2 * r) + " 0z"; }
+  function R(x, y, w, h) { return "M" + f(x) + " " + f(y) + "h" + f(w) + "v" + f(h) + "h" + f(-w) + "z"; }
+  function rays(cx, cy, r1, r2, n) {
+    var s = ""; n = n || 8;
+    for (var i = 0; i < n; i++) { var a = i * 2 * Math.PI / n, c = Math.cos(a), sn = Math.sin(a); s += "M" + f(cx + c * r1) + " " + f(cy + sn * r1) + "L" + f(cx + c * r2) + " " + f(cy + sn * r2); }
+    return s;
+  }
+  function star(cx, cy, r, rot) {
+    var s = "", ri = r * 0.382;
+    for (var i = 0; i < 10; i++) { var a = (rot || 0) - Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? ri : r; s += (i ? "L" : "M") + f(cx + Math.cos(a) * q) + " " + f(cy + Math.sin(a) * q); }
+    return s + "z";
+  }
+  function cloud(dx, dy, k) {
+    k = k || 1;
+    function C(cx, cy, r) { return circ(dx + cx * k, dy + cy * k, r * k); }
+    return C(22, 40, 10) + C(34, 31, 13) + C(46, 40, 10) + R(dx + 22 * k, dy + 40 * k, 24 * k, 10 * k);
+  }
+  function drop(x, y) { return "M" + x + " " + (y - 6) + "Q" + (x + 5) + " " + (y + 1) + " " + (x + 4) + " " + (y + 3) + "A4 4 0 0 1 " + (x - 4) + " " + (y + 3) + "Q" + (x - 5) + " " + (y + 1) + " " + x + " " + (y - 6) + "Z"; }
+  function flake(x, y) { return "M" + x + " " + (y - 5) + "V" + (y + 5) + "M" + (x - 4.33) + " " + (y - 2.5) + "L" + (x + 4.33) + " " + (y + 2.5) + "M" + (x - 4.33) + " " + (y + 2.5) + "L" + (x + 4.33) + " " + (y - 2.5); }
+  var SUN = "#FFC21A", WHITE = "#EEF4F6", SHADE = "#A9BEC7", GREY = "#CFDAE0", SHADE2 = "#8AA1AB";
+  function wxIcon(items) { return { vb: [64, 64], items: items }; }
+  var WXI = {
+    clear: wxIcon([{ d: rays(32, 32, 17, 25), s: SUN, w: 4 }, { d: circ(32, 32, 12), f: SUN }]),
+    part: wxIcon([{ d: rays(22, 22, 13, 19), s: SUN, w: 3.5 }, { d: circ(22, 22, 9), f: SUN }, { d: cloud(6, 11, 0.85), f: SHADE }, { d: cloud(6, 8, 0.85), f: WHITE }]),
+    cloud: wxIcon([{ d: cloud(-2, 1), f: SHADE }, { d: cloud(-2, -2), f: WHITE }]),
+    fog: wxIcon([{ d: cloud(-2, -7), f: SHADE }, { d: cloud(-2, -10), f: "#DDE6EA" }, { d: "M12 47h40M18 54h34M12 61h28", s: "#B9CBD2", w: 4 }]),
+    rain: wxIcon([{ d: cloud(-2, -7), f: SHADE2 }, { d: cloud(-2, -10), f: GREY }, { d: drop(22, 50) + drop(33, 55) + drop(44, 50), f: "#3FA9F5" }]),
+    snow: wxIcon([{ d: cloud(-2, -7), f: SHADE2 }, { d: cloud(-2, -10), f: GREY }, { d: flake(22, 50) + flake(34, 57) + flake(46, 50), s: "#E6F6FF", w: 2.5 }]),
+    storm: wxIcon([{ d: cloud(-2, -7), f: "#6F8791" }, { d: cloud(-2, -10), f: "#B7C6CD" }, { d: "M35 40L25 53h8l-4 10 13-15h-8l4-8z", f: "#FF9A1F" }])
+  };
+  var FCLIP = "M6 0h48a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6z";
+  function flag(items) { items.push({ d: FCLIP, s: "rgba(255,255,255,0.4)", w: 2 }); return { vb: [60, 40], clip: FCLIP, items: items }; }
+  function tri(h, a, b, c, mid) { return [{ d: R(0, 0, 60, h), f: a }, { d: R(0, h, 60, 40 - 2 * h), f: mid || b }, { d: R(0, 40 - h, 60, h), f: c }]; }
+  var usStripes = "", usStars = "", st13 = 40 / 13;
+  for (var i0 = 0; i0 < 13; i0 += 2) usStripes += R(0, i0 * st13, 60, st13);
+  for (var r0 = 0; r0 < 4; r0++) for (var c0 = 0; c0 < 5; c0++) usStars += circ(3.2 + c0 * 4.9 + (r0 % 2) * 1.6, 3 + r0 * 5, 0.95);
+  var euStars = ""; for (var e0 = 0; e0 < 12; e0++) euStars += star(30 + 11 * Math.cos(e0 * Math.PI / 6), 20 + 11 * Math.sin(e0 * Math.PI / 6), 2.4);
+  var FLAG = {
+    USD: flag([{ d: R(0, 0, 60, 40), f: "#FFFFFF" }, { d: usStripes, f: "#B22234" }, { d: R(0, 0, 26, 7 * st13), f: "#3C3B6E" }, { d: usStars, f: "#FFFFFF" }]),
+    EUR: flag([{ d: R(0, 0, 60, 40), f: "#003399" }, { d: euStars, f: "#FFCC00" }]),
+    GBP: flag([{ d: R(0, 0, 60, 40), f: "#012169" }, { d: "M0 0L60 40M60 0L0 40", s: "#FFFFFF", w: 8 }, { d: "M0 0L60 40M60 0L0 40", s: "#C8102E", w: 2.6 },
+      { d: "M30 0v40M0 20h60", s: "#FFFFFF", w: 12 }, { d: "M30 0v40M0 20h60", s: "#C8102E", w: 7 }]),
+    AED: flag([{ d: R(0, 0, 60, 13.4), f: "#00732F" }, { d: R(0, 13.3, 60, 13.4), f: "#FFFFFF" }, { d: R(0, 26.6, 60, 13.4), f: "#000000" }, { d: R(0, 0, 16, 40), f: "#EF3340" }]),
+    SAR: flag([{ d: R(0, 0, 60, 40), f: "#006C35" }, { d: "M14 15c3-4 5 3 8 0s5 3 8 0 5 3 8 0 5 3 8 0", s: "#FFFFFF", w: 2 },
+      { d: "M15 27h28M43 24.5v5M15 27l-2 -2", s: "#FFFFFF", w: 2.2 }]),
+    PKR: flag([{ d: R(0, 0, 60, 40), f: "#01411C" }, { d: R(0, 0, 15, 40), f: "#FFFFFF" }, { d: circ(38.5, 21, 10.5), f: "#FFFFFF" }, { d: circ(42, 18, 9), f: "#01411C" }, { d: star(45, 15, 3.6, 0.4), f: "#FFFFFF" }]),
+    INR: flag(tri(13.34, "#FF9933", "#FFFFFF", "#138808").concat([{ d: circ(30, 20, 5), s: "#000080", w: 1.3 }, { d: rays(30, 20, 0, 5, 12), s: "#000080", w: 0.6 }])),
+    IRR: flag(tri(13.34, "#239F40", "#FFFFFF", "#DA0000").concat([{ d: circ(30, 20, 3.8), s: "#DA0000", w: 1.4 }, { d: "M30 14.8v10.4", s: "#DA0000", w: 1.6 }])),
+    CNY: flag([{ d: R(0, 0, 60, 40), f: "#EE1C25" }, { d: star(11, 11, 6.5) + star(21, 4.5, 2.1, 0.4) + star(25, 8.5, 2.1, 0.9) + star(25, 14.5, 2.1, 0) + star(21, 18.5, 2.1, 0.6), f: "#FFDE00" }]),
+    TRY: flag([{ d: R(0, 0, 60, 40), f: "#E30A17" }, { d: circ(24, 20, 10), f: "#FFFFFF" }, { d: circ(26.6, 20, 8), f: "#E30A17" }, { d: star(36.6, 20, 3.8, -Math.PI / 2), f: "#FFFFFF" }])
+  };
+  function paintIcon(c, ic, x, y, h) {
+    var k = h / ic.vb[1];
+    c.save(); c.translate(x, y); c.scale(k, k);
+    if (ic.clip) c.clip(new Path2D(ic.clip));
+    c.lineCap = "round"; c.lineJoin = "round";
+    ic.items.forEach(function (it) {
+      var p = new Path2D(it.d);
+      if (it.f) { c.fillStyle = it.f; c.fill(p); }
+      if (it.s) { c.strokeStyle = it.s; c.lineWidth = it.w || 2; c.stroke(p); }
+    });
+    c.restore();
+  }
+  var NS = "http://www.w3.org/2000/svg", clipN = 0;
+  function svgIcon(ic, h) {
+    function mk(t) { return document.createElementNS(NS, t); }
+    var s = mk("svg");
+    s.setAttribute("viewBox", "0 0 " + ic.vb[0] + " " + ic.vb[1]);
+    s.setAttribute("width", f(h * ic.vb[0] / ic.vb[1])); s.setAttribute("height", h);
+    s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false"); s.setAttribute("class", "x-ico");
+    var g = s;
+    if (ic.clip) {
+      var id = "x-clip-" + (++clipN), cp = mk("clipPath"), cpp = mk("path");
+      cp.setAttribute("id", id); cpp.setAttribute("d", ic.clip); cp.appendChild(cpp); s.appendChild(cp);
+      g = mk("g"); g.setAttribute("clip-path", "url(#" + id + ")"); s.appendChild(g);
+    }
+    ic.items.forEach(function (it) {
+      var p = mk("path"); p.setAttribute("d", it.d); p.setAttribute("fill", it.f || "none");
+      if (it.s) { p.setAttribute("stroke", it.s); p.setAttribute("stroke-width", it.w || 2); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round"); }
+      g.appendChild(p);
+    });
+    return s;
+  }
   var CITY = [
     ["کابل", 34.53, 69.17], ["کندهار", 31.61, 65.71], ["هرات", 34.35, 62.2], ["مزارشریف", 36.71, 67.11],
     ["جلال‌آباد", 34.43, 70.45], ["کندز", 36.73, 68.86], ["غزني", 33.55, 68.42], ["خوست", 33.34, 69.92],
     ["بامیان", 34.82, 67.83], ["فراه", 32.37, 62.12], ["بدخشان", 37.12, 70.58], ["هلمند", 31.59, 64.37]
   ];
-  var COND = { clear: ["☀️", "صاف"], part: ["⛅", "نیمه وریځ"], cloud: ["☁️", "وریځ"], fog: ["🌫️", "لړه"], rain: ["🌧️", "باران"], snow: ["🌨️", "واوره"], storm: ["⛈️", "تندر"] };
+  var COND = { clear: "صاف", part: "نیمه وریځ", cloud: "وریځ", fog: "لړه", rain: "باران", snow: "واوره", storm: "تندر" };
   function wmo(code) {
     if (code <= 1) return "clear"; if (code === 2) return "part"; if (code === 3) return "cloud";
     if (code === 45 || code === 48) return "fog"; if (code >= 95) return "storm";
@@ -128,6 +214,19 @@
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
+  function glassCard(x, y, w, h, r) {
+    var g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, "rgba(255,255,255,0.15)"); g.addColorStop(0.5, "rgba(255,255,255,0.10)"); g.addColorStop(1, "rgba(255,255,255,0.08)");
+    ctx.save(); ctx.shadowColor = "rgba(0,12,18,0.28)"; ctx.shadowBlur = 16; ctx.shadowOffsetY = 5;
+    rr(x, y, w, h, r); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+    ctx.save(); rr(x, y, w, h, r); ctx.clip();
+    var hg = ctx.createLinearGradient(0, y, 0, y + h * 0.5);
+    hg.addColorStop(0, "rgba(255,255,255,0.14)"); hg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = hg; ctx.fillRect(x, y, w, h * 0.5);
+    ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(x + r, y + 1, w - 2 * r, 1.5);
+    ctx.restore();
+    rr(x, y, w, h, r); ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 1.5; ctx.stroke();
+  }
   function font(w, px) { ctx.font = w + " " + Math.round(px) + "px " + FONT; }
   function text(s, x, y, align, color, dir) {
     ctx.direction = dir || "rtl"; ctx.textAlign = align; ctx.fillStyle = color; ctx.fillText(s, x, y);
@@ -218,11 +317,10 @@
       y += hh;
       fx.forEach(function (x) {
         var v = fxVal(x.c), cy = y + rowH / 2;
-        ctx.fillStyle = "rgba(255,255,255,0.07)"; rr(P, cy - ch / 2, cw, ch, rad); ctx.fill();
-        ctx.strokeStyle = "rgba(32,176,192,0.2)"; ctx.lineWidth = 1.5; ctx.stroke();
+        glassCard(P, cy - ch / 2, cw, ch, rad);
         ctx.fillStyle = OR; rr(W - P - 6, cy - ch * 0.3, 6, ch * 0.6, 3); ctx.fill();
-        font("400", tpx2 * 1.05); text(x.f, W - P - 26, cy, "right", "#fff");
-        var fw = ctx.measureText(x.f).width;
+        var fh = tpx2 * 0.9, fw = fh * 1.5;
+        paintIcon(ctx, FLAG[x.c], W - P - 26 - fw, cy - fh / 2, fh);
         font("700", tpx2); var nx = W - P - 40 - fw;
         text(x.n, nx, cy, "right", "#fff");
         if (x.u) { var w1 = ctx.measureText(x.n).width; font("400", tpx2 * 0.62); text("(" + dg(x.u) + ")", nx - w1 - 10, cy, "right", "rgba(255,255,255,0.65)"); }
@@ -243,11 +341,11 @@
       var gx = 18, cellW = (cw - gx * (cols - 1)) / cols;
       cities.forEach(function (i, n) {
         var col = n % cols, row = Math.floor(n / cols), right = W - P - col * (cellW + gx), left = right - cellW;
-        var cy = y + row * rowH + rowH / 2, v = wxVal(i), cd = v.k ? COND[v.k] : ["·", "—"];
-        ctx.fillStyle = "rgba(255,255,255,0.07)"; rr(left, cy - ch / 2, cellW, ch, rad); ctx.fill();
-        ctx.strokeStyle = "rgba(32,176,192,0.2)"; ctx.lineWidth = 1.5; ctx.stroke();
-        var ipx = Math.min(52, ch * 0.62);
-        font("400", ipx); text(cd[0], right - 16 - ipx * 0.6, cy, "center", "#fff");
+        var cy = y + row * rowH + rowH / 2, v = wxVal(i), cd = v.k ? COND[v.k] : "—";
+        glassCard(left, cy - ch / 2, cellW, ch, rad);
+        var ipx = Math.min(52, ch * 0.62), icx = right - 16 - ipx * 0.6, isz = ipx * 1.15;
+        if (v.k && WXI[v.k]) paintIcon(ctx, WXI[v.k], icx - isz / 2, cy - isz / 2, isz);
+        else { font("400", ipx); text("·", icx, cy, "center", "#fff"); }
         var tx = right - 26 - ipx * 1.2, cpx = Math.min(40, rowH * 0.36);
         // temps
         font("700", npx * 0.95);
@@ -261,13 +359,13 @@
         var room = tx - (left + 18 + maxTempW);
         if (rowH >= 92) {
           font("700", cpx); text(CITY[i][0], tx, cy - ch * 0.17, "right", "#fff");
-          font("400", cpx * 0.72); text(cd[1], tx, cy + ch * 0.22, "right", OR);
+          font("400", cpx * 0.72); text(cd, tx, cy + ch * 0.22, "right", OR);
         } else {
           var px = fitFont(CITY[i][0], "700", cpx, room * 0.62);
           text(CITY[i][0], tx, cy, "right", "#fff");
           var w2 = ctx.measureText(CITY[i][0]).width;
-          fitFont(cd[1], "400", px * 0.72, room - w2 - 12);
-          text(cd[1], tx - w2 - 12, cy + 2, "right", OR);
+          fitFont(cd, "400", px * 0.72, room - w2 - 12);
+          text(cd, tx - w2 - 12, cy + 2, "right", OR);
         }
         hits.push({ x: left, y: cy - ch / 2, w: cellW, h: ch, id: "wx-" + i + "-max" });
       });
@@ -296,7 +394,7 @@
     CUR.forEach(function (x) {
       var v = fxVal(x.c), o = S.ov[x.c] || {}, r = el("div", "x-item");
       r.appendChild(check(S.fxOn[x.c], x.n, function (on) { S.fxOn[x.c] = on; commit(); }));
-      var nm = el("span", "x-name", x.f + " " + x.n); if (x.u) nm.appendChild(el("small", "", x.u)); r.appendChild(nm);
+      var nm = el("span", "x-name"); nm.appendChild(svgIcon(FLAG[x.c], 16)); nm.appendChild(el("span", "", x.n)); if (x.u) nm.appendChild(el("small", "", x.u)); r.appendChild(nm);
       function set(field) { return function (n) { S.ov[x.c] = S.ov[x.c] || {}; if (n == null) delete S.ov[x.c][field]; else S.ov[x.c][field] = n; commit(true); }; }
       r.appendChild(numInput("fx-" + x.c + "-buy", shown(v.buy), o.buy != null, x.n + " پېر", set("buy")));
       r.appendChild(numInput("fx-" + x.c + "-sell", shown(v.sell), o.sell != null, x.n + " پلور", set("sell")));
@@ -312,10 +410,12 @@
     CITY.forEach(function (c, i) {
       var v = wxVal(i), key = i + "_" + S.day, o = S.wov[key] || {}, r = el("div", "x-item x-item--wx");
       r.appendChild(check(S.cityOn[i], c[0], function (on) { S.cityOn[i] = on; commit(); }));
-      r.appendChild(el("span", "x-name", c[0]));
+      var wn = el("span", "x-name");
+      if (v.k && WXI[v.k]) wn.appendChild(svgIcon(WXI[v.k], 24)); else wn.appendChild(el("span", "x-ico-blank"));
+      wn.appendChild(el("span", "", c[0])); r.appendChild(wn);
       var s = el("select", "x-in" + (o.k ? " is-edited" : "")); s.setAttribute("aria-label", c[0] + " حالت");
       if (!v.k) s.appendChild(el("option", "", "—"));
-      Object.keys(COND).forEach(function (k) { var op = el("option", "", COND[k][0] + " " + COND[k][1]); op.value = k; if (k === v.k) op.selected = true; s.appendChild(op); });
+      Object.keys(COND).forEach(function (k) { var op = el("option", "", COND[k]); op.value = k; if (k === v.k) op.selected = true; s.appendChild(op); });
       s.addEventListener("change", function () { S.wov[key] = S.wov[key] || {}; S.wov[key].k = s.value; commit(true); });
       r.appendChild(s);
       function set(field) { return function (n) { S.wov[key] = S.wov[key] || {}; if (n == null) delete S.wov[key][field]; else S.wov[key][field] = n; commit(true); }; }

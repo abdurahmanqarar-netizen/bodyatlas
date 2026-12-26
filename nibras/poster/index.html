@@ -283,15 +283,95 @@
       .x-slot { display: grid; gap: 8px; }
       .x-slot + .x-slot { border-top: 1px solid rgba(32,176,192,.22); padding-top: 14px; }
       .x-hint { margin: 0; font-size: 12px; line-height: 1.7; text-align: center; color: rgba(255,255,255,.7); }
+
+      /* line icons (Lucide paths, from the sprite below) */
+      .x-i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .x-i--sm { width: 18px; height: 18px; }
+      .x-i--lg { width: 28px; height: 28px; color: var(--x-cyan); }
+      .x-ghost, .x-iconbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+      /* glass editor: gradient ground with glow blobs */
+      .x-app { background: #003040 linear-gradient(160deg, #003040 0%, #004050 100%); isolation: isolate; }
+      .x-app::before, .x-app::after {
+        content: ""; position: absolute; z-index: 0; pointer-events: none;
+        width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(80px); opacity: .55;
+      }
+      .x-app::before { top: -22vmax; right: -18vmax; background: radial-gradient(circle, rgba(245,114,32,.75), rgba(245,114,32,0) 65%); }
+      .x-app::after { bottom: -20vmax; left: -20vmax; background: radial-gradient(circle, rgba(32,176,192,.7), rgba(32,176,192,0) 65%); }
+      .x-bar, .x-stage, .x-tray, .x-nav { position: relative; z-index: 1; }
+      .x-stage { background: transparent; }
+      .x-bar, .x-tray, .x-nav, .x-sheet__card, .x-toast, .x-input, .x-ghost, .x-seg, .x-upload, .x-adjust, .x-swatch--auto {
+        border: 1px solid rgba(255,255,255,.18);
+      }
+      .x-bar { border-width: 0 0 1px; }
+      .x-nav { border-width: 1px 0 0; box-shadow: 0 -8px 24px rgba(0,0,0,.25); }
+      .x-tray { border-bottom: 0; box-shadow: 0 -10px 30px rgba(0,0,0,.28); border-radius: var(--r-l) var(--r-l) 0 0; }
+      .x-ghost, .x-input, .x-seg, .x-upload { box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+      .x-upload { border-style: dashed; border-color: rgba(32,176,192,.6); }
+      .x-swatch { border-color: rgba(255,255,255,.4); box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+      .x-iconbtn:not(.x-iconbtn--plain) { border: 1px solid rgba(255,255,255,.25); box-shadow: 0 0 18px rgba(245,114,32,.45); }
+      .x-nav button[aria-pressed="true"] {
+        color: #fff;
+        background: radial-gradient(60% 70% at 50% 45%, rgba(245,114,32,.32), rgba(245,114,32,0));
+        text-shadow: 0 0 10px rgba(245,114,32,.6);
+      }
+      .x-nav button[aria-pressed="true"] .x-i { color: #FFB27A; filter: drop-shadow(0 0 6px rgba(245,114,32,.85)); }
+      .x-nav button[aria-pressed="true"]::after { box-shadow: 0 0 10px 2px rgba(245,114,32,.7); }
+      .x-seg button[aria-pressed="true"] { box-shadow: 0 2px 10px rgba(32,128,144,.45); }
+
+      @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+        .x-bar, .x-tray, .x-nav, .x-sheet__card, .x-toast {
+          -webkit-backdrop-filter: blur(16px) saturate(140%);
+          backdrop-filter: blur(16px) saturate(140%);
+        }
+        .x-bar, .x-nav { background: rgba(0,48,64,.45); }
+        .x-tray { background-color: rgba(0,64,80,.62); background-image: linear-gradient(rgba(255,255,255,.08), rgba(255,255,255,.08)); }
+        .x-sheet__card { background: rgba(0,64,80,.6); }
+        .x-toast { background: rgba(0,48,64,.6); }
+        .x-input, .x-ghost, .x-seg, .x-upload, .x-adjust, .x-swatch--auto {
+          -webkit-backdrop-filter: blur(16px) saturate(140%);
+          backdrop-filter: blur(16px) saturate(140%);
+        }
+        .x-input, .x-seg, .x-adjust, .x-swatch--auto { background: rgba(255,255,255,.08); }
+        .x-ghost { background: rgba(255,255,255,.1); }
+        .x-ghost:active { background: rgba(255,255,255,.16); }
+        .x-upload { background: rgba(255,255,255,.1); }
+        .x-upload:active { background: rgba(255,255,255,.16); }
+        .x-iconbtn:not(.x-iconbtn--plain) { background: rgba(196,82,12,.85); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+        .x-iconbtn--plain { background: rgba(255,255,255,.1); }
+      }
     </style>
   </head>
   <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="1"/><rect x="3" y="14" width="9" height="7" rx="1"/><rect x="16" y="14" width="5" height="7" rx="1"/></symbol>
+      <symbol id="i-type" viewBox="0 0 24 24"><path d="M12 4v16M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2M9 20h6"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+      <symbol id="i-image-plus" viewBox="0 0 24 24"><path d="M16 5h6M19 2v6M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5M21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></symbol>
+      <symbol id="i-badge" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></symbol>
+      <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"/></symbol>
+      <symbol id="i-a-down" viewBox="0 0 24 24"><path d="m14 12 4 4 4-4M18 16V7M2 16l4.039-9.69a.5.5 0 0 1 .923 0L11 16M3.304 13h6.392"/></symbol>
+      <symbol id="i-a-up" viewBox="0 0 24 24"><path d="m14 11 4-4 4 4M18 16V7M2 16l4.039-9.69a.5.5 0 0 1 .923 0L11 16M3.304 13h6.392"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    </svg>
     <div class="page" id="top">
       <main class="x-app">
         <header class="x-bar">
           <p class="x-brand"><img id="brand-logo" src="../logo-480.png" alt="" />النبراس</p>
           <button type="button" class="x-iconbtn" id="download" aria-label="پوسټر ښکته کړه">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            <svg class="x-i" aria-hidden="true"><use href="#i-download"/></svg>
           </button>
         </header>
 
@@ -337,10 +417,10 @@
             <div class="x-field">
               <span class="x-label" id="hsize-label">د خط اندازه</span>
               <div class="x-sizer" role="group" aria-labelledby="hsize-label">
-                <button type="button" class="x-ghost" id="hsize-down" aria-label="کوچنی خط">A−</button>
+                <button type="button" class="x-ghost" id="hsize-down" aria-label="کوچنی خط"><svg class="x-i" aria-hidden="true"><use href="#i-a-down"/></svg></button>
                 <span class="x-readout" id="hsize-val" aria-live="polite">۱۰۰٪</span>
-                <button type="button" class="x-ghost" id="hsize-up" aria-label="لوی خط">A+</button>
-                <button type="button" class="x-ghost" id="hsize-reset">اصلي</button>
+                <button type="button" class="x-ghost" id="hsize-up" aria-label="لوی خط"><svg class="x-i" aria-hidden="true"><use href="#i-a-up"/></svg></button>
+                <button type="button" class="x-ghost" id="hsize-reset"><svg class="x-i x-i--sm" aria-hidden="true"><use href="#i-reset"/></svg>اصلي</button>
               </div>
             </div>
             <div class="x-field">
@@ -375,7 +455,7 @@
             <div class="x-slot" id="slot-0" data-slot="0">
               <span class="x-label"><span id="slot-title-0">انځور</span> <small id="slot-where-0"></small></span>
               <label class="x-upload" id="upload-0">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#20B0C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>
+                <svg class="x-i x-i--lg" aria-hidden="true"><use href="#i-image-plus"/></svg>
                 <span><span id="upload-text-0">انځور وټاکئ</span><span class="x-upload__name" id="upload-name-0"></span></span>
                 <input id="photo-0" type="file" accept="image/*" aria-label="لومړی انځور" />
               </label>
@@ -384,13 +464,13 @@
                 <input type="range" class="x-range" id="zoom-0" min="100" max="300" step="1" value="100" />
                 <span class="x-label">ځای</span>
                 <div class="x-pad" role="group" aria-label="انځور وخوځوه">
-                  <button type="button" class="x-ghost" data-move="-1,0" aria-label="کیڼ لوري ته">←</button>
-                  <button type="button" class="x-ghost" data-move="1,0" aria-label="ښي لوري ته">→</button>
-                  <button type="button" class="x-ghost" data-move="0,-1" aria-label="پورته">↑</button>
-                  <button type="button" class="x-ghost" data-move="0,1" aria-label="ښکته">↓</button>
+                  <button type="button" class="x-ghost" data-move="-1,0" aria-label="کیڼ لوري ته"><svg class="x-i" aria-hidden="true"><use href="#i-left"/></svg></button>
+                  <button type="button" class="x-ghost" data-move="1,0" aria-label="ښي لوري ته"><svg class="x-i" aria-hidden="true"><use href="#i-right"/></svg></button>
+                  <button type="button" class="x-ghost" data-move="0,-1" aria-label="پورته"><svg class="x-i" aria-hidden="true"><use href="#i-up"/></svg></button>
+                  <button type="button" class="x-ghost" data-move="0,1" aria-label="ښکته"><svg class="x-i" aria-hidden="true"><use href="#i-down"/></svg></button>
                 </div>
                 <div class="x-btnrow">
-                  <button type="button" class="x-ghost" data-reset>بیا تنظیم</button>
+                  <button type="button" class="x-ghost" data-reset><svg class="x-i x-i--sm" aria-hidden="true"><use href="#i-reset"/></svg>بیا تنظیم</button>
                   <button type="button" class="x-ghost" data-clear>انځور لرې کړه</button>
                 </div>
               </div>
@@ -398,7 +478,7 @@
             <div class="x-slot" id="slot-1" data-slot="1" hidden>
               <span class="x-label"><span>دوهم انځور</span> <small id="slot-where-1">کیڼ اړخ</small></span>
               <label class="x-upload" id="upload-1">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#20B0C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>
+                <svg class="x-i x-i--lg" aria-hidden="true"><use href="#i-image-plus"/></svg>
                 <span><span id="upload-text-1">انځور وټاکئ</span><span class="x-upload__name" id="upload-name-1"></span></span>
                 <input id="photo-1" type="file" accept="image/*" aria-label="دوهم انځور" />
               </label>
@@ -407,13 +487,13 @@
                 <input type="range" class="x-range" id="zoom-1" min="100" max="300" step="1" value="100" />
                 <span class="x-label">ځای</span>
                 <div class="x-pad" role="group" aria-label="انځور وخوځوه">
-                  <button type="button" class="x-ghost" data-move="-1,0" aria-label="کیڼ لوري ته">←</button>
-                  <button type="button" class="x-ghost" data-move="1,0" aria-label="ښي لوري ته">→</button>
-                  <button type="button" class="x-ghost" data-move="0,-1" aria-label="پورته">↑</button>
-                  <button type="button" class="x-ghost" data-move="0,1" aria-label="ښکته">↓</button>
+                  <button type="button" class="x-ghost" data-move="-1,0" aria-label="کیڼ لوري ته"><svg class="x-i" aria-hidden="true"><use href="#i-left"/></svg></button>
+                  <button type="button" class="x-ghost" data-move="1,0" aria-label="ښي لوري ته"><svg class="x-i" aria-hidden="true"><use href="#i-right"/></svg></button>
+                  <button type="button" class="x-ghost" data-move="0,-1" aria-label="پورته"><svg class="x-i" aria-hidden="true"><use href="#i-up"/></svg></button>
+                  <button type="button" class="x-ghost" data-move="0,1" aria-label="ښکته"><svg class="x-i" aria-hidden="true"><use href="#i-down"/></svg></button>
                 </div>
                 <div class="x-btnrow">
-                  <button type="button" class="x-ghost" data-reset>بیا تنظیم</button>
+                  <button type="button" class="x-ghost" data-reset><svg class="x-i x-i--sm" aria-hidden="true"><use href="#i-reset"/></svg>بیا تنظیم</button>
                   <button type="button" class="x-ghost" data-clear>انځور لرې کړه</button>
                 </div>
               </div>
@@ -425,7 +505,7 @@
             <div class="x-field">
               <span class="x-label">لوګو <small>اختیاري</small></span>
               <label class="x-upload x-upload--sm" id="logo-upload">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#20B0C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                <svg class="x-i x-i--lg" aria-hidden="true"><use href="#i-upload"/></svg>
                 <span><span id="logo-text">لوګو وټاکئ</span><span class="x-upload__name" id="logo-name"></span></span>
                 <input id="logo-file" type="file" accept="image/*" aria-label="لوګو" />
               </label>
@@ -437,23 +517,23 @@
             <div class="x-field">
               <span class="x-label" id="lsize-label">د لوګو اندازه</span>
               <div class="x-sizer" role="group" aria-labelledby="lsize-label">
-                <button type="button" class="x-ghost" id="lsize-down" aria-label="کوچنی لوګو">A−</button>
+                <button type="button" class="x-ghost" id="lsize-down" aria-label="کوچنی لوګو"><svg class="x-i" aria-hidden="true"><use href="#i-minus"/></svg></button>
                 <span class="x-readout" id="lsize-val" aria-live="polite">۱۰۰٪</span>
-                <button type="button" class="x-ghost" id="lsize-up" aria-label="لوی لوګو">A+</button>
-                <button type="button" class="x-ghost" id="lsize-reset">اصلي</button>
+                <button type="button" class="x-ghost" id="lsize-up" aria-label="لوی لوګو"><svg class="x-i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                <button type="button" class="x-ghost" id="lsize-reset"><svg class="x-i x-i--sm" aria-hidden="true"><use href="#i-reset"/></svg>اصلي</button>
               </div>
               <input type="range" class="x-range" id="lsize-range" min="40" max="250" step="1" value="100" aria-labelledby="lsize-label" />
             </div>
             <div class="x-field">
               <span class="x-label">د لوګو ځای</span>
               <div class="x-pad" role="group" aria-label="لوګو وخوځوه">
-                <button type="button" class="x-ghost" data-lmove="-1,0" aria-label="کیڼ لوري ته">←</button>
-                <button type="button" class="x-ghost" data-lmove="1,0" aria-label="ښي لوري ته">→</button>
-                <button type="button" class="x-ghost" data-lmove="0,-1" aria-label="پورته">↑</button>
-                <button type="button" class="x-ghost" data-lmove="0,1" aria-label="ښکته">↓</button>
+                <button type="button" class="x-ghost" data-lmove="-1,0" aria-label="کیڼ لوري ته"><svg class="x-i" aria-hidden="true"><use href="#i-left"/></svg></button>
+                <button type="button" class="x-ghost" data-lmove="1,0" aria-label="ښي لوري ته"><svg class="x-i" aria-hidden="true"><use href="#i-right"/></svg></button>
+                <button type="button" class="x-ghost" data-lmove="0,-1" aria-label="پورته"><svg class="x-i" aria-hidden="true"><use href="#i-up"/></svg></button>
+                <button type="button" class="x-ghost" data-lmove="0,1" aria-label="ښکته"><svg class="x-i" aria-hidden="true"><use href="#i-down"/></svg></button>
               </div>
               <div class="x-btnrow">
-                <button type="button" class="x-ghost" id="lpos-reset">بیا تنظیم</button>
+                <button type="button" class="x-ghost" id="lpos-reset"><svg class="x-i x-i--sm" aria-hidden="true"><use href="#i-reset"/></svg>بیا تنظیم</button>
               </div>
             </div>
             <p class="x-hint">په پوسټر کې لوګو په ګوته کش کړئ؛ په دوو ګوتو یې لوی او کوچنی کړئ.</p>
@@ -501,25 +581,25 @@
 
         <nav class="x-nav" aria-label="وسایل">
           <button type="button" data-tool="design" aria-pressed="false" aria-controls="tray">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M12 12h9"/></svg>ډیزاین
+            <svg class="x-i" aria-hidden="true"><use href="#i-layout"/></svg>ډیزاین
           </button>
           <button type="button" data-tool="text" aria-pressed="true" aria-controls="tray">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M12 6v13M9 19h6"/></svg>متن
+            <svg class="x-i" aria-hidden="true"><use href="#i-type"/></svg>متن
           </button>
           <button type="button" data-tool="type" aria-pressed="false" aria-controls="tray">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19L8 6l5 13M5 14.5h6M15 19l3-8 3 8M16 16.5h4"/></svg>خط
+            <svg class="x-i" aria-hidden="true"><use href="#i-palette"/></svg>خط
           </button>
           <button type="button" data-tool="photo" aria-pressed="false" aria-controls="tray">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>انځور
+            <svg class="x-i" aria-hidden="true"><use href="#i-image"/></svg>انځور
           </button>
           <button type="button" data-tool="logo" aria-pressed="false" aria-controls="tray">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.6-3.4 7.9-8 9-4.6-1.1-8-4.4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>لوګو
+            <svg class="x-i" aria-hidden="true"><use href="#i-badge"/></svg>لوګو
           </button>
           <button type="button" data-tool="date" aria-pressed="false" aria-controls="tray">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>نېټه
+            <svg class="x-i" aria-hidden="true"><use href="#i-calendar"/></svg>نېټه
           </button>
           <button type="button" data-tool="size" aria-pressed="false" aria-controls="tray">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>کچه
+            <svg class="x-i" aria-hidden="true"><use href="#i-crop"/></svg>کچه
           </button>
         </nav>
 
@@ -528,14 +608,14 @@
             <div class="x-sheet__head">
               <h2 id="out-title">ستاسو پوسټر</h2>
               <button type="button" class="x-iconbtn x-iconbtn--plain" id="out-close" aria-label="بندول">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                <svg class="x-i" aria-hidden="true"><use href="#i-x"/></svg>
               </button>
             </div>
             <p class="x-status" id="status" role="status"></p>
             <p class="x-note" id="out-note">که ډاونلوډ ونه شو، په انځور ګوته ونیسئ او Save image کېکاږئ</p>
             <img id="out-img" alt="جوړ شوی خبري پوسټر" width="1" height="1" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
             <div class="x-btnrow" id="share-row" hidden>
-              <button type="button" class="x-ghost" id="out-share">شریکول</button>
+              <button type="button" class="x-ghost" id="out-share"><svg class="x-i x-i--sm" aria-hidden="true"><use href="#i-share"/></svg>شریکول</button>
             </div>
           </div>
         </div>
@@ -699,19 +779,30 @@
           return { size: s, lines: wrap(text, maxW) };
         }
 
-        function drawPin(cx, base, r) {
-          // teardrop pin, tip at (cx, base)
-          var cy = base - r * 2.1;
-          ctx.fillStyle = "#20B0C0";
-          ctx.beginPath();
-          ctx.arc(cx, cy, r, Math.PI * 0.82, Math.PI * 0.18, false);
-          ctx.lineTo(cx, base);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = "#003040";
-          ctx.beginPath();
-          ctx.arc(cx, cy, r * 0.4, 0, Math.PI * 2);
-          ctx.fill();
+        // Lucide line icons (24-unit paths), stroked with Path2D: stroke 2, round caps
+        var ICONS = {
+          pin: ["M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0", "M15 10a3 3 0 1 1-6 0a3 3 0 1 1 6 0"],
+          globe: ["M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0", "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", "M2 12h20"]
+        };
+        var iconCache = {};
+        function drawIcon(name, x, y, size, color) {
+          var paths = iconCache[name] || (iconCache[name] = ICONS[name].map(function (d) { return new Path2D(d); }));
+          var s = size / 24;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(s, s);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.setLineDash([]);
+          paths.forEach(function (p) { ctx.stroke(p); });
+          ctx.restore();
+        }
+        function drawPin(cx, base, r, color) {
+          // map-pin icon, tip at (cx, base)
+          var size = r * 3.4, s = size / 24;
+          drawIcon("pin", cx - 12 * s, base - 22 * s, size, color || "#20B0C0");
         }
 
         // two-tone headline: words inside *stars* draw orange, the rest in the base color
@@ -875,12 +966,7 @@
           cx += hw + big;
           // globe
           var gr = h * 0.4, gx = cx + gr;
-          ctx.strokeStyle = "#20B0C0";
-          ctx.lineWidth = Math.max(2, h * 0.06);
-          ctx.beginPath(); ctx.arc(gx, y, gr, 0, Math.PI * 2); ctx.stroke();
-          ctx.beginPath(); ctx.ellipse(gx, y, gr * 0.42, gr, 0, 0, Math.PI * 2); ctx.stroke();
-          line([gx - gr, y], [gx + gr, y]);
-          line([gx, y - gr], [gx, y + gr]);
+          drawIcon("globe", gx - gr * 1.2, y - gr * 1.2, gr * 2.4, "#20B0C0");
           cx += h * 0.8 + gap * 0.6;
           ctx.fillStyle = "#FFFFFF";
           ctx.direction = "rtl";
@@ -1246,8 +1332,10 @@
             }
             if (place && date) {
               ctx.fillStyle = "#20B0C0";
-              ctx.fillText(" • ", cur, my);
-              cur -= ctx.measureText(" • ").width;
+              ctx.beginPath();
+              ctx.arc(cur - 14, my - 10, 4, 0, Math.PI * 2);
+              ctx.fill();
+              cur -= 28;
             }
             if (date && cur - (bx + P) > 40) {
               ctx.fillStyle = "#20B0C0";
@@ -1287,10 +1375,7 @@
           for (var i = 0; i < n; i++) drawRichLine(f.lines[i], right, first + i * lhh, "right", h.base);
           if (place) {
             var ly = first - f.size - 28;
-            ctx.fillStyle = "#F57220";
-            ctx.beginPath();
-            ctx.arc(right - 11, ly - 11, 11, 0, Math.PI * 2);
-            ctx.fill();
+            drawPin(right - 13, ly + 2, 10, "#F57220");
             ctx.font = "700 34px " + FONT;
             ctx.fillStyle = "#FFFFFF";
             ctx.direction = "rtl";
@@ -1427,7 +1512,7 @@
           if (hasMeta) {
             var x = right;
             if (place) {
-              drawPin(right - 16, metaBase - 4, 15);
+              drawPin(right - 17, metaBase - 2, 14);
               x = right - 46;
               ctx.font = "400 38px " + FONT;
               ctx.fillStyle = "#FFFFFF";

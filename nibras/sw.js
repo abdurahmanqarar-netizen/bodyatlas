@@ -1,5 +1,5 @@
 // Al-Nibras Studio offline cache
-var V = 'nibras-v3';
+var V = 'nibras-v4';
 var CORE = ['./', 'poster/', 'video/', 'rates/', 'hark.css', 'hark.js', 'logo-480.png', 'BahijJanna-Bold.woff2', 'BahijJanna-Regular.woff2'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(CORE).catch(function () {}); }));

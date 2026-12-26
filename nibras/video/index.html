@@ -83,6 +83,51 @@
       .x-scrubwrap input[type=range] { width: 100%; margin: 0; }
       .x-ticks { position: absolute; left: 8px; right: 8px; bottom: 0; height: 7px; pointer-events: none; }
       .x-ticks span { position: absolute; bottom: 0; width: 2px; height: 7px; margin-right: -1px; background: var(--te); border-radius: 1px; }
+      /* icons */
+      .x-ic { display: block; flex: none; }
+      [data-icon] { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
+      .home { gap: 6px; }
+      .play [data-icon], .play .x-ic { margin: auto; }
+
+      /* glass editor (UI only, not the video output) */
+      :root {
+        --glass: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.03) 60%), rgba(6,52,66,.55);
+        --gline: rgba(255,255,255,.18);
+        --gshadow: 0 8px 24px rgba(0,16,24,.35), inset 0 1px 0 rgba(255,255,255,.08);
+        --gblur: blur(16px) saturate(140%);
+      }
+      html, body { background: linear-gradient(160deg, #003040 0%, #004050 100%) fixed; background-color: #003040; }
+      body::before, body::after { content: ""; position: fixed; z-index: 0; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(70px); pointer-events: none; }
+      body::before { background: radial-gradient(circle, rgba(245,114,32,.55), rgba(245,114,32,0) 65%); top: -22vmax; left: -18vmax; }
+      body::after { background: radial-gradient(circle, rgba(32,176,192,.55), rgba(32,176,192,0) 65%); bottom: -22vmax; right: -18vmax; }
+      .app { position: relative; z-index: 1; gap: 8px; padding: 0 8px max(8px, env(safe-area-inset-bottom)); }
+      .top, .transport, .panel, nav.tabs, .card, .btn, .seg button, textarea, input[type=text], .chunks li, .chunks button, .bar {
+        background: var(--glass);
+        -webkit-backdrop-filter: var(--gblur);
+        backdrop-filter: var(--gblur);
+        border: 1px solid var(--gline);
+        box-shadow: var(--gshadow);
+      }
+      .top { border-top: 0; border-radius: 0 0 18px 18px; }
+      .transport { border-radius: 18px; }
+      .stage { background: transparent; padding: 0; }
+      #cv { box-shadow: 0 10px 30px rgba(0,16,24,.45); border: 1px solid var(--gline); }
+      .panel { border-radius: 20px; }
+      .card { border-radius: 16px; }
+      nav.tabs { border-radius: 20px; padding: 4px; gap: 2px; }
+      nav.tabs button { border-radius: 14px; transition: background .2s, color .2s; }
+      nav.tabs button span { font-size: 0; }
+      nav.tabs button.on { border-top-color: transparent; background: radial-gradient(ellipse at 50% 0%, rgba(245,114,32,.5), rgba(245,114,32,.08) 70%); box-shadow: inset 0 3px 0 var(--or), 0 0 18px rgba(245,114,32,.35); text-shadow: 0 0 10px rgba(245,114,32,.7); }
+      nav.tabs button.on span { color: var(--or); filter: drop-shadow(0 0 6px rgba(245,114,32,.9)); }
+      .btn.pri, .play { background: linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,0) 60%), var(--or); border: 1px solid rgba(255,255,255,.3); color: var(--d1); box-shadow: 0 6px 20px rgba(245,114,32,.35), inset 0 1px 0 rgba(255,255,255,.3); }
+      .btn.te, .seg button.on { background: linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,0) 60%), var(--te); border-color: rgba(255,255,255,.3); color: var(--d1); box-shadow: 0 6px 18px rgba(32,176,192,.3), inset 0 1px 0 rgba(255,255,255,.3); }
+      textarea:focus, input[type=text]:focus { border-color: var(--te); box-shadow: 0 0 0 3px rgba(32,176,192,.25), var(--gshadow); }
+      .chunks li.sel { border-color: var(--or); background: linear-gradient(135deg, rgba(245,114,32,.22), rgba(245,114,32,.06)), rgba(6,52,66,.55); }
+      .sticky { background: linear-gradient(135deg, rgba(255,255,255,.1), rgba(255,255,255,.02)), rgba(6,52,66,.88); -webkit-backdrop-filter: var(--gblur); backdrop-filter: var(--gblur); border-radius: 14px; padding: 8px; }
+      @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+        .top, .transport, .panel, nav.tabs, .card, .btn, .seg button, textarea, input[type=text], .chunks li, .chunks button, .bar, .sticky { background: #12505f; }
+        .chunks li.sel { background: #2a4f52; }
+      }
       @media (min-width: 700px) { .stage { height: 46dvh; } }
     </style>
   </head>
@@ -90,13 +135,13 @@
     <div class="app" id="app">
       <header class="top">
         <h1>النبراس <span>—</span> د وېډيو خبر جوړونکی</h1>
-        <a class="home" href="../">← بېرته کور ته</a>
+        <a class="home" href="../"><i data-icon="arrow-left" data-size="18"></i>بېرته کور ته</a>
       </header>
 
       <div class="stage"><canvas id="cv" width="1280" height="720" aria-label="د وېډيو مخکتنه"></canvas></div>
 
       <div class="transport lockable">
-        <button class="play" id="playBtn" aria-label="پلې">▶</button>
+        <button class="play" id="playBtn" aria-label="پلې"><i data-icon="play"></i></button>
         <div class="x-scrubwrap">
           <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="وخت" />
           <div class="x-ticks" id="sceneTicks" aria-hidden="true"></div>
@@ -109,7 +154,7 @@
         <section class="tab on" id="tab-video">
           <h2>وېډيو</h2>
           <div class="field">
-            <label class="btn pri wide" for="videoFile">🎬 د وېډيو انتخاب</label>
+            <label class="btn pri wide" for="videoFile"><i data-icon="video"></i>د وېډيو انتخاب</label>
             <input type="file" id="videoFile" accept="video/*" />
             <p class="hint file" id="videoName"></p>
           </div>
@@ -152,7 +197,7 @@
             <input type="text" id="headline" placeholder="د خبر سرلیک (اختیاري)" />
           </div>
           <div class="field">
-            <label for="place">📍 ځای</label>
+            <label for="place" style="display:flex;align-items:center;gap:4px"><i data-icon="map-pin" data-size="16"></i>ځای</label>
             <input type="text" id="place" placeholder="ځای یا پته (اختیاري)" />
           </div>
           <div class="field">
@@ -166,7 +211,7 @@
         <section class="tab" id="tab-audio">
           <h2>اوډيو</h2>
           <div class="field">
-            <label class="btn pri wide" for="audioFile">🎙 اوډيو اپلوډ</label>
+            <label class="btn pri wide" for="audioFile"><i data-icon="mic"></i>اوډيو اپلوډ</label>
             <input type="file" id="audioFile" accept="audio/*,.mp3,.m4a,.wav,.ogg" />
             <p class="hint file" id="audioName"></p>
           </div>
@@ -184,14 +229,14 @@
           <div id="syncOff"><p class="hint">لومړی د خبر متن ولیکئ. د اوډيو سره، یا پرته له اوډيو په «جمله په جمله» حالت کې، هره برخه برابرولی شئ.</p></div>
           <div id="syncOn" hidden>
             <div class="sticky">
-              <button class="btn pri wide" id="markBtn">⏱ دا ځای پیل کړه</button>
+              <button class="btn pri wide" id="markBtn"><i data-icon="timer"></i>دا ځای پیل کړه</button>
               <div class="row sp" style="margin-top:8px">
                 <p class="hint" style="margin:0" id="markHint">اوډيو واورئ او د هرې برخې په پیل کې تڼۍ ووهئ.</p>
                 <button class="btn" id="autoTime">بیا ویشل</button>
               </div>
               <div id="sceneTools" hidden>
                 <div class="row" style="margin-top:8px">
-                  <button class="btn" id="redetect">صحنې بیا وپېژنه</button>
+                  <button class="btn" id="redetect"><i data-icon="scissors" data-size="18"></i>صحنې بیا وپېژنه</button>
                   <button class="btn" id="equalSplit">مساوي ویش</button>
                 </div>
                 <p class="hint x-scenemsg"></p>
@@ -256,7 +301,7 @@
               <button data-v="1080">1080p</button>
             </div>
           </div>
-          <button class="btn pri wide" id="exportBtn">📥 وېډيو جوړه او ښکته کړه</button>
+          <button class="btn pri wide" id="exportBtn"><i data-icon="download"></i>وېډيو جوړه او ښکته کړه</button>
           <p class="note">د ثبت په وخت کې پاڼه مه بندوئ.</p>
           <div id="progWrap" hidden>
             <div class="bar"><i id="progBar"></i></div>
@@ -267,19 +312,19 @@
           </div>
           <p class="hint" id="exportMsg"></p>
           <div class="out" id="outBox">
-            <a class="btn te wide" id="dlLink" download>⬇ ښکته کول</a>
-            <button class="btn wide" id="shareBtn" hidden>شریکول</button>
+            <a class="btn te wide" id="dlLink" download><i data-icon="download"></i>ښکته کول</a>
+            <button class="btn wide" id="shareBtn" hidden><i data-icon="share"></i>شریکول</button>
           </div>
         </section>
       </main>
 
       <nav class="tabs" aria-label="اوزار">
-        <button data-tab="video" class="on"><span>🎬</span>وېډيو</button>
-        <button data-tab="text"><span>✍️</span>متن</button>
-        <button data-tab="audio"><span>🎙</span>اوډيو</button>
-        <button data-tab="sync"><span>⏱</span>وخت</button>
-        <button data-tab="style"><span>🎨</span>بڼه</button>
-        <button data-tab="export"><span>📥</span>جوړول</button>
+        <button data-tab="video" class="on"><span data-icon="video" data-size="22"></span>وېډيو</button>
+        <button data-tab="text"><span data-icon="type" data-size="22"></span>متن</button>
+        <button data-tab="audio"><span data-icon="mic" data-size="22"></span>اوډيو</button>
+        <button data-tab="sync"><span data-icon="timer" data-size="22"></span>وخت</button>
+        <button data-tab="style"><span data-icon="palette" data-size="22"></span>بڼه</button>
+        <button data-tab="export"><span data-icon="download" data-size="22"></span>جوړول</button>
       </nav>
     </div>
 
@@ -287,6 +332,45 @@
     <video id="vid" playsinline webkit-playsinline preload="auto" style="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none"></video>
     <audio id="aud" preload="auto"></audio>
 
+    <script>
+      /* Line icons (Lucide/Feather style, 24 grid): defined once, used as inline SVG in the UI and as Path2D on the canvas */
+      window.NBI = (function () {
+        function circle(cx, cy, r) { return "M" + (cx + r) + " " + cy + "a" + r + " " + r + " 0 1 1 " + (-2 * r) + " 0a" + r + " " + r + " 0 1 1 " + (2 * r) + " 0"; }
+        var P = {
+          download: ["M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "M7 10l5 5 5-5", "M12 15V3"],
+          mic: ["M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z", "M19 10v2a7 7 0 0 1-14 0v-2", "M12 19v3"],
+          "map-pin": ["M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0", circle(12, 10, 3)],
+          play: ["M6 3l14 9-14 9z"],
+          pause: ["M7 4h3v16H7z", "M14 4h3v16h-3z"],
+          "arrow-left": ["M19 12H5", "M12 19l-7-7 7-7"],
+          share: [circle(18, 5, 3), circle(6, 12, 3), circle(18, 19, 3), "M8.59 13.51l6.83 3.98", "M15.41 6.51l-6.82 3.98"],
+          scissors: [circle(6, 6, 3), circle(6, 18, 3), "M20 4L8.12 15.88", "M14.47 14.48L20 20", "M8.12 8.12L12 12"],
+          video: ["M16 13l5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.75-.43L16 10.5", "M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"],
+          type: ["M4 7V4h16v3", "M9 20h6", "M12 4v16"],
+          timer: ["M10 2h4", "M12 14l3-3", circle(12, 14, 8)],
+          palette: ["M12 22a10 10 0 1 1 10-10c0 2.2-1.8 3.5-4 3.5h-2a2 2 0 0 0-1.5 3.3c.4.5.5 1 .5 1.4 0 1-.8 1.8-3 1.8z", circle(13.5, 6.5, .5), circle(17.5, 10.5, .5), circle(8.5, 7.5, .5), circle(6.5, 12.5, .5)]
+        };
+        var NS = "http://www.w3.org/2000/svg", cache = {};
+        function svg(name, size) {
+          var s = document.createElementNS(NS, "svg"), n = size || 20;
+          [["viewBox", "0 0 24 24"], ["width", n], ["height", n], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", 2], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"], ["focusable", "false"], ["class", "x-ic"]].forEach(function (a) { s.setAttribute(a[0], a[1]); });
+          (P[name] || []).forEach(function (d) { var p = document.createElementNS(NS, "path"); p.setAttribute("d", d); s.appendChild(p); });
+          return s;
+        }
+        function set(el, name, size) { while (el.firstChild) el.removeChild(el.firstChild); el.appendChild(svg(name, size || +el.getAttribute("data-size") || 20)); }
+        function draw(ctx, name, x, y, size, color, width) {
+          if (!window.Path2D || !P[name]) return;
+          var paths = cache[name] || (cache[name] = P[name].map(function (d) { return new Path2D(d); }));
+          ctx.save();
+          ctx.translate(x, y); ctx.scale(size / 24, size / 24);
+          ctx.strokeStyle = color; ctx.lineWidth = width || 2; ctx.lineCap = "round"; ctx.lineJoin = "round";
+          paths.forEach(function (p) { ctx.stroke(p); });
+          ctx.restore();
+        }
+        document.querySelectorAll("[data-icon]").forEach(function (el) { set(el, el.getAttribute("data-icon")); });
+        return { paths: P, svg: svg, set: set, draw: draw };
+      })();
+    </script>
     <script src="video.js"></script>
     <script src="app.js"></script>
     <script src="scenes.js"></script>

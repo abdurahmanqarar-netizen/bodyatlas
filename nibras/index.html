@@ -19,18 +19,80 @@
         font-weight: 700;
         font-display: swap;
       }
-      html, body.x-body {
+      html {
         background: linear-gradient(180deg, #003040 0%, #004050 100%) fixed;
         background-color: #003040;
         color: #fff;
         color-scheme: dark;
       }
       body.x-body {
+        position: relative;
+        background: transparent;
+        color: #fff;
+        overflow-x: hidden;
         margin: 0;
         min-height: 100vh;
         min-height: 100dvh;
         font-family: "Bahij Janna", system-ui, sans-serif;
         -webkit-tap-highlight-color: transparent;
+      }
+      /* Soft glow blobs behind the glass */
+      .x-body::before,
+      .x-body::after {
+        content: "";
+        position: fixed;
+        z-index: -1;
+        border-radius: 50%;
+        pointer-events: none;
+        filter: blur(70px);
+      }
+      .x-body::before {
+        width: 340px;
+        height: 340px;
+        top: -90px;
+        right: -110px;
+        background: radial-gradient(circle, rgba(245, 114, 32, 0.55) 0%, rgba(245, 114, 32, 0) 70%);
+      }
+      .x-body::after {
+        width: 380px;
+        height: 380px;
+        bottom: -120px;
+        left: -130px;
+        background: radial-gradient(circle, rgba(32, 176, 192, 0.5) 0%, rgba(32, 176, 192, 0) 70%);
+      }
+      .x-blob {
+        position: fixed;
+        z-index: -1;
+        width: 260px;
+        height: 260px;
+        top: 42%;
+        left: 55%;
+        border-radius: 50%;
+        pointer-events: none;
+        filter: blur(70px);
+        background: radial-gradient(circle, rgba(32, 176, 192, 0.35) 0%, rgba(32, 176, 192, 0) 70%);
+      }
+      .x-blob--orange {
+        width: 200px;
+        height: 200px;
+        top: 70%;
+        left: 8%;
+        background: radial-gradient(circle, rgba(245, 114, 32, 0.32) 0%, rgba(245, 114, 32, 0) 70%);
+      }
+      /* Frosted glass surface, shared by cards, icons and social buttons */
+      .x-card,
+      .x-social span {
+        background-color: rgba(6, 52, 66, 0.55);
+        background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.08) 100%);
+        -webkit-backdrop-filter: blur(16px) saturate(140%);
+        backdrop-filter: blur(16px) saturate(140%);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 28px rgba(0, 20, 28, 0.35);
+      }
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .x-card,
+        .x-social span { background-color: #12505f; background-image: none; }
+        .x-card:hover { background-color: #175a6a; }
       }
       .x-screen {
         box-sizing: border-box;
@@ -55,15 +117,15 @@
         gap: 16px;
         min-height: 92px;
         padding: 16px 18px;
-        border-radius: var(--r-l, 24px);
-        background: #0c4757;
-        border: 1px solid #2a6170;
+        position: relative;
+        overflow: hidden;
+        border-radius: 20px;
         color: #fff;
         text-decoration: none;
         transition: transform var(--dur-quick, 0.15s) var(--ease-out, ease-out),
           background var(--dur-quick, 0.15s) var(--ease-out, ease-out);
       }
-      .x-card:hover { background: #115262; }
+      .x-card:hover { background-color: rgba(10, 66, 82, 0.6); }
       .x-card:active { transform: scale(0.98); }
       .x-card:focus-visible { outline: 3px solid #20B0C0; outline-offset: 3px; }
       .x-icon {
@@ -72,18 +134,32 @@
         place-items: center;
         width: 58px;
         height: 58px;
-        border-radius: var(--r-m, 16px);
-        font-size: 28px;
+        border-radius: 16px;
         line-height: 1;
         color: #fff;
-        background: #3a3a35;
-        border: 2px solid #F57220;
+        background: linear-gradient(145deg, rgba(245, 114, 32, 0.45), rgba(245, 114, 32, 0.18));
+        border: 1px solid rgba(245, 114, 32, 0.7);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 14px rgba(245, 114, 32, 0.25);
       }
-      .x-card--teal .x-icon { background: #08343f; border-color: #20B0C0; }
-      .x-icon--two { font-size: 22px; letter-spacing: -2px; }
+      .x-card--teal .x-icon {
+        background: linear-gradient(145deg, rgba(32, 176, 192, 0.45), rgba(32, 176, 192, 0.18));
+        border-color: rgba(32, 176, 192, 0.75);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 14px rgba(32, 176, 192, 0.25);
+      }
+      .x-icon svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .x-icon--two { position: relative; }
+      .x-icon--two .x-icon__main { width: 28px; height: 28px; transform: translate(-2px, 2px); }
+      .x-icon--two .x-icon__badge {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 20px;
+        height: 20px;
+        color: #F5C451;
+      }
       .x-text { flex: 1; min-width: 0; }
       .x-name { display: block; font-size: 21px; font-weight: 700; line-height: 1.35; }
-      .x-sub { display: block; font-size: 15px; line-height: 1.5; color: #d2e2e6; }
+      .x-sub { display: block; font-size: 15px; line-height: 1.5; color: rgba(255, 255, 255, 0.85); }
       .x-arrow { flex: none; width: 22px; height: 22px; color: #F57220; }
       .x-card--teal .x-arrow { color: #20B0C0; }
       .x-foot {
@@ -100,7 +176,6 @@
         width: 36px;
         height: 36px;
         border-radius: 50%;
-        background: #0c4757;
         color: #fff;
       }
       .x-social svg { width: 17px; height: 17px; fill: currentColor; }
@@ -109,6 +184,8 @@
     </style>
   </head>
   <body class="x-body">
+    <div class="x-blob" aria-hidden="true"></div>
+    <div class="x-blob x-blob--orange" aria-hidden="true"></div>
     <div class="page x-screen" id="top">
       <header class="x-top">
         <img class="x-logo" src="logo-480.png" width="120" height="158" alt="النبراس" />
@@ -118,7 +195,7 @@
 
       <main class="x-menu">
         <a class="x-card" href="poster/">
-          <span class="x-icon" aria-hidden="true">🖼</span>
+          <span class="x-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21" /></svg></span>
           <span class="x-text">
             <span class="x-name">پوسټر جوړول</span>
             <span class="x-sub">د خبر پوسټر په څو ثانیو کې</span>
@@ -126,7 +203,7 @@
           <svg class="x-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </a>
         <a class="x-card x-card--teal" href="video/">
-          <span class="x-icon" aria-hidden="true">🎬</span>
+          <span class="x-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 13l5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11" /><rect x="2" y="6" width="14" height="12" rx="2" /></svg></span>
           <span class="x-text">
             <span class="x-name">وېډيو خبر</span>
             <span class="x-sub">وېډيو، متن، اوډيو او لوګو</span>
@@ -134,7 +211,7 @@
           <svg class="x-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </a>
         <a class="x-card" href="rates/">
-          <span class="x-icon x-icon--two" aria-hidden="true">💱🌤</span>
+          <span class="x-icon x-icon--two" aria-hidden="true"><svg class="x-icon__main" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6" /><path d="M18.1 10.4A6 6 0 1 1 10.3 18" /><path d="M7 6h1v4" /><path d="M16.7 13.9l.7.7-2.8 2.8" /></svg><svg class="x-icon__badge" viewBox="0 0 24 24"><path d="M12 2v2" /><path d="M4.9 4.9l1.4 1.4" /><path d="M20 12h2" /><path d="M19.1 4.9l-1.4 1.4" /><path d="M15.9 13A4 4 0 0 0 8.4 9.6" /><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z" /></svg></span>
           <span class="x-text">
             <span class="x-name">اسعار او هوا</span>
             <span class="x-sub">د ورځې نرخونه او د هوا حال پوسټر</span>
