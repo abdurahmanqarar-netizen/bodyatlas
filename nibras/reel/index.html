@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ps" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>النبراس — د خبرونو ریل</title>
+    <link rel="stylesheet" href="../hark.css" />
+    <link rel="stylesheet" href="hark-hero.css" />
+    <style>
+      @font-face { font-family: "Bahij Janna"; src: url("../BahijJanna-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+      @font-face { font-family: "Bahij Janna"; src: url("../BahijJanna-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+      html body.x-app { background: #003040; color: #fff; font-family: "Bahij Janna", var(--sans); }
+      .x-app .page { background: transparent; }
+      .x-wrap { max-width: 520px; margin: 0 auto; padding: 16px var(--gutter) 48px; display: grid; gap: 20px; }
+      .x-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .x-top h1 { font: 700 22px/1.3 "Bahij Janna", var(--sans); margin: 0; color: #fff; }
+      .x-back { color: #dbe7ea; text-decoration: underline; min-height: var(--tap); display: inline-flex; align-items: center; font: 400 15px "Bahij Janna", var(--sans); }
+      .x-stage { width: 100%; aspect-ratio: 9 / 16; max-height: 72vh; margin: 0 auto; border-radius: var(--r-m); overflow: hidden; background: #00202b; box-shadow: var(--hark-shadow); }
+      .x-stage canvas { width: 100%; height: 100%; display: block; }
+      .x-ctrl { display: flex; align-items: center; gap: 12px; direction: ltr; }
+      .x-play { width: var(--tap); height: var(--tap); flex: none; border-radius: var(--r-pill); border: 0; background: #C4580F; color: #fff; font-size: 18px; cursor: pointer; }
+      .x-ctrl input[type=range] { flex: 1; accent-color: #F57220; min-height: var(--tap); }
+      .x-time { font: var(--type-small); font-variant-numeric: tabular-nums; color: #c9dadf; min-width: 84px; text-align: right; }
+      .x-panel { background: #0a3d4d; border: 1px solid #22525f; border-radius: var(--r-m); padding: 16px; display: grid; gap: 12px; }
+      .x-panel h2 { font: 700 18px/1.3 "Bahij Janna", var(--sans); margin: 0; color: #fff; }
+      .x-field { display: grid; gap: 6px; font: 400 14px "Bahij Janna", var(--sans); color: #dbe7ea; }
+      .x-field textarea, .x-field input[type=text] { font: 400 16px/1.5 "Bahij Janna", var(--sans); color: #fff; background: #002a38; border: 1px solid #3a6672; border-radius: var(--r-s); padding: 10px 12px; min-height: var(--tap); }
+      .x-field textarea { min-height: 96px; resize: vertical; }
+      .x-field input[type=file] { color: #dbe7ea; min-height: var(--tap); }
+      .x-hint { font: 400 13px "Bahij Janna", var(--sans); color: #b8cdd3; margin: 0; }
+      .x-add { min-height: var(--tap); border: 0; border-radius: var(--r-pill); background: #C4580F; color: #fff; font: 700 16px "Bahij Janna", var(--sans); cursor: pointer; }
+      .x-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .x-item { display: flex; align-items: center; gap: 10px; background: #003242; border-radius: var(--r-s); padding: 8px; }
+      .x-thumb { width: 44px; height: 78px; flex: none; border-radius: 8px; object-fit: cover; background: rgba(255,255,255,.1); }
+      .x-meta { flex: 1; min-width: 0; font: 400 14px/1.4 "Bahij Janna", var(--sans); }
+      .x-meta b { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
+      .x-meta span { color: #b8cdd3; font-size: 13px; }
+      .x-btns { display: flex; gap: 4px; flex: none; }
+      .x-btns button { width: var(--tap); height: var(--tap); border-radius: var(--r-s); border: 1px solid rgba(255,255,255,.18); background: transparent; color: #fff; cursor: pointer; font-size: 16px; }
+      .x-btns button:disabled { opacity: .3; cursor: default; }
+      .x-empty { color: #b8cdd3; font: 400 14px "Bahij Janna", var(--sans); margin: 0; }
+      .x-assets { display: none; }
+      .x-tracks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+      .x-track { display: flex; align-items: center; gap: 10px; background: #003242; border-radius: var(--r-s); padding: 0 8px 0 12px; min-height: 52px; }
+      .x-track label { flex: 1; display: flex; align-items: center; gap: 10px; min-height: var(--tap); cursor: pointer; font: 400 15px "Bahij Janna", var(--sans); color: #fff; min-width: 0; }
+      .x-track label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .x-track small { color: #b8cdd3; font-size: 12px; direction: ltr; }
+      .x-track input[type=radio] { width: 20px; height: 20px; accent-color: #F57220; flex: none; }
+      .x-prev { width: var(--tap); height: var(--tap); flex: none; border-radius: var(--r-pill); border: 1px solid rgba(255,255,255,.22); background: transparent; color: #fff; font-size: 14px; cursor: pointer; }
+      .x-prev[aria-pressed="true"] { background: #B04F0D; border-color: #B04F0D; }
+      .x-track[hidden], .x-file[hidden] { display: none; }
+      .x-row { display: flex; align-items: center; gap: 12px; font: 400 14px "Bahij Janna", var(--sans); color: #dbe7ea; }
+      .x-row input[type=range] { flex: 1; accent-color: #F57220; min-height: var(--tap); }
+      .x-row output { min-width: 44px; font-variant-numeric: tabular-nums; direction: ltr; text-align: left; }
+      .x-file { display: flex; align-items: center; gap: 10px; background: #003242; border-radius: var(--r-s); padding: 4px 4px 4px 4px; padding-inline-start: 12px; font: 400 14px "Bahij Janna", var(--sans); color: #fff; }
+      .x-file span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: right; }
+      .x-file button { width: var(--tap); height: var(--tap); border-radius: var(--r-s); border: 1px solid rgba(255,255,255,.18); background: transparent; color: #fff; cursor: pointer; }
+      .x-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--tap); cursor: pointer; font: 400 15px "Bahij Janna", var(--sans); color: #fff; }
+      .x-switch input { appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 28px; border-radius: var(--r-pill); background: #3a6672; position: relative; cursor: pointer; margin: 0; transition: background var(--dur-quick) var(--ease-out); }
+      .x-switch input::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: inset-inline-start var(--dur-quick) var(--ease-out); }
+      .x-switch input:checked { background: #C4580F; }
+      .x-switch input:checked::after { inset-inline-start: 23px; }
+      .x-switch input:focus-visible { outline: 2px solid #F57220; outline-offset: 2px; }
+      .x-quality { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 0; margin: 0; padding: 0; }
+      .x-quality legend { font: 400 14px "Bahij Janna", var(--sans); color: #dbe7ea; margin-bottom: 6px; padding: 0; }
+      .x-quality label { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--tap); border-radius: var(--r-s); background: #003242; border: 1px solid #22525f; cursor: pointer; font: 400 15px "Bahij Janna", var(--sans); color: #fff; }
+      .x-quality label:has(input:checked) { border-color: #F57220; }
+      .x-quality input { width: 18px; height: 18px; accent-color: #F57220; margin: 0; }
+      .x-quality small { color: #b8cdd3; font-size: 12px; direction: ltr; }
+      .x-export { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+      .x-export svg { width: 20px; height: 20px; flex: none; }
+      .x-add:disabled { opacity: .5; cursor: default; }
+      .x-progress { display: grid; gap: 8px; }
+      .x-progress[hidden], .x-result[hidden] { display: none; }
+      .x-bar { height: 10px; border-radius: var(--r-pill); background: #002a38; overflow: hidden; }
+      .x-bar span { display: block; height: 100%; width: 0; background: #F57220; transition: width var(--dur-quick) linear; }
+      .x-prog-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 400 15px "Bahij Janna", var(--sans); color: #fff; }
+      .x-ghost { min-height: var(--tap); padding: 0 16px; border-radius: var(--r-pill); border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; font: 400 15px "Bahij Janna", var(--sans); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+      .x-result { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .x-result p { flex-basis: 100%; margin: 0; font: 400 14px "Bahij Janna", var(--sans); color: #dbe7ea; }
+      .x-status { margin: 0; font: 400 14px "Bahij Janna", var(--sans); color: #ffd3b5; }
+      .x-status:empty { display: none; }
+      [inert] { opacity: .5; }
+    </style>
+  </head>
+  <body class="x-app">
+    <div class="page" id="top">
+      <main class="x-wrap">
+        <div class="x-top">
+          <h1>النبراس — د خبرونو ریل</h1>
+          <a class="x-back" href="../">← بېرته کور ته</a>
+        </div>
+
+        <div class="x-stage">
+          <canvas id="reel" width="1080" height="1920" role="img" aria-label="د خبرونو ریل مخکتنه"></canvas>
+        </div>
+
+        <div class="x-ctrl">
+          <button class="x-play" id="play" type="button" aria-label="غږول">▶</button>
+          <input type="range" id="scrub" min="0" max="1" step="0.01" value="0" aria-label="وخت" />
+          <span class="x-time" id="time">0:00 / 0:00</span>
+        </div>
+
+        <section class="x-panel" aria-label="خبرونه">
+          <h2>خبر زیات کړئ</h2>
+          <label class="x-field">خبر
+            <textarea id="f-text" placeholder="د خبر سرلیک… *ستوری* کلمې نارنجي کېږي"></textarea>
+          </label>
+          <label class="x-field">انځور یا وېډيو
+            <input type="file" id="f-media" accept="image/*,video/*" />
+          </label>
+          <label class="x-field">ځای
+            <input type="text" id="f-loc" placeholder="کابل" />
+          </label>
+          <p class="x-hint">کومې کلمې چې د *ستوري* په منځ کې وي، نارنجي ښکاري.</p>
+          <button class="x-add" id="add" type="button">زیات یې کړئ</button>
+        </section>
+
+        <section class="x-panel" aria-label="د خبرونو لړلیک">
+          <h2>خبرونه</h2>
+          <ul class="x-list" id="list"></ul>
+          <p class="x-empty" id="empty">تر اوسه هېڅ خبر نشته.</p>
+        </section>
+
+        <section class="x-panel" aria-label="میوزیک">
+          <h2>میوزیک</h2>
+          <ul class="x-tracks" id="m-list">
+            <li class="x-track"><label><input type="radio" name="music" value="brass" checked /><span>بېړنی</span></label><button class="x-prev" type="button" data-track="brass" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="drums" /><span>حماسي</span></label><button class="x-prev" type="button" data-track="drums" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="bass" /><span>عادي</span></label><button class="x-prev" type="button" data-track="bass" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="action" /><span>اکشن</span></label><button class="x-prev" type="button" data-track="action" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="calm" /><span>آرام</span></label><button class="x-prev" type="button" data-track="calm" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track" id="m-own-row" hidden><label><input type="radio" name="music" value="own" /><span id="m-own-name">خپل</span></label><button class="x-prev" type="button" data-track="own" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="none" /><span>هېڅ</span></label></li>
+          </ul>
+          <label class="x-field">خپل میوزیک پورته کړئ
+            <input type="file" id="m-upload" accept="audio/*" />
+          </label>
+          <div class="x-row">
+            <label for="m-vol">غږ</label>
+            <input type="range" id="m-vol" min="0" max="100" step="1" value="55" />
+            <output id="m-vol-out" for="m-vol">55%</output>
+          </div>
+          <label class="x-field">غږ پر سر (اختیاري)
+            <input type="file" id="m-voice" accept="audio/*" />
+          </label>
+          <div class="x-file" id="m-voice-row" hidden>
+            <span id="m-voice-name"></span>
+            <button type="button" id="m-voice-clear" aria-label="غږ لرې کول">✕</button>
+          </div>
+          <p class="x-hint">کله چې غږ پر سر وي، میوزیک ۲۵٪ ته ټیټېږي.</p>
+          <label class="x-switch">غږیز اغېزې
+            <input type="checkbox" role="switch" id="m-sfx" checked />
+          </label>
+        </section>
+
+        <section class="x-panel" aria-label="پای">
+          <h2>پای</h2>
+          <label class="x-switch">د النبراس پای (۴.۵ ثانیې)
+            <input type="checkbox" role="switch" id="o-on" checked />
+          </label>
+        </section>
+
+        <section class="x-panel" aria-label="ریل جوړول" id="x-export-panel">
+          <h2>ریل جوړول</h2>
+          <fieldset class="x-quality" id="e-quality">
+            <legend>کیفیت</legend>
+            <label><input type="radio" name="quality" value="720" checked />720p <small>720×1280</small></label>
+            <label><input type="radio" name="quality" value="1080" />1080p <small>1080×1920</small></label>
+          </fieldset>
+          <button class="x-add x-export" id="e-go" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="M7 10l5 5 5-5" /><path d="M5 20h14" /></svg>
+            <span>ریل جوړ او ښکته کړه</span>
+          </button>
+          <div class="x-progress" id="e-progress" hidden>
+            <div class="x-prog-row">
+              <span id="e-label" aria-live="polite">جوړېږي… ۰٪</span>
+              <button class="x-ghost" id="e-cancel" type="button">لغوه کول</button>
+            </div>
+            <div class="x-bar" role="progressbar" aria-label="د ریل جوړېدل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="e-bar"><span id="e-fill"></span></div>
+          </div>
+          <div class="x-result" id="e-result" hidden>
+            <p>ریل جوړ شو او ښکته شو.</p>
+            <a class="x-ghost" id="e-again" href="#" download>بیا ښکته کړه</a>
+            <button class="x-ghost" id="e-share" type="button" hidden>شریکول</button>
+          </div>
+          <p class="x-status" id="e-status" role="status"></p>
+          <p class="x-hint">د ثبت په وخت کې پاڼه مه بندوئ او سکرین مه بندوئ.</p>
+        </section>
+      </main>
+    </div>
+
+    <div class="x-assets" aria-hidden="true">
+      <img id="asset-logo" src="../logo-480.png" alt="" />
+      <img id="asset-map" src="worldmap-dots.png" alt="" />
+      <audio id="a-brass" src="news-brass.mp3" preload="none"></audio>
+      <audio id="a-drums" src="news-drums.mp3" preload="none"></audio>
+      <audio id="a-bass" src="news-bass.mp3" preload="none"></audio>
+      <audio id="a-action" src="news-action.mp3" preload="none"></audio>
+      <audio id="a-calm" src="news-calm.mp3" preload="none"></audio>
+      <audio id="a-impact" src="sfx-impact.mp3" preload="none"></audio>
+      <audio id="a-whoosh" src="sfx-whoosh.mp3" preload="none"></audio>
+      <audio id="a-pop" src="sfx-pop.mp3" preload="none"></audio>
+      <audio id="a-sting" src="logo-sting.mp3" preload="none"></audio>
+    </div>
+
+    <script src="../hark.js"></script>
+    <script src="outro.js"></script>
+    <script src="reel.js"></script>
+    <script src="audio.js"></script>
+    <script src="editor.js"></script>
+    <script src="export.js"></script>
+  <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){})})}</script>
+</body>
+</html>
