@@ -1,0 +1,212 @@
+/* Background music + transition sfx, mixed into the app's WebAudio graph. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var FADE = 1.5, DUCK = 0.35, SFX_VOL = 0.4;
+  var TRACKS = ["breaking", "calm", "epic", "tech"];
+  var sel = "none", vol = 0.35, fade = true, sfx = true;
+  var ctx = null, master = null, sfxGain = null, outs = [], routed = {};
+  var playing = false, previewing = null, lastChunk = -1, quietUntil = 0;
+  var list = $("musList");
+  if (!list) return;
+
+  function el(key) { return $("mus-" + key); }
+  function cur() { return sel === "none" ? null : el(sel); }
+  function fa(n) { return window.NB && NB.fa ? NB.fa(n) : String(n); }
+  function S() { return window.NBS || (window.NB && NB.S) || {}; }
+  function appNow() { return window.NB && NB.app ? (NB.app.tnow || NB.app.now)() : 0; }
+  function appDur() { return window.NB && NB.app ? (NB.app.tdur || NB.app.dur)() : 0; }
+
+  /* ---------- UI ---------- */
+  function row(key, name, withPreview) {
+    var li = document.createElement("li");
+    var lab = document.createElement("label");
+    var r = document.createElement("input");
+    r.type = "radio"; r.name = "mus"; r.value = key; r.checked = key === sel;
+    var sp = document.createElement("span"); sp.textContent = name;
+    lab.appendChild(r); lab.appendChild(sp); li.appendChild(lab);
+    r.addEventListener("change", function () {
+      if (key === "custom" && !el("custom").getAttribute("src")) { $("musFile").click(); return; }
+      choose(key);
+    });
+    if (key === "custom") lab.addEventListener("click", function () {
+      if (sel === "custom") $("musFile").click();
+    });
+    if (withPreview) {
+      var b = document.createElement("button");
+      b.className = "btn"; b.type = "button"; b.dataset.key = key;
+      b.setAttribute("aria-label", "اورېدل: " + name);
+      b.textContent = "▶";
+      b.onclick = function () { togglePreview(key); };
+      li.appendChild(b);
+    }
+    list.appendChild(li);
+  }
+  row("none", "هېڅ", false);
+  TRACKS.forEach(function (k) { row(k, el(k).dataset.name, true); });
+  row("custom", "خپل میوزیک", false);
+
+  function syncRadios() {
+    list.querySelectorAll("input[type=radio]").forEach(function (r) { r.checked = r.value === sel; });
+  }
+  function syncPreviewBtns() {
+    list.querySelectorAll("button[data-key]").forEach(function (b) {
+      var on = previewing === b.dataset.key;
+      b.textContent = on ? "■" : "▶";
+      b.classList.toggle("on", on);
+    });
+  }
+
+  $("musFile").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) { syncRadios(); return; }
+    var a = el("custom"), old = a.getAttribute("src");
+    if (old && old.indexOf("blob:") === 0) URL.revokeObjectURL(old);
+    a.src = URL.createObjectURL(f);
+    $("musName").textContent = f.name;
+    choose("custom");
+    e.target.value = "";
+  });
+  $("musVol").addEventListener("input", function () {
+    vol = this.value / 100;
+    $("musVolLbl").textContent = fa(this.value) + "٪";
+    update(true);
+  });
+  $("musFade").addEventListener("change", function () { fade = this.checked; update(true); });
+  $("musSfx").addEventListener("change", function () { sfx = this.checked; });
+
+  /* ---------- audio graph ---------- */
+  function route(a) {
+    if (!ctx || routed[a.id]) return;
+    try { ctx.createMediaElementSource(a).connect(a.id === "mus-whoosh" ? sfxGain : master); routed[a.id] = true; }
+    catch (e) { console.warn(e); }
+  }
+  function connect(dest) {
+    if (!dest || !dest.context) return;
+    if (!ctx) {
+      ctx = dest.context;
+      master = ctx.createGain(); sfxGain = ctx.createGain();
+      master.gain.value = 0; sfxGain.gain.value = SFX_VOL;
+      master.connect(ctx.destination); sfxGain.connect(ctx.destination);
+    }
+    if (dest.context !== ctx || outs.indexOf(dest) >= 0 || dest === ctx.destination) return;
+    outs.push(dest); master.connect(dest); sfxGain.connect(dest);
+  }
+
+  /* ---------- level: volume × ducking × fade ---------- */
+  function level() {
+    if (previewing) return vol;
+    var g = vol * (S().hasAudio ? DUCK : 1);
+    if (fade) {
+      var t = appNow(), D = appDur();
+      var env = Math.min(1, t / FADE, D ? (D - t) / FADE : 1);
+      g *= Math.max(0, env);
+    }
+    var O = window.NibrasOutro, o = O ? O.time() : -1;
+    if (o >= 0) g *= Math.max(0, 1 - o / O.duration);
+    return g;
+  }
+  function update(now) {
+    var g = level();
+    if (master) {
+      if (now) master.gain.value = g;
+      else master.gain.setTargetAtTime(g, ctx.currentTime, 0.05);
+      [cur(), previewing && el(previewing)].forEach(function (a) { if (a) a.volume = 1; });
+    } else {
+      var a = previewing ? el(previewing) : cur();
+      if (a) a.volume = Math.max(0, Math.min(1, g));
+    }
+  }
+
+  /* ---------- playback ---------- */
+  function setTime(a, t) {
+    var go = function () { if (a.duration && isFinite(a.duration)) { try { a.currentTime = t % a.duration; } catch (e) {} } };
+    if (a.readyState >= 1) go(); else a.addEventListener("loadedmetadata", go, { once: true });
+  }
+  function startTrack(t) {
+    var a = cur();
+    if (!a || !a.getAttribute("src")) return;
+    route(a);
+    a.loop = true;
+    if (a.preload === "none") { a.preload = "auto"; a.load(); }
+    setTime(a, t);
+    update(true);
+    var p = a.play(); if (p && p.catch) p.catch(function () {});
+  }
+  function stopAll(except) {
+    TRACKS.concat("custom").forEach(function (k) { var a = el(k); if (a !== except && !a.paused) a.pause(); });
+  }
+  function stopPreview() {
+    if (!previewing) return;
+    var a = el(previewing); previewing = null;
+    if (a !== cur() || !playing) a.pause();
+    syncPreviewBtns(); update(true);
+  }
+  function togglePreview(key) {
+    if (previewing === key) { stopPreview(); return; }
+    stopPreview();
+    if (playing) return;
+    stopAll();
+    var a = el(key);
+    if (ctx) { if (ctx.state === "suspended") ctx.resume(); route(a); }
+    a.loop = true; a.preload = "auto";
+    previewing = key; syncPreviewBtns(); update(true);
+    try { a.currentTime = 0; } catch (e) {}
+    var p = a.play(); if (p && p.catch) p.catch(function () { if (previewing === key) stopPreview(); });
+  }
+  function choose(key) {
+    sel = key; syncRadios();
+    stopPreview(); stopAll(cur());
+    if (playing) startTrack(appNow());
+  }
+
+  function play(t) {
+    stopPreview();
+    playing = true;
+    if (ctx && ctx.state === "suspended") ctx.resume();
+    resetChunk(t); quietUntil = performance.now() + 250;
+    startTrack(t || 0);
+  }
+  function pause() {
+    if (!playing) return;
+    playing = false;
+    stopAll();
+  }
+  function seek(t) {
+    var a = cur();
+    if (a && a.getAttribute("src") && a.preload !== "none") setTime(a, t || 0);
+    resetChunk(t); quietUntil = performance.now() + 250;
+    update(true);
+  }
+  function resetChunk(t) {
+    lastChunk = window.NB && NB.chunkAt ? NB.chunkAt(t || 0) : -1;
+  }
+
+  function whoosh() {
+    var w = $("mus-whoosh");
+    route(w);
+    if (!ctx) w.volume = SFX_VOL;
+    if (w.preload === "none") { w.preload = "auto"; w.load(); }
+    try { w.currentTime = 0; } catch (e) {}
+    var p = w.play(); if (p && p.catch) p.catch(function () {});
+  }
+
+  /* per-frame: fades, ducking, transition sfx */
+  function tick() {
+    if (playing) {
+      update(false);
+      if (window.NB && NB.chunkAt) {
+        var c = NB.chunkAt(appNow());
+        if (c !== lastChunk) {
+          if (c > lastChunk && c >= 0 && sel !== "none" && sfx && performance.now() > quietUntil) whoosh();
+          lastChunk = c;
+        }
+      }
+      var a = cur();
+      if (a && a.paused && a.getAttribute("src") && a.readyState >= 2) { var p = a.play(); if (p && p.catch) p.catch(function () {}); }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  window.NibrasMusic = { play: play, pause: pause, seek: seek, connect: connect };
+})();

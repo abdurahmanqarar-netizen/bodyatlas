@@ -179,7 +179,12 @@
       nav.tabs button { min-height: 52px; padding-top: 6px; gap: 3px; font-size: 12px; font-weight: 400; color: rgba(255,255,255,.6); border-top: 0; justify-content: flex-start; transition: color var(--ease), transform var(--ease); }
       nav.tabs button span { font-size: 0; }
       nav.tabs button.on { color: var(--or-text); font-weight: 700; border-top-color: transparent; }
-      nav.tabs { grid-template-columns: repeat(7, 1fr); }
+      nav.tabs { grid-template-columns: repeat(8, 1fr); }
+      .x-mus { list-style: none; margin: 0; padding: 0; }
+      .x-mus li { display: flex; align-items: center; gap: 8px; min-height: 48px; border-bottom: .5px solid var(--hair, var(--line)); }
+      .x-mus label { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: 15px; }
+      .x-mus input[type=radio] { accent-color: var(--or); width: 20px; height: 20px; margin: 0; }
+      .x-mus button { min-width: 44px; min-height: 44px; }
 
       /* subtitle tab */
       .x-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; margin-bottom: var(--sp); }
@@ -405,6 +410,31 @@
           </div>
         </section>
 
+        <!-- MUSIC -->
+        <section class="tab" id="tab-music">
+          <h2>میوزیک</h2>
+          <div class="card">
+            <ul class="x-mus" id="musList"></ul>
+            <audio id="mus-breaking" data-name="بېړنی" src="news-breaking.mp3" preload="none"></audio>
+            <audio id="mus-calm" data-name="آرام" src="news-calm.mp3" preload="none"></audio>
+            <audio id="mus-epic" data-name="حماسي" src="news-epic.mp3" preload="none"></audio>
+            <audio id="mus-tech" data-name="ټکنالوژي" src="news-tech.mp3" preload="none"></audio>
+            <audio id="mus-custom" preload="none"></audio>
+            <audio id="mus-whoosh" src="sfx-whoosh.mp3" preload="none"></audio>
+            <audio id="logo-sting" src="logo-sting.mp3" preload="none"></audio>
+            <input type="file" id="musFile" accept="audio/*,.mp3,.m4a,.wav,.ogg" />
+            <p class="hint file" id="musName"></p>
+          </div>
+          <div class="card">
+            <div class="row sp"><span class="lbl" style="margin:0">غږ</span><span class="lbl" style="margin:0" id="musVolLbl">۳۵٪</span></div>
+            <input type="range" id="musVol" min="0" max="100" value="35" style="width:100%" />
+            <label class="sw">ورو پیل او پای (۱.۵ ثانیې) <input type="checkbox" id="musFade" checked /></label>
+            <label class="sw">د انتقال غږونه <input type="checkbox" id="musSfx" checked /></label>
+            <label class="sw">د لوګو انټرو په پای کې <input type="checkbox" id="outroOn" checked /></label>
+            <p class="hint">میوزیک د ټولې وېډيو لپاره تکرارېږي. کله چې اوډيو (غږ) وي، میوزیک په خپله ورو کېږي.</p>
+          </div>
+        </section>
+
         <!-- EXPORT -->
         <section class="tab" id="tab-export">
           <h2>جوړول</h2>
@@ -439,6 +469,7 @@
         <button data-tab="sync"><span data-icon="timer" data-size="22"></span>وخت</button>
         <button data-tab="subs"><span data-icon="captions" data-size="22"></span>سبټایټل</button>
         <button data-tab="style"><span data-icon="palette" data-size="22"></span>بڼه</button>
+        <button data-tab="music"><span data-icon="music" data-size="22"></span>میوزیک</button>
         <button data-tab="export"><span data-icon="download" data-size="22"></span>جوړول</button>
       </nav>
     </div>
@@ -456,6 +487,7 @@
           mic: ["M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z", "M19 10v2a7 7 0 0 1-14 0v-2", "M12 19v3"],
           "map-pin": ["M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0", circle(12, 10, 3)],
           play: ["M6 3l14 9-14 9z"],
+          music: ["M9 18V5l12-2v13", circle(6, 18, 3), circle(18, 16, 3)],
           pause: ["M7 4h3v16H7z", "M14 4h3v16h-3z"],
           "arrow-left": ["M19 12H5", "M12 19l-7-7 7-7"],
           share: [circle(18, 5, 3), circle(6, 12, 3), circle(18, 19, 3), "M8.59 13.51l6.83 3.98", "M15.41 6.51l-6.82 3.98"],
@@ -488,9 +520,11 @@
       })();
     </script>
     <script src="video.js"></script>
+    <script src="outro.js"></script>
     <script src="app.js"></script>
     <script src="scenes.js"></script>
     <script src="subs.js"></script>
+    <script src="music.js"></script>
     <script>
       /* UI only: sliding segmented highlight and range fill */
       (function () {

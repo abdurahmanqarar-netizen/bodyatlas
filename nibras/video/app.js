@@ -16,6 +16,10 @@
     return vidOK() ? vid.duration : 0;
   }
   function now() { return S.hasAudio ? aud.currentTime : vidOK() ? vid.currentTime : 0; }
+  var O = window.NibrasOutro;
+  function oT() { return O ? O.time() : -1; }
+  function tdur() { var D = dur(); return D && O && O.enabled() ? D + O.duration : D; }
+  function tnow() { var o = oT(); return o >= 0 ? dur() + o : now(); }
   function fmt(t) { t = Math.max(0, t || 0); var m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ":" + (s < 10 ? "0" : "") + s; }
   function fmt1(t) { t = Math.max(0, t || 0); var m = Math.floor(t / 60), s = (t % 60).toFixed(1); return m + ":" + (s < 10 ? "0" : "") + s; }
 
@@ -41,6 +45,8 @@
         AC.createMediaElementSource(aud).connect(aGain);
       } catch (e) { console.warn(e); }
     }
+    if (AC && window.NibrasMusic) NibrasMusic.connect(dest || AC.destination);
+    if (AC && O) O.connect(dest || AC.destination);
     if (AC && AC.state === "suspended") AC.resume();
     applyGains();
   }
@@ -57,18 +63,27 @@
     var D = dur();
     if (!D) return Promise.resolve();
     ensureAudio();
-    if (now() >= D - 0.05) seek(0);
+    if (tnow() >= tdur() - 0.05) seek(0);
     var ps = [];
-    if (S.hasAudio) { ps.push(aud.play()); if (vidOK()) ps.push(vid.play()); }
+    if (oT() >= 0) O.resume();
+    else if (S.hasAudio) { ps.push(aud.play()); if (vidOK()) ps.push(vid.play()); }
     else ps.push(vid.play());
     playing = true; setPlayIcon();
+    if (window.NibrasMusic) NibrasMusic.play(tnow());
     return Promise.all(ps.map(function (p) { return p && p.catch ? p.catch(function () {}) : p; }));
   }
-  function pause() { aud.pause(); vid.pause(); playing = false; setPlayIcon(); redraw(); }
+  function pause() { aud.pause(); vid.pause(); if (O) O.pause(); playing = false; if (window.NibrasMusic) NibrasMusic.pause(); setPlayIcon(); redraw(); }
   function seek(t) {
-    t = Math.max(0, Math.min(t, dur()));
-    if (S.hasAudio) { aud.currentTime = t; if (vidOK()) vid.currentTime = t % vid.duration; }
-    else if (vidOK()) vid.currentTime = t;
+    t = Math.max(0, Math.min(t, tdur()));
+    var wasO = oT() >= 0;
+    if (O && O.enabled() && t > dur()) { aud.pause(); vid.pause(); O.seek(t - dur(), playing); }
+    else {
+      if (O) O.stop();
+      if (S.hasAudio) { aud.currentTime = t; if (vidOK()) vid.currentTime = t % vid.duration; }
+      else if (vidOK()) vid.currentTime = t;
+      if (wasO && playing) [S.hasAudio ? aud : null, vidOK() ? vid : null].forEach(function (m) { if (m) { var p = m.play(); if (p && p.catch) p.catch(function () {}); } });
+    }
+    if (window.NibrasMusic) NibrasMusic.seek(t);
     S.scroll = -9;
     redraw();
   }
@@ -95,11 +110,11 @@
     playing ? pause() : play();
   };
   var scrub = $("scrub");
-  scrub.addEventListener("input", function () { scrubbing = true; seek((scrub.value / 1000) * dur()); });
+  scrub.addEventListener("input", function () { scrubbing = true; seek((scrub.value / 1000) * tdur()); });
   scrub.addEventListener("change", function () { scrubbing = false; });
 
-  aud.addEventListener("ended", function () { vid.pause(); playing = false; setPlayIcon(); });
-  vid.addEventListener("ended", function () { if (!S.hasAudio) { playing = false; setPlayIcon(); } });
+  aud.addEventListener("ended", function () { vid.pause(); if (playing && O && O.enabled() && oT() < 0) return O.start(0); playing = false; setPlayIcon(); if (window.NibrasMusic) NibrasMusic.pause(); });
+  vid.addEventListener("ended", function () { if (!S.hasAudio) { if (playing && O && O.enabled() && oT() < 0) return O.start(0); playing = false; setPlayIcon(); if (window.NibrasMusic) NibrasMusic.pause(); } });
   ["seeked", "loadeddata"].forEach(function (ev) { vid.addEventListener(ev, redraw); aud.addEventListener(ev, redraw); });
 
   /* ---------- tabs and segmented controls ---------- */
@@ -300,6 +315,7 @@
     if (!D) { msg("لومړی وېډيو یا اوډيو انتخاب کړئ."); return; }
     if (!window.MediaRecorder || !cv.captureStream) { msg("دا براوزر وېډيو نه شي ثبتولی. Chrome یا نوی Safari وکاروئ."); return; }
     ensureAudio(); pause();
+    if (window.NibrasMusic && dest) NibrasMusic.connect(dest);
     $("outBox").classList.remove("on");
     if (outURL) { URL.revokeObjectURL(outURL); outURL = null; }
     mime = pickMime();
@@ -340,7 +356,7 @@
   };
   function checkExport() {
     if (!exporting || !rec || rec.state !== "recording") return;
-    var D = dur(), t = now();
+    var D = tdur(), t = tnow();
     progress(t / D);
     if (!playing || t >= D - 0.04) { progress(1); rec.stop(); }
   }
@@ -348,8 +364,8 @@
   /* ---------- render loop ---------- */
   function loop() {
     if (playing || exporting || dirty) {
-      var D = dur(), t = now();
-      NB.draw(ctx, cv.width, cv.height, t, D, vid);
+      var D = tdur(), t = tnow(), o = oT();
+      if (o >= 0) O.draw(ctx, o, cv.width, cv.height); else NB.draw(ctx, cv.width, cv.height, t, dur(), vid);
       dirty = false;
       if (!scrubbing) scrub.value = D ? Math.round((t / D) * 1000) : 0;
       $("timeLbl").textContent = fmt(t) + " / " + fmt(D);
@@ -361,6 +377,7 @@
         }
       }
       checkExport();
+      if (playing && !exporting && o >= O.duration) pause();
       if (S.scrolling) dirty = true;
     }
     requestAnimationFrame(loop);
@@ -368,7 +385,7 @@
   if (document.fonts && document.fonts.load) {
     Promise.all([document.fonts.load('700 40px "Bahij Janna"'), document.fonts.load('400 40px "Bahij Janna"')]).then(redraw, redraw);
   }
-  NB.app = { dur: dur, now: now, seek: seek, redraw: redraw, renderChunks: renderChunks };
+  NB.app = { dur: dur, now: now, tdur: tdur, tnow: tnow, seek: seek, redraw: redraw, renderChunks: renderChunks };
   resize(); audioUI();
   requestAnimationFrame(loop);
 })();
