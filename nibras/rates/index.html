@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ps" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#003040" />
+    <title>النبراس — د اسعارو او هوا ورځنی پوسټر</title>
+    <link rel="preload" href="BahijJanna-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="BahijJanna-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="hark.css" />
+    <style>
+      @font-face { font-family: "BahijJanna"; src: url("BahijJanna-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+      @font-face { font-family: "BahijJanna"; src: url("BahijJanna-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+      body { background: #003040; color: #fff; margin: 0; }
+      .x-app { --x-bg: #003040; --x-bg2: #004050; --x-or: #F57220; --x-teal: #20B0C0; --x-line: rgb(32 176 192 / 0.28);
+        font-family: "BahijJanna", sans-serif; font-size: 16px; line-height: 1.4; color: #fff; background: #003040; max-width: 640px; margin: 0 auto; min-height: 100vh; }
+      .x-app .x-panel, .x-app .x-top { background-color: #003040; }
+      .x-app button, .x-app input, .x-app select { font: inherit; color: inherit; }
+      .x-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; background: var(--x-bg); }
+      .x-top a { color: var(--x-teal); text-decoration: none; font-size: 14px; min-height: var(--tap); display: inline-flex; align-items: center; }
+      .x-top h1 { font-size: 15px; font-weight: 700; margin: 0; }
+      .x-preview { position: sticky; top: 0; z-index: 5; background: linear-gradient(var(--x-bg), var(--x-bg2)); padding: 8px 12px 10px; border-bottom: 1px solid var(--x-line); text-align: center; }
+      .x-preview canvas { display: block; margin: 0 auto; max-width: 100%; max-height: 44vh; width: auto; height: auto; border-radius: var(--r-s); box-shadow: 0 6px 24px rgb(0 0 0 / 0.4); cursor: pointer; touch-action: manipulation; }
+      .x-status { font-size: 13px; color: rgb(255 255 255 / 0.75); margin: 6px 0 0; min-height: 18px; }
+      .x-status.is-err { color: var(--x-or); font-weight: 700; }
+      .x-panel { padding: 12px 12px 40px; display: grid; gap: 12px; }
+      .x-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+      .x-btn { min-height: var(--tap); border: 1px solid var(--x-line); background: #0d3e4d; color: #fff; border-radius: var(--r-s); padding: 6px 10px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+      .x-btn--main { background: var(--x-or); border-color: var(--x-or); color: #001a24 !important; }
+      .x-btn:disabled { opacity: 0.5; }
+      .x-btn--sm { min-height: 36px; padding: 2px 8px; font-size: 13px; font-weight: 400; }
+      .x-segs { display: flex; background: #002430; border-radius: var(--r-pill); padding: 3px; gap: 2px; }
+      .x-segs button { flex: 1; min-height: var(--tap, 44px); border: 0; background: none; border-radius: var(--r-pill); cursor: pointer; font-size: 15px; }
+      .x-segs button[aria-pressed="true"] { background: var(--x-teal); color: #00222e; font-weight: 700; }
+      .x-group { background: #0a3a49; color: #fff; border: 1px solid var(--x-line); border-radius: var(--r-m); padding: 12px; display: grid; gap: 10px; }
+      .x-group h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--x-or); }
+      .x-field { display: grid; gap: 4px; font-size: 14px; color: rgb(255 255 255 / 0.8); }
+      .x-in { min-height: 40px; border: 1px solid var(--x-line); background: #002430; border-radius: 10px; padding: 4px 10px; width: 100%; box-sizing: border-box; }
+      .x-in:focus { outline: 2px solid var(--x-teal); outline-offset: 1px; }
+      .x-in.is-edited { border-color: var(--x-or); color: #ffd2b5; }
+      .x-row2 { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+      .x-check { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); cursor: pointer; }
+      .x-check input { width: 20px; height: 20px; accent-color: var(--x-or); }
+      .x-list { display: grid; gap: 6px; }
+      .x-item { display: grid; grid-template-columns: auto 1fr 82px 82px auto; gap: 6px; align-items: center; padding: 4px 0; border-top: 1px solid rgb(32 176 192 / 0.14); }
+      .x-item--wx { grid-template-columns: auto 1fr 104px 54px 54px auto; }
+      .x-item .x-in { padding: 4px 6px; text-align: center; direction: ltr; min-height: 38px; }
+      .x-item select.x-in { direction: rtl; text-align: right; font-size: 13px; }
+      .x-name { font-size: 14px; display: flex; align-items: center; gap: 4px; min-width: 0; }
+      .x-name small { color: rgb(255 255 255 / 0.6); font-size: 12px; }
+      .x-head { font-size: 12px; color: var(--x-teal); border-top: 0; }
+      .x-head span { text-align: center; }
+      .x-note { font-size: 12px; color: rgb(255 255 255 / 0.65); margin: 0; }
+      .x-file { position: relative; overflow: hidden; }
+      .x-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+      @media (max-width: 380px) { .x-item { grid-template-columns: auto 1fr 70px 70px auto; } .x-item--wx { grid-template-columns: auto 1fr 88px 46px 46px auto; } }
+    </style>
+  </head>
+  <body>
+    <div class="page" id="top">
+      <div class="x-app">
+        <div class="x-top">
+          <a href="../">← بېرته کور ته</a>
+          <h1>النبراس — د اسعارو او هوا ورځنی پوسټر</h1>
+        </div>
+
+        <div class="x-preview">
+          <canvas id="poster" width="1080" height="1080" role="img" aria-label="د پوسټر مخکتنه"></canvas>
+          <p class="x-status" id="status" aria-live="polite"></p>
+        </div>
+
+        <main class="x-panel">
+          <div class="x-segs" id="typeSeg" role="group" aria-label="د پوسټر ډول">
+            <button type="button" data-v="fx">اسعار</button>
+            <button type="button" data-v="wx">هوا</button>
+            <button type="button" data-v="both">دواړه</button>
+          </div>
+          <div class="x-segs" id="sizeSeg" role="group" aria-label="اندازه">
+            <button type="button" data-v="sq">مربع</button>
+            <button type="button" data-v="story">ستوری</button>
+            <button type="button" data-v="post">پوسټ</button>
+          </div>
+          <div class="x-actions">
+            <button type="button" class="x-btn" id="refreshBtn">🔄 تازه کول</button>
+            <button type="button" class="x-btn x-btn--main" id="dlBtn">📥 پوسټر ښکته کړه</button>
+            <button type="button" class="x-btn" id="shareBtn">شریکول</button>
+          </div>
+
+          <section class="x-group">
+            <h2>سرلیک او نېټه</h2>
+            <label class="x-field">سرلیک<input class="x-in" id="titleIn" type="text" /></label>
+            <div class="x-row2">
+              <label class="x-check"><input type="checkbox" id="solarCk" /> لمریز نېټه</label>
+              <label class="x-check"><input type="checkbox" id="gregCk" /> میلادي نېټه</label>
+            </div>
+            <div class="x-segs" id="digitSeg" role="group" aria-label="عددونه">
+              <button type="button" data-v="east">۰۱۲ پښتو عددونه</button>
+              <button type="button" data-v="latin">012 لاتیني</button>
+            </div>
+          </section>
+
+          <section class="x-group" id="fxGroup">
+            <h2>اسعار (په افغانیو)</h2>
+            <div class="x-row2">
+              <label class="x-field" style="flex:1">د پلور توپیر ٪<input class="x-in" id="spreadIn" type="text" inputmode="decimal" /></label>
+              <label class="x-field" style="flex:2">سرچینه<input class="x-in" id="sourceIn" type="text" /></label>
+            </div>
+            <div class="x-list" id="fxList"></div>
+            <p class="x-note">هر عدد ته ټک ورکړئ او بدل یې کړئ. «اصلي» بېرته د بازار نرخ راولي. په پوسټر ټک هم تاسو همدې ځای ته راولي.</p>
+          </section>
+
+          <section class="x-group" id="wxGroup">
+            <h2>د هوا وضعیت (°C)</h2>
+            <div class="x-segs" id="daySeg" role="group" aria-label="ورځ">
+              <button type="button" data-v="0">نن</button>
+              <button type="button" data-v="1">سبا</button>
+            </div>
+            <div class="x-list" id="wxList"></div>
+          </section>
+
+          <section class="x-group">
+            <h2>لوګو او شالید</h2>
+            <label class="x-check"><input type="checkbox" id="logoCk" /> لوګو ښکاره کړه</label>
+            <div class="x-row2">
+              <span class="x-btn x-file">لوګو بدل کړه<input type="file" id="logoFile" accept="image/*" aria-label="لوګو بدل کړه" /></span>
+              <button type="button" class="x-btn" id="logoReset">اصلي لوګو</button>
+            </div>
+            <div class="x-row2">
+              <span class="x-btn x-file">د شالید انځور<input type="file" id="bgFile" accept="image/*" aria-label="د شالید انځور" /></span>
+              <button type="button" class="x-btn" id="bgReset">شالید لرې کړه</button>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <img id="logoDefault" src="logo-480.png" alt="" hidden />
+    <script src="hark.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

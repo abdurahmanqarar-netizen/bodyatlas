@@ -1,0 +1,372 @@
+/* Al-Nibras video news maker: UI, playback, audio mix and export */
+(function () {
+  var S = NB.S, $ = function (id) { return document.getElementById(id); };
+  var cv = $("cv"), ctx = cv.getContext("2d"), vid = $("vid"), aud = $("aud");
+  var defaultLogo = $("logoImg");
+  S.logo = defaultLogo;
+
+  var playing = false, dirty = true, exporting = false, scrubbing = false;
+  var vidURL = null, audURL = null, logoURL = null, outURL = null, outFile = null;
+  var sel = 0, lastLive = -2;
+
+  function redraw() { dirty = true; }
+  function vidOK() { return S.hasVideo && isFinite(vid.duration) && vid.duration > 0; }
+  function dur() {
+    if (S.hasAudio && isFinite(aud.duration) && aud.duration > 0) return aud.duration;
+    return vidOK() ? vid.duration : 0;
+  }
+  function now() { return S.hasAudio ? aud.currentTime : vidOK() ? vid.currentTime : 0; }
+  function fmt(t) { t = Math.max(0, t || 0); var m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ":" + (s < 10 ? "0" : "") + s; }
+  function fmt1(t) { t = Math.max(0, t || 0); var m = Math.floor(t / 60), s = (t % 60).toFixed(1); return m + ":" + (s < 10 ? "0" : "") + s; }
+
+  /* ---------- canvas size ---------- */
+  function resize() {
+    var d = NB.dims();
+    if (cv.width !== d[0] || cv.height !== d[1]) { cv.width = d[0]; cv.height = d[1]; }
+    redraw();
+  }
+
+  /* ---------- audio graph ---------- */
+  var AC = null, vGain = null, aGain = null, dest = null;
+  function ensureAudio() {
+    if (!AC) {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      try {
+        AC = new C();
+        dest = AC.createMediaStreamDestination ? AC.createMediaStreamDestination() : null;
+        vGain = AC.createGain(); aGain = AC.createGain();
+        [vGain, aGain].forEach(function (g) { g.connect(AC.destination); if (dest) g.connect(dest); });
+        AC.createMediaElementSource(vid).connect(vGain);
+        AC.createMediaElementSource(aud).connect(aGain);
+      } catch (e) { console.warn(e); }
+    }
+    if (AC && AC.state === "suspended") AC.resume();
+    applyGains();
+  }
+  function applyGains() {
+    var vg = S.hasAudio ? (S.mixOrig ? 0.15 : 0) : 1;
+    if (vGain) { vid.muted = false; vid.volume = 1; vGain.gain.value = vg; aGain.gain.value = 1; }
+    else { vid.muted = vg === 0; vid.volume = vg || 1; }
+    vid.loop = S.hasAudio;
+  }
+
+  /* ---------- playback ---------- */
+  function setPlayIcon() { $("playBtn").textContent = playing ? "❚❚" : "▶"; $("playBtn").setAttribute("aria-label", playing ? "درول" : "پلې"); }
+  function play() {
+    var D = dur();
+    if (!D) return Promise.resolve();
+    ensureAudio();
+    if (now() >= D - 0.05) seek(0);
+    var ps = [];
+    if (S.hasAudio) { ps.push(aud.play()); if (vidOK()) ps.push(vid.play()); }
+    else ps.push(vid.play());
+    playing = true; setPlayIcon();
+    return Promise.all(ps.map(function (p) { return p && p.catch ? p.catch(function () {}) : p; }));
+  }
+  function pause() { aud.pause(); vid.pause(); playing = false; setPlayIcon(); redraw(); }
+  function seek(t) {
+    t = Math.max(0, Math.min(t, dur()));
+    if (S.hasAudio) { aud.currentTime = t; if (vidOK()) vid.currentTime = t % vid.duration; }
+    else if (vidOK()) vid.currentTime = t;
+    S.scroll = -9;
+    redraw();
+  }
+  function seekAsync(t) {
+    return new Promise(function (res) {
+      var el = S.hasAudio ? aud : vid, done = false;
+      function fin() { if (done) return; done = true; el.removeEventListener("seeked", fin); setTimeout(res, 120); }
+      el.addEventListener("seeked", fin);
+      setTimeout(fin, 1500);
+      seek(t);
+    });
+  }
+
+  $("playBtn").onclick = function () {
+    if (exporting) return;
+    if (!dur()) {
+      showTab("video");
+      var n = $("videoName");
+      n.textContent = "لومړی وېډيو یا اوډيو انتخاب کړئ.";
+      n.classList.add("warn");
+      $("timeLbl").textContent = "—";
+      return;
+    }
+    playing ? pause() : play();
+  };
+  var scrub = $("scrub");
+  scrub.addEventListener("input", function () { scrubbing = true; seek((scrub.value / 1000) * dur()); });
+  scrub.addEventListener("change", function () { scrubbing = false; });
+
+  aud.addEventListener("ended", function () { vid.pause(); playing = false; setPlayIcon(); });
+  vid.addEventListener("ended", function () { if (!S.hasAudio) { playing = false; setPlayIcon(); } });
+  ["seeked", "loadeddata"].forEach(function (ev) { vid.addEventListener(ev, redraw); aud.addEventListener(ev, redraw); });
+
+  /* ---------- tabs and segmented controls ---------- */
+  function showTab(name) {
+    document.querySelectorAll("nav.tabs button").forEach(function (x) { x.classList.toggle("on", x.dataset.tab === name); });
+    document.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("on", x.id === "tab-" + name); });
+    var panel = document.querySelector(".panel"); panel.scrollTop = 0;
+    var h = document.querySelector("#tab-" + name + " h2");
+    if (h) { h.classList.remove("flash"); void h.offsetWidth; h.classList.add("flash"); }
+    if (name === "sync") renderChunks();
+  }
+  document.querySelectorAll("nav.tabs button").forEach(function (b) {
+    b.onclick = function () { showTab(b.dataset.tab); };
+  });
+  function seg(id, fn) {
+    var box = $(id);
+    box.querySelectorAll("button").forEach(function (b) {
+      b.onclick = function () {
+        box.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+        fn(b.dataset.v); redraw();
+      };
+    });
+  }
+  seg("frameSeg", function (v) { S.frame = v; S.panX = S.panY = 0; resize(); });
+  seg("qualSeg", function (v) { S.quality = +v; resize(); });
+  seg("capPosSeg", function (v) { S.capPos = v; });
+  seg("headPosSeg", function (v) { S.headPos = v; });
+  seg("cornerSeg", function (v) { S.corner = v; });
+
+  function toggle(id, key, after) { var el = $(id); el.checked = S[key]; el.onchange = function () { S[key] = el.checked; if (after) after(); redraw(); }; }
+  toggle("dateOn", "dateOn");
+  toggle("breakingOn", "breaking");
+  toggle("footerOn", "footer");
+  toggle("logoOn", "logoOn");
+  toggle("mixOrig", "mixOrig", applyGains);
+
+  function stepper(minus, plus, key, lo, hi, step) {
+    $(minus).onclick = function () { S[key] = Math.max(lo, +(S[key] - step).toFixed(2)); redraw(); };
+    $(plus).onclick = function () { S[key] = Math.min(hi, +(S[key] + step).toFixed(2)); redraw(); };
+  }
+  stepper("capMinus", "capPlus", "capScale", 0.6, 1.8, 0.1);
+  stepper("logoMinus", "logoPlus", "logoScale", 0.5, 2, 0.15);
+
+  /* ---------- text fields (kept on this device only) ---------- */
+  var store = {};
+  try { store = JSON.parse(localStorage.getItem("nibras-video") || "{}"); } catch (e) {}
+  function save() { try { localStorage.setItem("nibras-video", JSON.stringify({ text: S.text, headline: S.headline, place: S.place })); } catch (e) {} }
+
+  var ta = $("newsText");
+  ta.value = store.text || "";
+  NB.setText(ta.value, dur());
+  ta.addEventListener("input", function () { NB.setText(ta.value, dur()); sel = Math.min(sel, Math.max(0, S.chunks.length - 1)); renderChunks(); save(); redraw(); });
+  [["headline", "headline"], ["place", "place"]].forEach(function (p) {
+    var el = $(p[0]); el.value = store[p[1]] || ""; S[p[1]] = el.value;
+    el.addEventListener("input", function () { S[p[1]] = el.value; save(); redraw(); });
+  });
+  S.date = NB.solarToday();
+  $("dateTxt").value = S.date;
+  $("dateTxt").addEventListener("input", function () { S.date = $("dateTxt").value; redraw(); });
+
+  /* ---------- video ---------- */
+  $("videoFile").onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    pause();
+    if (vidURL) URL.revokeObjectURL(vidURL);
+    vidURL = URL.createObjectURL(f);
+    S.hasVideo = true; S.panX = S.panY = 0; S.zoom = 1; $("zoom").value = 1;
+    vid.src = vidURL; vid.load();
+    $("videoName").textContent = f.name;
+    $("videoName").classList.remove("warn");
+  };
+  vid.addEventListener("loadedmetadata", function () {
+    var r = vid.videoWidth / vid.videoHeight;
+    S.autoFrame = r > 1.2 ? "16:9" : r < 0.83 ? "9:16" : "1:1";
+    applyGains(); resize();
+    if (!S.hasAudio) NB.retime(dur());
+    vid.currentTime = 0.01;
+  });
+  $("zoom").oninput = function () { S.zoom = +this.value; redraw(); };
+  $("resetPan").onclick = function () { S.zoom = 1; S.panX = S.panY = 0; $("zoom").value = 1; redraw(); };
+
+  var drag = null;
+  cv.addEventListener("pointerdown", function (e) { if (exporting) return; drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; });
+  cv.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    var k = cv.width / cv.getBoundingClientRect().width;
+    var dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k;
+    drag = { x: e.clientX, y: e.clientY };
+    if (S._ex > 1) S.panX = Math.max(-1, Math.min(1, S.panX + dx / (S._ex / 2)));
+    if (S._ey > 1) S.panY = Math.max(-1, Math.min(1, S.panY + dy / (S._ey / 2)));
+    redraw();
+  });
+  ["pointerup", "pointercancel"].forEach(function (ev) { cv.addEventListener(ev, function () { drag = null; cv.style.cursor = "grab"; }); });
+
+  /* ---------- audio ---------- */
+  function audioUI() {
+    $("audioOpts").hidden = !S.hasAudio;
+    $("noAudioHint").hidden = S.hasAudio;
+    renderChunks();
+  }
+  $("audioFile").onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    pause();
+    if (audURL) URL.revokeObjectURL(audURL);
+    audURL = URL.createObjectURL(f);
+    aud.src = audURL; aud.load();
+    S.hasAudio = true; applyGains();
+    $("audioName").textContent = f.name;
+    audioUI();
+  };
+  aud.addEventListener("loadedmetadata", function () { if (S.hasAudio) { NB.retime(dur()); sel = 0; renderChunks(); seek(0); } });
+  $("removeAudio").onclick = function () {
+    pause();
+    aud.removeAttribute("src"); aud.load();
+    if (audURL) URL.revokeObjectURL(audURL); audURL = null;
+    S.hasAudio = false; applyGains();
+    $("audioName").textContent = ""; $("audioFile").value = "";
+    NB.retime(dur()); seek(0); audioUI();
+  };
+
+  /* ---------- caption timing panel ---------- */
+  var list = $("chunkList");
+  function clampStart(i, t) {
+    var lo = i > 0 ? S.starts[i - 1] + 0.1 : 0;
+    var hi = i < S.starts.length - 1 ? S.starts[i + 1] - 0.1 : Math.max(0, dur() - 0.1);
+    return Math.max(lo, Math.min(hi, t));
+  }
+  function mkBtn(txt, fn) { var b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.onclick = function (e) { e.stopPropagation(); fn(); }; return b; }
+  function renderChunks() {
+    var on = S.hasAudio && S.chunks.length > 0;
+    $("syncOn").hidden = !on; $("syncOff").hidden = on;
+    if (!on || !$("tab-sync").classList.contains("on")) return;
+    list.innerHTML = "";
+    S.chunks.forEach(function (ch, i) {
+      var li = document.createElement("li");
+      if (i === sel) li.className = "sel";
+      var tl = document.createElement("span"); tl.className = "t"; tl.textContent = fmt1(S.starts[i]);
+      var tx = document.createElement("span"); tx.className = "x"; tx.textContent = NB.chunkText(ch);
+      li.appendChild(tl); li.appendChild(tx);
+      li.appendChild(mkBtn("−0.5", function () { S.starts[i] = clampStart(i, S.starts[i] - 0.5); renderChunks(); redraw(); }));
+      li.appendChild(mkBtn("+0.5", function () { S.starts[i] = clampStart(i, S.starts[i] + 0.5); renderChunks(); redraw(); }));
+      li.onclick = function () { sel = i; if (!playing) seek(S.starts[i] + 0.01); renderChunks(); };
+      list.appendChild(li);
+    });
+    lastLive = -2;
+  }
+  $("markBtn").onclick = function () {
+    if (!S.chunks.length) return;
+    var t = now(), i = sel, n = S.chunks.length;
+    if (i > 0) t = Math.max(t, S.starts[i - 1] + 0.05);
+    if (i < n - 1 && S.starts[i + 1] <= t + 0.05) NB.retime(dur(), i, t);
+    else S.starts[i] = t;
+    sel = Math.min(i + 1, n - 1);
+    renderChunks(); redraw();
+    var s = list.children[sel]; if (s && s.scrollIntoView) s.scrollIntoView({ block: "nearest" });
+  };
+  $("autoTime").onclick = function () { NB.retime(dur()); renderChunks(); redraw(); };
+
+  /* ---------- logo ---------- */
+  $("logoFile").onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    if (logoURL) URL.revokeObjectURL(logoURL);
+    logoURL = URL.createObjectURL(f);
+    var im = new Image(); im.onload = function () { S.logo = im; S.logoOn = true; $("logoOn").checked = true; redraw(); };
+    im.src = logoURL;
+  };
+  $("logoReset").onclick = function () { S.logo = defaultLogo; redraw(); };
+  defaultLogo.addEventListener("load", redraw);
+
+  /* ---------- export ---------- */
+  var rec = null, cancelled = false, parts = [], mime = "";
+  function pickMime() {
+    var list = ["video/mp4;codecs=avc1,mp4a", 'video/mp4;codecs="avc1.42E01E,mp4a.40.2"', "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+    for (var i = 0; i < list.length; i++) if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(list[i])) return list[i];
+    return "";
+  }
+  function fileName(ext) {
+    var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return "alnibras-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + "." + ext;
+  }
+  function msg(t) { $("exportMsg").textContent = t; }
+  function setBusy(b) {
+    exporting = b;
+    $("app").classList.toggle("busy", b);
+    $("exportBtn").disabled = b;
+    $("progWrap").hidden = !b;
+  }
+  function progress(p) {
+    var pc = Math.max(0, Math.min(100, Math.round(p * 100)));
+    $("progBar").style.width = pc + "%";
+    $("progLbl").textContent = "جوړېږي… " + NB.fa(pc) + "٪";
+  }
+
+  $("exportBtn").onclick = function () {
+    var D = dur();
+    msg("");
+    if (!D) { msg("لومړی وېډيو یا اوډيو انتخاب کړئ."); return; }
+    if (!window.MediaRecorder || !cv.captureStream) { msg("دا براوزر وېډيو نه شي ثبتولی. Chrome یا نوی Safari وکاروئ."); return; }
+    ensureAudio(); pause();
+    $("outBox").classList.remove("on");
+    if (outURL) { URL.revokeObjectURL(outURL); outURL = null; }
+    mime = pickMime();
+    var stream = cv.captureStream(30);
+    if (dest) dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+    var opts = { videoBitsPerSecond: S.quality === 1080 ? 8000000 : 5000000, audioBitsPerSecond: 128000 };
+    if (mime) opts.mimeType = mime;
+    try { rec = new MediaRecorder(stream, opts); } catch (e) { msg("ثبت پیل نه شو: " + e.message); return; }
+    parts = []; cancelled = false;
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+    rec.onstop = function () {
+      stream.getVideoTracks().forEach(function (t) { t.stop(); });
+      pause(); setBusy(false);
+      if (cancelled) { msg("لغوه شو."); return; }
+      var type = (rec.mimeType || mime || "video/webm").split(";")[0];
+      var ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
+      var blob = new Blob(parts, { type: type });
+      outFile = null;
+      try { outFile = new File([blob], fileName(ext), { type: type }); } catch (e) {}
+      outURL = URL.createObjectURL(blob);
+      var a = $("dlLink"); a.href = outURL; a.download = fileName(ext);
+      var canShare = outFile && navigator.canShare && navigator.canShare({ files: [outFile] });
+      $("shareBtn").hidden = !canShare;
+      $("outBox").classList.add("on");
+      msg("وېډيو چمتو ده (" + ext.toUpperCase() + ").");
+    };
+    setBusy(true); progress(0);
+    seekAsync(0).then(function () {
+      if (cancelled) return;
+      rec.start(1000);
+      play();
+    });
+  };
+  $("cancelBtn").onclick = function () { cancelled = true; if (rec && rec.state !== "inactive") rec.stop(); else { pause(); setBusy(false); } };
+  $("shareBtn").onclick = function () {
+    if (!outFile) return;
+    navigator.share({ files: [outFile], title: "النبراس" }).catch(function () {});
+  };
+  function checkExport() {
+    if (!exporting || !rec || rec.state !== "recording") return;
+    var D = dur(), t = now();
+    progress(t / D);
+    if (!playing || t >= D - 0.04) { progress(1); rec.stop(); }
+  }
+
+  /* ---------- render loop ---------- */
+  function loop() {
+    if (playing || exporting || dirty) {
+      var D = dur(), t = now();
+      NB.draw(ctx, cv.width, cv.height, t, D, vid);
+      dirty = false;
+      if (!scrubbing) scrub.value = D ? Math.round((t / D) * 1000) : 0;
+      $("timeLbl").textContent = fmt(t) + " / " + fmt(D);
+      if (S.hasAudio) {
+        var live = NB.chunkAt(t);
+        if (live !== lastLive) {
+          lastLive = live;
+          Array.prototype.forEach.call(list.children, function (li, i) { li.classList.toggle("live", i === live); });
+        }
+      }
+      checkExport();
+      if (S.scrolling) dirty = true;
+    }
+    requestAnimationFrame(loop);
+  }
+  if (document.fonts && document.fonts.load) {
+    Promise.all([document.fonts.load('700 40px "Bahij Janna"'), document.fonts.load('400 40px "Bahij Janna"')]).then(redraw, redraw);
+  }
+  resize(); audioUI();
+  requestAnimationFrame(loop);
+})();
