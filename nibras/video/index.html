@@ -45,7 +45,7 @@
       .btn.wide { width: 100%; }
       .btn:disabled { opacity: .45; cursor: default; }
       .seg { display: flex; flex-wrap: wrap; gap: 6px; }
-      .seg button { font: inherit; font-size: 14px; color: var(--wh); background: var(--d2); border: 1px solid var(--line); border-radius: 999px; min-height: 40px; padding: 6px 14px; cursor: pointer; }
+      .seg button { font: inherit; font-size: 14px; color: var(--wh); background: var(--d2); border: 1px solid var(--line); border-radius: 999px; min-height: 44px; padding: 6px 14px; cursor: pointer; }
       .seg button.on { background: var(--te); border-color: var(--te); color: var(--d1); font-weight: 700; }
       .sw { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-size: 15px; border-bottom: 1px solid var(--line); cursor: pointer; }
       .sw input { appearance: none; width: 46px; height: 26px; border-radius: 999px; background: rgba(255,255,255,.2); position: relative; cursor: pointer; flex: none; margin: 0; transition: background .15s; }
@@ -65,7 +65,7 @@
       .chunks li.live { box-shadow: inset -4px 0 0 var(--te); }
       .chunks .t { font-size: 13px; color: var(--te); direction: ltr; min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
       .chunks .x { flex: 1; font-size: 14px; line-height: 1.5; }
-      .chunks button { font: inherit; font-size: 13px; color: var(--wh); background: var(--d2); border: 1px solid var(--line); border-radius: 10px; min-width: 44px; min-height: 40px; cursor: pointer; direction: ltr; }
+      .chunks button { font: inherit; font-size: 13px; color: var(--wh); background: var(--d2); border: 1px solid var(--line); border-radius: 10px; min-width: 44px; min-height: 44px; cursor: pointer; direction: ltr; }
       .sticky { position: sticky; top: -14px; background: var(--d1); padding: 6px 0 8px; z-index: 2; }
       .bar { height: 10px; background: var(--d2); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
       .bar i { display: block; height: 100%; width: 0; background: var(--or); transition: width .2s; }
@@ -79,6 +79,10 @@
       nav.tabs button.on { color: var(--wh); border-top-color: var(--or); font-weight: 700; }
       .busy nav.tabs button:not([data-tab=export]), .busy .lockable { pointer-events: none; opacity: .45; }
       #logoImg { display: none; }
+      .x-scrubwrap { flex: 1; position: relative; display: flex; align-items: center; }
+      .x-scrubwrap input[type=range] { width: 100%; margin: 0; }
+      .x-ticks { position: absolute; left: 8px; right: 8px; bottom: 0; height: 7px; pointer-events: none; }
+      .x-ticks span { position: absolute; bottom: 0; width: 2px; height: 7px; margin-right: -1px; background: var(--te); border-radius: 1px; }
       @media (min-width: 700px) { .stage { height: 46dvh; } }
     </style>
   </head>
@@ -93,7 +97,10 @@
 
       <div class="transport lockable">
         <button class="play" id="playBtn" aria-label="پلې">▶</button>
-        <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="وخت" />
+        <div class="x-scrubwrap">
+          <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="وخت" />
+          <div class="x-ticks" id="sceneTicks" aria-hidden="true"></div>
+        </div>
         <span class="time" id="timeLbl">0:00 / 0:00</span>
       </div>
 
@@ -132,6 +139,14 @@
             <textarea id="newsText" placeholder="خبر دلته ولیکئ…"></textarea>
             <p class="hint">د <b>*ستوري*</b> تر منځ کلمې نارنجي ښکاري.</p>
           </div>
+          <div class="field" id="capModeField">
+            <span class="lbl">پرته له اوډيو، متن څنګه ښکاره شي</span>
+            <div class="seg" id="capModeSeg">
+              <button data-v="sentence" class="on">جمله په جمله (د صحنو سره)</button>
+              <button data-v="word">لږ لږ (کلمه په کلمه)</button>
+            </div>
+            <p class="hint x-scenemsg"></p>
+          </div>
           <div class="field">
             <label for="headline">سرلیک</label>
             <input type="text" id="headline" placeholder="د خبر سرلیک (اختیاري)" />
@@ -160,19 +175,26 @@
             <p class="hint">کله چې اوډيو وي، د وېډيو غږ بندېږي، وېډيو تکرارېږي او د وېډيو اوږدوالی د اوډيو سره برابرېږي.</p>
             <button class="btn wide" id="removeAudio" style="margin-top:10px">اوډيو لرې کړه</button>
           </div>
-          <p class="hint" id="noAudioHint">پرته له اوډيو، متن د وېډيو له پیل تر پایه لږ لږ ښکاره کېږي.</p>
+          <p class="hint" id="noAudioHint">پرته له اوډيو، متن جمله په جمله د وېډيو د صحنو سره ښکاره کېږي. په «متن» برخه کې یې بدلولی شئ.</p>
         </section>
 
         <!-- TIMING -->
         <section class="tab" id="tab-sync">
           <h2>د وخت سمون</h2>
-          <div id="syncOff"><p class="hint">لومړی اوډيو اپلوډ کړئ او د خبر متن ولیکئ. بیا هره برخه د خبرو سره برابرولی شئ.</p></div>
+          <div id="syncOff"><p class="hint">لومړی د خبر متن ولیکئ. د اوډيو سره، یا پرته له اوډيو په «جمله په جمله» حالت کې، هره برخه برابرولی شئ.</p></div>
           <div id="syncOn" hidden>
             <div class="sticky">
               <button class="btn pri wide" id="markBtn">⏱ دا ځای پیل کړه</button>
               <div class="row sp" style="margin-top:8px">
-                <p class="hint" style="margin:0">اوډيو واورئ او د هرې برخې په پیل کې تڼۍ ووهئ.</p>
+                <p class="hint" style="margin:0" id="markHint">اوډيو واورئ او د هرې برخې په پیل کې تڼۍ ووهئ.</p>
                 <button class="btn" id="autoTime">بیا ویشل</button>
+              </div>
+              <div id="sceneTools" hidden>
+                <div class="row" style="margin-top:8px">
+                  <button class="btn" id="redetect">صحنې بیا وپېژنه</button>
+                  <button class="btn" id="equalSplit">مساوي ویش</button>
+                </div>
+                <p class="hint x-scenemsg"></p>
               </div>
             </div>
             <ul class="chunks" id="chunkList"></ul>
@@ -267,5 +289,6 @@
 
     <script src="video.js"></script>
     <script src="app.js"></script>
+    <script src="scenes.js"></script>
   </body>
 </html>

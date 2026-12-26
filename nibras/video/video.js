@@ -89,7 +89,7 @@
     S.tokens = tokenize(text);
     S.chunks = makeChunks(S.tokens);
     S.version++;
-    if (S.chunks.length !== oldN || S.starts.length !== S.chunks.length) retime(D);
+    if (S.chunks.length !== oldN || S.starts.length !== S.chunks.length) window.NB.retime(D);
   }
   function chunkAt(t) {
     var idx = -1;
@@ -235,6 +235,7 @@
     }
 
     /* captions */
+    S.scrolling = false;
     if (!S.tokens.length) return;
     var fs = (W > H ? 52 : 58) * u * S.capScale;
     font(ctx, 700, fs);
@@ -246,14 +247,23 @@
       return Math.max(top, yb - h);
     }
 
-    if (S.hasAudio) {
+    if (S.hasAudio || S.capMode !== "word") {
       var ci = chunkAt(t);
-      if (ci < 0) return;
+      if (ci < 0) { S._ci = -1; return; }
+      var alpha = 0.35 + 0.65 * Math.min(1, Math.max(0, t - S.starts[ci]) / 0.15), dy = 0;
+      if (!S.hasAudio) {
+        /* sentence mode: quick fade and slide-in on each change */
+        var nowMs = performance.now();
+        if (ci !== S._ci) { S._ci = ci; S._ct = nowMs; }
+        var p = Math.min(1, (nowMs - S._ct) / 260), e = 1 - Math.pow(1 - p, 3);
+        alpha = e; dy = (1 - e) * 18 * u;
+        S.scrolling = p < 1;
+      }
       var lines = wrap(ctx, S.chunks[ci], W * 0.84 - 2 * padX - bar, false);
       var maxW = 0; lines.forEach(function (l) { maxW = Math.max(maxW, l.w); });
       var boxW = maxW + 2 * padX + bar, boxH = lines.length * lh + 2 * pad;
-      var x0 = (W - boxW) / 2, y0 = placeBox(boxH);
-      ctx.globalAlpha = 0.35 + 0.65 * Math.min(1, Math.max(0, t - S.starts[ci]) / 0.15);
+      var x0 = (W - boxW) / 2, y0 = placeBox(boxH) + dy;
+      ctx.globalAlpha = alpha;
       ctx.fillStyle = "rgba(0,48,64,.84)"; rr(ctx, x0, y0, boxW, boxH, 18 * u); ctx.fill();
       ctx.fillStyle = OR; rr(ctx, x0 + boxW - bar, y0, bar, boxH, bar / 2); ctx.fill();
       var cxm = x0 + (boxW - bar) / 2;

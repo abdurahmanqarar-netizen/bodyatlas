@@ -199,6 +199,7 @@
     $("audioOpts").hidden = !S.hasAudio;
     $("noAudioHint").hidden = S.hasAudio;
     renderChunks();
+    if (NB.onAudioUI) NB.onAudioUI();
   }
   $("audioFile").onchange = function () {
     var f = this.files[0]; if (!f) return;
@@ -229,7 +230,7 @@
   }
   function mkBtn(txt, fn) { var b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.onclick = function (e) { e.stopPropagation(); fn(); }; return b; }
   function renderChunks() {
-    var on = S.hasAudio && S.chunks.length > 0;
+    var on = (S.hasAudio || S.capMode !== "word") && S.chunks.length > 0;
     $("syncOn").hidden = !on; $("syncOff").hidden = on;
     if (!on || !$("tab-sync").classList.contains("on")) return;
     list.innerHTML = "";
@@ -352,7 +353,7 @@
       dirty = false;
       if (!scrubbing) scrub.value = D ? Math.round((t / D) * 1000) : 0;
       $("timeLbl").textContent = fmt(t) + " / " + fmt(D);
-      if (S.hasAudio) {
+      if (S.hasAudio || S.capMode !== "word") {
         var live = NB.chunkAt(t);
         if (live !== lastLive) {
           lastLive = live;
@@ -367,6 +368,7 @@
   if (document.fonts && document.fonts.load) {
     Promise.all([document.fonts.load('700 40px "Bahij Janna"'), document.fonts.load('400 40px "Bahij Janna"')]).then(redraw, redraw);
   }
+  NB.app = { dur: dur, now: now, seek: seek, redraw: redraw, renderChunks: renderChunks };
   resize(); audioUI();
   requestAnimationFrame(loop);
 })();
