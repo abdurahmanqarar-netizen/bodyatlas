@@ -3,19 +3,19 @@
   var $ = function (id) { return document.getElementById(id); };
   var KEY = "nibras-poster-v1";
   var OR = "#F57220", TEAL = "#20B0C0";
-  var FONT = '"BahijJanna", sans-serif';
+  var FONT = '"BahijJanna", "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
 
   var CUR = [
-    { c: "USD", n: "امریکایي ډالر", m: 1 },
-    { c: "EUR", n: "یورو", m: 1 },
-    { c: "GBP", n: "برتانوي پونډ", m: 1 },
-    { c: "AED", n: "اماراتي درهم", m: 1 },
-    { c: "SAR", n: "سعودي ریال", m: 1 },
-    { c: "PKR", n: "پاکستاني کلدار", m: 1000, u: "1000 کلدار" },
-    { c: "INR", n: "هندي کلدار", m: 1000, u: "1000 کلدار" },
-    { c: "IRR", n: "ایراني تومان", m: 10000, u: "1000 تومان" },
-    { c: "CNY", n: "چینایي یوان", m: 1 },
-    { c: "TRY", n: "ترکي لیره", m: 1 }
+    { c: "USD", n: "امریکایي ډالر", f: "🇺🇸", m: 1 },
+    { c: "EUR", n: "یورو", f: "🇪🇺", m: 1 },
+    { c: "GBP", n: "برتانوي پونډ", f: "🇬🇧", m: 1 },
+    { c: "AED", n: "اماراتي درهم", f: "🇦🇪", m: 1 },
+    { c: "SAR", n: "سعودي ریال", f: "🇸🇦", m: 1 },
+    { c: "PKR", n: "پاکستاني کلدار", f: "🇵🇰", m: 1000, u: "1000 کلدار" },
+    { c: "INR", n: "هندي کلدار", f: "🇮🇳", m: 1000, u: "1000 کلدار" },
+    { c: "IRR", n: "ایراني تومان", f: "🇮🇷", m: 10000, u: "1000 تومان" },
+    { c: "CNY", n: "چینایي یوان", f: "🇨🇳", m: 1 },
+    { c: "TRY", n: "ترکي لیره", f: "🇹🇷", m: 1 }
   ];
 
   // ---------- vector icons (one definition, drawn on canvas and as inline SVG) ----------
@@ -108,7 +108,7 @@
     ["جلال‌آباد", 34.43, 70.45], ["کندز", 36.73, 68.86], ["غزني", 33.55, 68.42], ["خوست", 33.34, 69.92],
     ["بامیان", 34.82, 67.83], ["فراه", 32.37, 62.12], ["بدخشان", 37.12, 70.58], ["هلمند", 31.59, 64.37]
   ];
-  var COND = { clear: "صاف", part: "نیمه وریځ", cloud: "وریځ", fog: "لړه", rain: "باران", snow: "واوره", storm: "تندر" };
+  var COND = { clear: ["☀️", "صاف"], part: ["⛅", "نیمه وریځ"], cloud: ["☁️", "وریځ"], fog: ["🌫️", "لړه"], rain: ["🌧️", "باران"], snow: ["🌨️", "واوره"], storm: ["⛈️", "تندر"] };
   function wmo(code) {
     if (code <= 1) return "clear"; if (code === 2) return "part"; if (code === 3) return "cloud";
     if (code === 45 || code === 48) return "fog"; if (code >= 95) return "storm";
@@ -317,10 +317,11 @@
       y += hh;
       fx.forEach(function (x) {
         var v = fxVal(x.c), cy = y + rowH / 2;
-        glassCard(P, cy - ch / 2, cw, ch, rad);
+        ctx.fillStyle = "rgba(255,255,255,0.07)"; rr(P, cy - ch / 2, cw, ch, rad); ctx.fill();
+        ctx.strokeStyle = "rgba(32,176,192,0.2)"; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.fillStyle = OR; rr(W - P - 6, cy - ch * 0.3, 6, ch * 0.6, 3); ctx.fill();
-        var fh = tpx2 * 0.9, fw = fh * 1.5;
-        paintIcon(ctx, FLAG[x.c], W - P - 26 - fw, cy - fh / 2, fh);
+        font("400", tpx2 * 1.05); text(x.f, W - P - 26, cy, "right", "#fff");
+        var fw = ctx.measureText(x.f).width;
         font("700", tpx2); var nx = W - P - 40 - fw;
         text(x.n, nx, cy, "right", "#fff");
         if (x.u) { var w1 = ctx.measureText(x.n).width; font("400", tpx2 * 0.62); text("(" + dg(x.u) + ")", nx - w1 - 10, cy, "right", "rgba(255,255,255,0.65)"); }
@@ -341,11 +342,11 @@
       var gx = 18, cellW = (cw - gx * (cols - 1)) / cols;
       cities.forEach(function (i, n) {
         var col = n % cols, row = Math.floor(n / cols), right = W - P - col * (cellW + gx), left = right - cellW;
-        var cy = y + row * rowH + rowH / 2, v = wxVal(i), cd = v.k ? COND[v.k] : "—";
-        glassCard(left, cy - ch / 2, cellW, ch, rad);
-        var ipx = Math.min(52, ch * 0.62), icx = right - 16 - ipx * 0.6, isz = ipx * 1.15;
-        if (v.k && WXI[v.k]) paintIcon(ctx, WXI[v.k], icx - isz / 2, cy - isz / 2, isz);
-        else { font("400", ipx); text("·", icx, cy, "center", "#fff"); }
+        var cy = y + row * rowH + rowH / 2, v = wxVal(i), cd = v.k ? COND[v.k] : ["·", "—"];
+        ctx.fillStyle = "rgba(255,255,255,0.07)"; rr(left, cy - ch / 2, cellW, ch, rad); ctx.fill();
+        ctx.strokeStyle = "rgba(32,176,192,0.2)"; ctx.lineWidth = 1.5; ctx.stroke();
+        var ipx = Math.min(52, ch * 0.62);
+        font("400", ipx); text(cd[0], right - 16 - ipx * 0.6, cy, "center", "#fff");
         var tx = right - 26 - ipx * 1.2, cpx = Math.min(40, rowH * 0.36);
         // temps
         font("700", npx * 0.95);
@@ -359,13 +360,13 @@
         var room = tx - (left + 18 + maxTempW);
         if (rowH >= 92) {
           font("700", cpx); text(CITY[i][0], tx, cy - ch * 0.17, "right", "#fff");
-          font("400", cpx * 0.72); text(cd, tx, cy + ch * 0.22, "right", OR);
+          font("400", cpx * 0.72); text(cd[1], tx, cy + ch * 0.22, "right", OR);
         } else {
           var px = fitFont(CITY[i][0], "700", cpx, room * 0.62);
           text(CITY[i][0], tx, cy, "right", "#fff");
           var w2 = ctx.measureText(CITY[i][0]).width;
-          fitFont(cd, "400", px * 0.72, room - w2 - 12);
-          text(cd, tx - w2 - 12, cy + 2, "right", OR);
+          fitFont(cd[1], "400", px * 0.72, room - w2 - 12);
+          text(cd[1], tx - w2 - 12, cy + 2, "right", OR);
         }
         hits.push({ x: left, y: cy - ch / 2, w: cellW, h: ch, id: "wx-" + i + "-max" });
       });
@@ -383,7 +384,7 @@
   }
   function check(on, label, cb) {
     var c = el("input"); c.type = "checkbox"; c.checked = !!on; c.setAttribute("aria-label", label);
-    c.style.cssText = "width:20px;height:20px;accent-color:#F57220";
+    c.className = "x-switch x-switch--sm";
     c.addEventListener("change", function () { cb(c.checked); });
     return c;
   }
@@ -415,7 +416,7 @@
       wn.appendChild(el("span", "", c[0])); r.appendChild(wn);
       var s = el("select", "x-in" + (o.k ? " is-edited" : "")); s.setAttribute("aria-label", c[0] + " حالت");
       if (!v.k) s.appendChild(el("option", "", "—"));
-      Object.keys(COND).forEach(function (k) { var op = el("option", "", COND[k]); op.value = k; if (k === v.k) op.selected = true; s.appendChild(op); });
+      Object.keys(COND).forEach(function (k) { var op = el("option", "", COND[k][1]); op.value = k; if (k === v.k) op.selected = true; s.appendChild(op); });
       s.addEventListener("change", function () { S.wov[key] = S.wov[key] || {}; S.wov[key].k = s.value; commit(true); });
       r.appendChild(s);
       function set(field) { return function (n) { S.wov[key] = S.wov[key] || {}; if (n == null) delete S.wov[key][field]; else S.wov[key][field] = n; commit(true); }; }

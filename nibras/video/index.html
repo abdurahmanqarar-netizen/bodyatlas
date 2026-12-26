@@ -101,33 +101,101 @@
       body::before { background: radial-gradient(circle, rgba(245,114,32,.55), rgba(245,114,32,0) 65%); top: -22vmax; left: -18vmax; }
       body::after { background: radial-gradient(circle, rgba(32,176,192,.55), rgba(32,176,192,0) 65%); bottom: -22vmax; right: -18vmax; }
       .app { position: relative; z-index: 1; gap: 8px; padding: 0 8px max(8px, env(safe-area-inset-bottom)); }
-      .top, .transport, .panel, nav.tabs, .card, .btn, .seg button, textarea, input[type=text], .chunks li, .chunks button, .bar {
+      /* iOS liquid glass */
+      :root {
+        --glass: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03)), rgba(0,64,80,.6);
+        --gblur: blur(20px) saturate(180%);
+        --hair: rgba(255,255,255,.16);
+        --fill: rgba(0,20,28,.32);
+        --or-text: #FF8A3D;
+        --ease: 250ms ease;
+        --sp: 16px;
+      }
+      .top, .transport, .panel, nav.tabs, .sticky {
         background: var(--glass);
         -webkit-backdrop-filter: var(--gblur);
         backdrop-filter: var(--gblur);
-        border: 1px solid var(--gline);
-        box-shadow: var(--gshadow);
       }
-      .top { border-top: 0; border-radius: 0 0 18px 18px; }
-      .transport { border-radius: 18px; }
+      .app { gap: 10px; padding: 0 var(--sp) 0; }
+      .top { margin: 0 calc(-1 * var(--sp)); padding-left: var(--sp); padding-right: var(--sp); border: 0; border-bottom: .5px solid var(--hair); }
       .stage { background: transparent; padding: 0; }
-      #cv { box-shadow: 0 10px 30px rgba(0,16,24,.45); border: 1px solid var(--gline); }
-      .panel { border-radius: 20px; }
-      .card { border-radius: 16px; }
-      nav.tabs { border-radius: 20px; padding: 4px; gap: 2px; }
-      nav.tabs button { border-radius: 14px; transition: background .2s, color .2s; }
+      #cv { border-radius: 14px; box-shadow: 0 10px 30px rgba(0,16,24,.45); border: .5px solid var(--hair); }
+      .transport { border-radius: 22px; border: .5px solid var(--hair); padding: 6px 10px; box-shadow: 0 8px 24px rgba(0,16,24,.3); }
+
+      /* floating sheet with grab handle */
+      .panel { border-radius: 22px; border: .5px solid var(--hair); padding: 0 var(--sp) var(--sp); box-shadow: 0 12px 40px rgba(0,16,24,.4), inset 0 1px 0 rgba(255,255,255,.08); }
+      .panel::before { content: ""; position: sticky; top: 0; z-index: 3; display: block; width: 36px; height: 5px; margin: 8px auto 11px; border-radius: 999px; background: rgba(255,255,255,.35); }
+      .sticky { top: 24px; margin: 0 -4px; padding: 10px; border-radius: 16px; border: .5px solid var(--hair); }
+      .tab h2 { font-size: 22px; margin-bottom: 12px; }
+      .field { margin-bottom: var(--sp); }
+
+      /* grouped rows */
+      .card { background: var(--fill); border: 0; border-radius: 12px; padding: 4px var(--sp) 12px; margin-bottom: var(--sp); }
+      .card > .lbl, .card > .row, .card > .seg { margin-top: 12px; }
+      .sw { border-bottom: .5px solid var(--hair); padding: 6px 0; }
+      .card > .sw:last-child { border-bottom: 0; }
+      textarea, input[type=text] { background: var(--fill); border: .5px solid var(--hair); border-radius: 12px; transition: border-color var(--ease), box-shadow var(--ease); }
+      textarea:focus, input[type=text]:focus { border-color: var(--te); box-shadow: 0 0 0 3px rgba(32,176,192,.22); }
+      .chunks li { background: var(--fill); border: .5px solid var(--hair); transition: background var(--ease), border-color var(--ease); }
+      .chunks li.sel { border-color: var(--or); background: rgba(245,114,32,.16); }
+      .chunks button { background: var(--fill); border: .5px solid var(--hair); border-radius: 10px; }
+      .bar { background: rgba(255,255,255,.14); border: 0; height: 6px; }
+
+      /* buttons and press */
+      .btn { background: var(--fill); border: .5px solid var(--hair); border-radius: 12px; }
+      .home { color: #5CD3E0; }
+      .warn { color: var(--or-text) !important; }
+      .btn.pri, .play { background: var(--or); border: 0; color: var(--d1); box-shadow: 0 6px 18px rgba(245,114,32,.3); }
+      .btn.te { background: var(--te); border: 0; color: var(--d1); }
+      button, .btn, .chunks li { transition: transform var(--ease), background var(--ease), color var(--ease), opacity var(--ease); }
+      button:active:not(:disabled), .btn:active, .chunks li:active { transform: scale(.97); }
+
+      /* segmented control */
+      .seg { position: relative; display: flex; flex-wrap: nowrap; gap: 0; padding: 2px; border-radius: 999px; background: rgba(0,20,28,.42); border: .5px solid var(--hair); isolation: isolate; }
+      .seg button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 8px; background: none; border: 0; border-radius: 999px; font-size: 13px; line-height: 1.25; color: var(--wh); position: relative; z-index: 1; }
+      .seg button.on { background: none; color: var(--wh); font-weight: 700; }
+      .seg button.on:active { transform: none; }
+      .x-seg-hl { position: absolute; z-index: 0; top: 2px; bottom: 2px; left: 0; width: 0; border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.2)); border: .5px solid rgba(255,255,255,.35); box-shadow: 0 3px 8px rgba(0,0,0,.25); transition: transform var(--ease), width var(--ease); pointer-events: none; }
+      .seg:not(.x-ready) button.on { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5); }
+
+      /* toggle switch */
+      .sw input { width: 51px; height: 31px; background: rgba(120,120,128,.36); transition: background var(--ease); }
+      .sw input::after { top: 2px; right: 2px; width: 27px; height: 27px; box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.16); transition: transform var(--ease); }
+      .sw input:checked { background: var(--or); }
+      .sw input:checked::after { right: 2px; transform: translateX(-20px); }
+
+      /* rounded scrubber */
+      input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 32px; --p: 0%; }
+      input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(to left, var(--or) var(--p), rgba(255,255,255,.22) var(--p)); }
+      input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: var(--wh); border: 0; box-shadow: 0 2px 6px rgba(0,0,0,.3); transition: transform var(--ease); }
+      input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
+      input[type=range]::-moz-range-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,.22); }
+      input[type=range]::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--or); }
+      input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--wh); border: 0; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+      .x-ticks { bottom: 2px; }
+
+      /* bottom tab bar */
+      nav.tabs { margin: 0 calc(-1 * var(--sp)); border: 0; border-top: .5px solid var(--hair); border-radius: 0; padding: 0 0 env(safe-area-inset-bottom); box-shadow: none; }
+      nav.tabs button { min-height: 52px; padding-top: 6px; gap: 3px; font-size: 12px; font-weight: 400; color: rgba(255,255,255,.6); border-top: 0; justify-content: flex-start; transition: color var(--ease), transform var(--ease); }
       nav.tabs button span { font-size: 0; }
-      nav.tabs button.on { border-top-color: transparent; background: radial-gradient(ellipse at 50% 0%, rgba(245,114,32,.5), rgba(245,114,32,.08) 70%); box-shadow: inset 0 3px 0 var(--or), 0 0 18px rgba(245,114,32,.35); text-shadow: 0 0 10px rgba(245,114,32,.7); }
-      nav.tabs button.on span { color: var(--or); filter: drop-shadow(0 0 6px rgba(245,114,32,.9)); }
-      .btn.pri, .play { background: linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,0) 60%), var(--or); border: 1px solid rgba(255,255,255,.3); color: var(--d1); box-shadow: 0 6px 20px rgba(245,114,32,.35), inset 0 1px 0 rgba(255,255,255,.3); }
-      .btn.te, .seg button.on { background: linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,0) 60%), var(--te); border-color: rgba(255,255,255,.3); color: var(--d1); box-shadow: 0 6px 18px rgba(32,176,192,.3), inset 0 1px 0 rgba(255,255,255,.3); }
-      textarea:focus, input[type=text]:focus { border-color: var(--te); box-shadow: 0 0 0 3px rgba(32,176,192,.25), var(--gshadow); }
-      .chunks li.sel { border-color: var(--or); background: linear-gradient(135deg, rgba(245,114,32,.22), rgba(245,114,32,.06)), rgba(6,52,66,.55); }
-      .sticky { background: linear-gradient(135deg, rgba(255,255,255,.1), rgba(255,255,255,.02)), rgba(6,52,66,.88); -webkit-backdrop-filter: var(--gblur); backdrop-filter: var(--gblur); border-radius: 14px; padding: 8px; }
+      nav.tabs button.on { color: var(--or-text); font-weight: 700; border-top-color: transparent; }
+      nav.tabs { grid-template-columns: repeat(7, 1fr); }
+
+      /* subtitle tab */
+      .x-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; margin-bottom: var(--sp); }
+      .x-preset { font: inherit; font-size: 13px; color: var(--wh); background: var(--fill); border: .5px solid var(--hair); border-radius: 14px; padding: 6px 6px 4px; min-height: 44px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; align-items: stretch; text-align: center; }
+      .x-preset canvas { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; }
+      .x-preset span { line-height: 1.4; padding: 2px 0; }
+      .x-preset.on { border-color: var(--or); box-shadow: 0 0 0 2px var(--or); font-weight: 700; }
+      .x-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .x-chips button { font: inherit; font-size: 14px; color: var(--wh); background: var(--fill); border: .5px solid var(--hair); border-radius: 999px; min-height: 44px; padding: 6px 14px; cursor: pointer; }
+      .x-chips button.on { background: var(--wh); color: var(--d1); font-weight: 700; border-color: var(--wh); }
+      .x-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--soft); margin-top: -2px; }
+
       @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-        .top, .transport, .panel, nav.tabs, .card, .btn, .seg button, textarea, input[type=text], .chunks li, .chunks button, .bar, .sticky { background: #12505f; }
-        .chunks li.sel { background: #2a4f52; }
+        .top, .transport, .panel, nav.tabs, .sticky { background: #0b4554; }
       }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
       @media (min-width: 700px) { .stage { height: 46dvh; } }
     </style>
   </head>
@@ -246,21 +314,67 @@
           </div>
         </section>
 
-        <!-- STYLE -->
-        <section class="tab" id="tab-style">
-          <h2>بڼه</h2>
+        <!-- SUBTITLES -->
+        <section class="tab" id="tab-subs">
+          <h2>سبټایټل</h2>
+          <span class="lbl">ډول</span>
+          <div class="x-presets" id="capStyleList" role="radiogroup" aria-label="د سبټایټل ډول">
+            <button class="x-preset on" data-v="classic" role="radio"><canvas width="240" height="135" aria-hidden="true"></canvas><span>کلاسیک</span></button>
+            <button class="x-preset" data-v="outline" role="radio"><canvas width="240" height="135" aria-hidden="true"></canvas><span>سپین بې‌بکس</span></button>
+            <button class="x-preset" data-v="yellow" role="radio"><canvas width="240" height="135" aria-hidden="true"></canvas><span>ژېړ</span></button>
+            <button class="x-preset" data-v="pill" role="radio"><canvas width="240" height="135" aria-hidden="true"></canvas><span>نارنجي بکس</span></button>
+            <button class="x-preset" data-v="glass" role="radio"><canvas width="240" height="135" aria-hidden="true"></canvas><span>شیشه</span></button>
+            <button class="x-preset" data-v="strip" role="radio"><canvas width="240" height="135" aria-hidden="true"></canvas><span>تلویزیوني پټه</span></button>
+            <button class="x-preset" data-v="karaoke" role="radio"><canvas width="240" height="135" aria-hidden="true"></canvas><span>کریوکي</span></button>
+          </div>
+
           <div class="card">
-            <div class="row sp field">
+            <span class="lbl">ځای</span>
+            <div class="seg" id="capPosSeg">
+              <button data-v="top">پورته</button>
+              <button data-v="middle">منځ</button>
+              <button data-v="bottom" class="on">ښکته</button>
+            </div>
+            <span class="lbl">دقیق عمودي ځای</span>
+            <input type="range" id="capYRange" min="0" max="1" step="0.005" value="0.8" style="width:100%" aria-label="عمودي ځای" />
+            <div class="x-ends"><span>پورته</span><span>ښکته</span></div>
+            <p class="hint">سبټایټل په مخکتنه کې کش کړئ او هر ځای یې کېږدئ.</p>
+            <span class="lbl">د لیک برابرول</span>
+            <div class="seg" id="capAlignSeg">
+              <button data-v="right">ښي</button>
+              <button data-v="center" class="on">منځ</button>
+              <button data-v="left">کیڼ</button>
+            </div>
+            <div class="row sp">
               <span class="lbl" style="margin:0">د لیک کچه</span>
               <span class="size"><button class="btn" id="capMinus">A−</button><button class="btn" id="capPlus">A+</button></span>
             </div>
-            <span class="lbl">د لیک ځای</span>
-            <div class="seg" id="capPosSeg">
-              <button data-v="bottom" class="on">ښکته</button>
-              <button data-v="middle">منځ</button>
-              <button data-v="top">پورته</button>
-            </div>
           </div>
+
+          <div class="card">
+            <span class="lbl">د راتلو حرکت</span>
+            <div class="x-chips" id="animList">
+              <button data-v="none">هېڅ</button>
+              <button data-v="fade">فېډ</button>
+              <button data-v="slide" class="on">له لاندې راختل</button>
+              <button data-v="pop">پاپ</button>
+              <button data-v="type">ټایپ</button>
+              <button data-v="word">کلمه په کلمه</button>
+              <button data-v="blur">بلر نه روښانه</button>
+            </div>
+            <span class="lbl">سرعت</span>
+            <div class="seg" id="animSpeedSeg">
+              <button data-v="fast">چټک</button>
+              <button data-v="normal" class="on">عادي</button>
+              <button data-v="slow">ورو</button>
+            </div>
+            <p class="hint">وتل په چټک فېډ سره کېږي. هر څه په جوړ شوې وېډيو کې هم همداسې ښکاري.</p>
+          </div>
+        </section>
+
+        <!-- STYLE -->
+        <section class="tab" id="tab-style">
+          <h2>بڼه</h2>
           <div class="card">
             <span class="lbl">د سرلیک ځای</span>
             <div class="seg" id="headPosSeg">
@@ -323,6 +437,7 @@
         <button data-tab="text"><span data-icon="type" data-size="22"></span>متن</button>
         <button data-tab="audio"><span data-icon="mic" data-size="22"></span>اوډيو</button>
         <button data-tab="sync"><span data-icon="timer" data-size="22"></span>وخت</button>
+        <button data-tab="subs"><span data-icon="captions" data-size="22"></span>سبټایټل</button>
         <button data-tab="style"><span data-icon="palette" data-size="22"></span>بڼه</button>
         <button data-tab="export"><span data-icon="download" data-size="22"></span>جوړول</button>
       </nav>
@@ -347,6 +462,7 @@
           scissors: [circle(6, 6, 3), circle(6, 18, 3), "M20 4L8.12 15.88", "M14.47 14.48L20 20", "M8.12 8.12L12 12"],
           video: ["M16 13l5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.75-.43L16 10.5", "M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"],
           type: ["M4 7V4h16v3", "M9 20h6", "M12 4v16"],
+          captions: ["M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z", "M7 15h4", "M14 15h3", "M7 11h2", "M12 11h5"],
           timer: ["M10 2h4", "M12 14l3-3", circle(12, 14, 8)],
           palette: ["M12 22a10 10 0 1 1 10-10c0 2.2-1.8 3.5-4 3.5h-2a2 2 0 0 0-1.5 3.3c.4.5.5 1 .5 1.4 0 1-.8 1.8-3 1.8z", circle(13.5, 6.5, .5), circle(17.5, 10.5, .5), circle(8.5, 7.5, .5), circle(6.5, 12.5, .5)]
         };
@@ -374,6 +490,44 @@
     <script src="video.js"></script>
     <script src="app.js"></script>
     <script src="scenes.js"></script>
+    <script src="subs.js"></script>
+    <script>
+      /* UI only: sliding segmented highlight and range fill */
+      (function () {
+        document.querySelectorAll(".seg").forEach(function (box) {
+          var hl = document.createElement("i");
+          hl.className = "x-seg-hl";
+          box.insertBefore(hl, box.firstChild);
+          var lastW = 0;
+          function place() {
+            var on = box.querySelector("button.on");
+            if (!on || !box.offsetWidth) return;
+            var jump = !lastW;
+            if (jump) hl.style.transition = "none";
+            hl.style.width = on.offsetWidth + "px";
+            hl.style.transform = "translateX(" + on.offsetLeft + "px)";
+            if (!box.classList.contains("x-ready")) box.classList.add("x-ready");
+            lastW = box.offsetWidth;
+            if (jump) requestAnimationFrame(function () { hl.style.transition = ""; });
+          }
+          var mo = new MutationObserver(place);
+          box.querySelectorAll("button").forEach(function (b) { mo.observe(b, { attributes: true, attributeFilter: ["class"] }); });
+          if (window.ResizeObserver) new ResizeObserver(function () { if (!box.offsetWidth) lastW = 0; place(); }).observe(box);
+          window.addEventListener("resize", place);
+          place();
+        });
+        var ranges = Array.prototype.slice.call(document.querySelectorAll("input[type=range]")), seen = [];
+        function fill() {
+          ranges.forEach(function (r, i) {
+            var v = r.value + "|" + r.max;
+            if (seen[i] !== v) { seen[i] = v; var mn = +r.min || 0, mx = +r.max || 100; r.style.setProperty("--p", ((r.value - mn) / (mx - mn || 1)) * 100 + "%"); }
+          });
+        }
+        ranges.forEach(function (r) { r.addEventListener("input", fill); });
+        fill();
+        setInterval(fill, 150);
+      })();
+    </script>
   <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){})})}</script>
 </body>
 </html>

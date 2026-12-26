@@ -14,85 +14,148 @@
       html { background: #003040; }
       body { background-color: #003040; color: #fff; margin: 0; min-height: 100vh; }
       .page { background-color: #003040; }
-      .x-app { --x-bg: #003040; --x-bg2: #004050; --x-or: #F57220; --x-teal: #20B0C0; --x-line: rgb(255 255 255 / 0.18);
-        --x-glass: rgb(0 36 48 / 0.30) linear-gradient(rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.10));
-        --x-glass-in: rgb(0 36 48 / 0.35) linear-gradient(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.08)); --x-blur: blur(16px) saturate(140%);
-        --x-shadow: 0 8px 28px rgb(0 10 16 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.14);
+      .x-app { --x-or: #F57220; --x-teal: #20B0C0; --x-ease: 250ms ease; --x-gap: 16px;
+        --x-hair: rgb(255 255 255 / 0.15); --x-sep: rgb(255 255 255 / 0.12);
+        --x-glass: rgb(0 64 80 / 0.6) linear-gradient(rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.03));
+        --x-blur: blur(20px) saturate(180%);
+        --x-float: 0 10px 30px rgb(0 12 18 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.12);
+        --x-dir: 1;
         font-family: "BahijJanna", sans-serif; font-size: 16px; line-height: 1.4; color: #fff; max-width: 640px; margin: 0 auto; min-height: 100vh;
         background-color: #003040;
-        background-image: radial-gradient(circle at 92% 6%, rgb(245 114 32 / 0.38), rgb(245 114 32 / 0) 300px),
-          radial-gradient(circle at 4% 96%, rgb(32 176 192 / 0.42), rgb(32 176 192 / 0) 360px),
-          radial-gradient(circle at 10% 40%, rgb(32 176 192 / 0.18), rgb(32 176 192 / 0) 260px),
-          linear-gradient(160deg, #003040 0%, #004050 100%);
-        background-attachment: fixed; }
+        background-image: radial-gradient(circle at 92% 4%, rgb(245 114 32 / 0.34), rgb(245 114 32 / 0) 320px),
+          radial-gradient(circle at 6% 96%, rgb(32 176 192 / 0.36), rgb(32 176 192 / 0) 380px),
+          radial-gradient(circle at 8% 38%, rgb(32 176 192 / 0.16), rgb(32 176 192 / 0) 280px),
+          radial-gradient(circle at 96% 70%, rgb(245 114 32 / 0.14), rgb(245 114 32 / 0) 260px);
+        background-attachment: fixed; -webkit-tap-highlight-color: transparent; }
+      [dir="rtl"] .x-app { --x-dir: -1; }
       .x-app button, .x-app input, .x-app select { font: inherit; color: inherit; }
       .x-app select option { background: #003040; color: #fff; }
-      .x-glass, .x-group, .x-btn, .x-segs, .x-in, .x-preview { -webkit-backdrop-filter: var(--x-blur); backdrop-filter: var(--x-blur); }
-      .x-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; }
-      .x-top a { color: var(--x-teal); text-decoration: none; font-size: 14px; min-height: var(--tap); display: inline-flex; align-items: center; gap: 6px; }
-      .x-top h1 { font-size: 15px; font-weight: 700; margin: 0; }
-      .x-preview { position: sticky; top: 0; z-index: 5; background: rgb(0 48 64 / 0.55); padding: 8px 12px 10px; border-bottom: 1px solid var(--x-line); text-align: center; box-shadow: 0 8px 24px rgb(0 10 16 / 0.25); }
-      .x-preview canvas { display: block; margin: 0 auto; max-width: 100%; max-height: 44vh; width: auto; height: auto; border-radius: 16px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.4); cursor: pointer; touch-action: manipulation; }
-      .x-status { font-size: 13px; color: rgb(255 255 255 / 0.8); margin: 6px 0 0; min-height: 18px; }
+
+      /* frosted sticky header */
+      .x-head-bar { position: sticky; top: 0; z-index: 5; padding: 0 var(--x-gap) 12px; text-align: center;
+        background: rgb(0 48 64 / 0.55); -webkit-backdrop-filter: var(--x-blur); backdrop-filter: var(--x-blur);
+        border-bottom: 1px solid var(--x-hair); }
+      .x-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .x-top a { color: var(--x-teal); text-decoration: none; font-size: 15px; min-height: var(--tap); display: inline-flex; align-items: center; gap: 4px; transition: opacity var(--x-ease); }
+      .x-top a:active { opacity: 0.55; }
+      .x-top h1 { font-size: 15px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+      .x-preview canvas { display: block; margin: 4px auto 0; max-width: 100%; max-height: 40vh; width: auto; height: auto; border-radius: 22px; border: 1px solid var(--x-hair); box-shadow: var(--x-float); cursor: pointer; touch-action: manipulation; transition: transform var(--x-ease); }
+      .x-preview canvas:active { transform: scale(0.97); }
+      .x-status { font-size: 13px; color: rgb(255 255 255 / 0.75); margin: 8px 0 0; min-height: 18px; }
       .x-status.is-err { color: var(--x-or); font-weight: 700; }
-      .x-panel { padding: 12px 12px 40px; display: grid; gap: 12px; }
+
+      .x-panel { padding: var(--x-gap) var(--x-gap) 48px; display: grid; gap: var(--x-gap); }
+
+      /* floating glass cards */
+      .x-float, .x-card, .x-btn { -webkit-backdrop-filter: var(--x-blur); backdrop-filter: var(--x-blur); }
+      .x-float { background: var(--x-glass); border: 1px solid var(--x-hair); border-radius: 22px; box-shadow: var(--x-float); padding: 12px; display: grid; gap: 12px; }
       .x-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-      .x-btn { min-height: var(--tap); border: 1px solid var(--x-line); background: var(--x-glass); color: #fff; border-radius: 16px; padding: 6px 10px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: var(--x-shadow); }
-      .x-btn:hover { background: rgb(0 36 48 / 0.30) linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.16)); }
+
+      /* buttons */
+      .x-btn { min-height: var(--tap); border: 1px solid var(--x-hair); background: #1b5767; color: #fff; border-radius: 14px; padding: 6px 10px; cursor: pointer; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform var(--x-ease), background var(--x-ease), opacity var(--x-ease); }
+      .x-btn:hover { background: #246474; }
+      .x-btn:active, .x-segs button:active { transform: scale(0.97); }
       .x-btn svg { width: 18px; height: 18px; flex: none; }
-      .x-btn--main { background: rgb(245 114 32 / 0.92); border-color: rgb(255 190 150 / 0.55); color: #001a24 !important; }
-      .x-btn--main:hover { background: #F57220; }
-      .x-btn:disabled { opacity: 0.5; }
-      .x-btn--sm { min-height: 36px; padding: 2px 8px; font-size: 13px; font-weight: 400; border-radius: 12px; box-shadow: none; }
-      .x-segs { display: flex; background: var(--x-glass-in); border: 1px solid var(--x-line); border-radius: var(--r-pill); padding: 3px; gap: 2px; box-shadow: var(--x-shadow); }
-      .x-segs button { flex: 1; min-height: var(--tap, 44px); border: 0; background: none; border-radius: var(--r-pill); cursor: pointer; font-size: 15px; }
-      .x-segs button[aria-pressed="true"] { background: rgb(32 176 192 / 0.92); color: #00222e; font-weight: 700; box-shadow: 0 2px 10px rgb(32 176 192 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.35); }
-      .x-group { background: var(--x-glass); color: #fff; border: 1px solid var(--x-line); border-radius: 20px; padding: 14px; display: grid; gap: 10px; box-shadow: var(--x-shadow); }
-      .x-group h2 { margin: 0; font-size: 16px; font-weight: 700; color: #FF8A3D; }
-      .x-field { display: grid; gap: 4px; font-size: 14px; color: rgb(255 255 255 / 0.85); }
-      .x-in { min-height: 40px; border: 1px solid var(--x-line); background: var(--x-glass-in); border-radius: 14px; padding: 4px 10px; width: 100%; box-sizing: border-box; box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.15); }
-      .x-in:focus { outline: 2px solid var(--x-teal); outline-offset: 1px; }
+      .x-btn--main { background: var(--x-or); border-color: rgb(255 190 150 / 0.5); color: #001a24 !important; box-shadow: 0 4px 16px rgb(245 114 32 / 0.35); }
+      .x-btn--main:hover { background: #ff7f2e; }
+      .x-btn:disabled { opacity: 0.4; transform: none; cursor: default; }
+      .x-btn--sm { min-height: 32px; padding: 2px 10px; font-size: 13px; font-weight: 400; border-radius: var(--r-pill); }
+      .x-btn--plain { background: none; border-color: transparent; color: var(--x-teal); font-weight: 400; padding: 0; justify-content: flex-start; }
+      .x-btn--plain:hover { background: none; opacity: 0.8; }
+
+      /* iOS segmented control */
+      .x-segs { --n: 2; --i: 0; position: relative; display: flex; background: #12404d; border: 1px solid var(--x-hair); border-radius: var(--r-pill); padding: 3px; gap: 0; isolation: isolate; }
+      .x-segs:has(> button:nth-child(3)) { --n: 3; }
+      .x-segs:has(> button:nth-child(2)[aria-pressed="true"]) { --i: 1; }
+      .x-segs:has(> button:nth-child(3)[aria-pressed="true"]) { --i: 2; }
+      .x-segs::before { content: ""; position: absolute; z-index: -1; top: 3px; bottom: 3px; inset-inline-start: 3px; width: calc((100% - 6px) / var(--n));
+        border-radius: var(--r-pill); background: #2f6575; border: 0.5px solid rgb(255 255 255 / 0.2);
+        box-shadow: 0 3px 8px rgb(0 0 0 / 0.18), 0 3px 1px rgb(0 0 0 / 0.04), inset 0 1px 0 rgb(255 255 255 / 0.2);
+        transform: translateX(calc(var(--i) * 100% * var(--x-dir))); transition: transform var(--x-ease); }
+      .x-segs:not(:has([aria-pressed="true"]))::before { opacity: 0; }
+      .x-segs button { flex: 1; min-height: var(--tap, 44px); border: 0; background: none; border-radius: var(--r-pill); cursor: pointer; font-size: 14px; color: #fff; transition: transform var(--x-ease), color var(--x-ease); }
+      .x-segs button[aria-pressed="true"] { color: #fff; font-weight: 700; }
+      @supports not selector(:has(*)) {
+        .x-segs::before { display: none; }
+        .x-segs button[aria-pressed="true"] { background: #2f6575; }
+      }
+
+      /* grouped inset lists */
+      .x-group { display: grid; gap: 6px; }
+      .x-group h2 { margin: 0; padding: 0 16px; font-size: 13px; font-weight: 400; color: rgb(255 255 255 / 0.6); }
+      .x-card { background: var(--x-glass); border: 1px solid var(--x-hair); border-radius: 12px; overflow: hidden; }
+      .x-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: var(--tap); padding: 6px 16px; box-sizing: border-box; }
+      .x-row + .x-row::before, .x-list > .x-item + .x-item::before { content: ""; position: absolute; top: 0; inset-inline-start: 16px; inset-inline-end: 0; height: 1px; background: var(--x-sep); transform: scaleY(0.5); transform-origin: top; }
+      .x-row--block { display: block; padding: 10px 16px; }
+      .x-row--wrap { flex-wrap: wrap; gap: 8px 16px; }
+      .x-group > .x-note { padding: 0 16px; }
+      .x-field { font-size: 15px; color: #fff; }
+      .x-field > span { flex: none; }
+      .x-in { min-height: 36px; border: 0; background: none; border-radius: 10px; padding: 4px 0; width: 100%; box-sizing: border-box; text-align: end; color: rgb(255 255 255 / 0.85); transition: background var(--x-ease), box-shadow var(--x-ease); }
+      .x-in:focus { outline: none; background: rgb(255 255 255 / 0.08); box-shadow: 0 0 0 2px rgb(32 176 192 / 0.7); }
+      .x-in.is-edited { color: #ffb889; }
       .x-ico { display: block; flex: none; }
       .x-ico-blank { display: block; flex: none; width: 24px; }
-      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-        .x-group, .x-btn { background: #0d4352; }
-        .x-segs, .x-in { background: #023847; }
-        .x-preview { background: #003040; }
-      }
-      .x-in.is-edited { border-color: var(--x-or); color: #ffd2b5; }
-      .x-row2 { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
-      .x-check { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); cursor: pointer; }
-      .x-check input { width: 20px; height: 20px; accent-color: var(--x-or); }
-      .x-list { display: grid; gap: 6px; }
-      .x-item { display: grid; grid-template-columns: auto 1fr 82px 82px auto; gap: 6px; align-items: center; padding: 4px 0; border-top: 1px solid rgb(32 176 192 / 0.14); }
-      .x-item--wx { grid-template-columns: auto 1fr 104px 54px 54px auto; }
-      .x-item .x-in { padding: 4px 6px; text-align: center; direction: ltr; min-height: 38px; border-radius: 12px; }
-      .x-item { border-top-color: rgb(255 255 255 / 0.1); }
+
+      /* iOS toggle switch */
+      .x-check { justify-content: space-between; cursor: pointer; font-size: 15px; }
+      .x-switch { -webkit-appearance: none; appearance: none; position: relative; flex: none; margin: 0; width: 51px; height: 31px; border-radius: var(--r-pill); background: rgb(120 120 128 / 0.36); cursor: pointer; transition: background var(--x-ease); }
+      .x-switch::before { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgb(0 0 0 / 0.15), 0 3px 1px rgb(0 0 0 / 0.06); transition: transform var(--x-ease); }
+      .x-switch:checked { background: var(--x-or); }
+      .x-switch:checked::before { transform: translateX(calc(20px * var(--x-dir))); }
+      .x-switch:active::before { width: 31px; }
+      .x-switch:checked:active::before { transform: translateX(calc(16px * var(--x-dir))); }
+      .x-switch:focus-visible { outline: 2px solid var(--x-teal); outline-offset: 2px; }
+      .x-switch--sm { width: 38px; height: 23px; }
+      .x-switch--sm::before { width: 19px; height: 19px; }
+      .x-switch--sm:checked::before { transform: translateX(calc(15px * var(--x-dir))); }
+      .x-switch--sm:active::before { width: 22px; }
+      .x-switch--sm:checked:active::before { transform: translateX(calc(12px * var(--x-dir))); }
+
+      /* rate and weather rows */
+      .x-list { display: grid; }
+      .x-item { position: relative; display: grid; grid-template-columns: auto 1fr 78px 78px auto; gap: 8px; align-items: center; padding: 8px 16px; min-height: var(--tap); box-sizing: border-box; }
+      .x-item--wx { grid-template-columns: auto 1fr 100px 52px 52px auto; }
+      .x-item .x-in { padding: 4px 6px; text-align: center; direction: ltr; min-height: 34px; background: rgb(118 118 128 / 0.24); }
+      .x-item .x-in.is-edited { box-shadow: inset 0 0 0 1px var(--x-or); }
       .x-item select.x-in { direction: rtl; text-align: right; font-size: 13px; }
-      .x-name { font-size: 14px; display: flex; align-items: center; gap: 4px; min-width: 0; }
-      .x-name small { color: rgb(255 255 255 / 0.6); font-size: 12px; }
-      .x-head { font-size: 12px; color: #6FDCE8; border-top: 0; }
+      .x-name { font-size: 15px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+      .x-name small { color: rgb(255 255 255 / 0.55); font-size: 12px; }
+      .x-head { font-size: 12px; color: rgb(255 255 255 / 0.55); min-height: 0; padding-top: 10px; padding-bottom: 4px; }
       .x-head span { text-align: center; }
-      .x-note { font-size: 12px; color: rgb(255 255 255 / 0.65); margin: 0; }
+      .x-note { font-size: 12px; color: rgb(255 255 255 / 0.6); margin: 0; }
       .x-file { position: relative; overflow: hidden; }
       .x-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-      @media (max-width: 380px) { .x-item { grid-template-columns: auto 1fr 70px 70px auto; } .x-item--wx { grid-template-columns: auto 1fr 88px 46px 46px auto; } }
+      .x-row .x-btn { flex: 1; }
+      .x-row .x-btn--sm, .x-item .x-btn { flex: none; }
+      .x-app [hidden] { display: none !important; }
+
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .x-card, .x-float { background: #0b4555; }
+        .x-btn { background: #155566; }
+        .x-btn--main { background: var(--x-or); }
+        .x-head-bar { background: #003040; }
+      }
+      @media (prefers-reduced-motion: reduce) { .x-app *, .x-app *::before { transition: none !important; } }
+      @media (max-width: 380px) { .x-item { grid-template-columns: auto 1fr 66px 66px auto; padding-inline: 12px; gap: 6px; } .x-item--wx { grid-template-columns: auto 1fr 84px 44px 44px auto; } }
     </style>
   </head>
   <body>
     <div class="page" id="top">
       <div class="x-app">
-        <div class="x-top">
-          <a href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>بېرته کور ته</a>
-          <h1>النبراس — د اسعارو او هوا ورځنی پوسټر</h1>
-        </div>
-
-        <div class="x-preview">
-          <canvas id="poster" width="1080" height="1080" role="img" aria-label="د پوسټر مخکتنه"></canvas>
-          <p class="x-status" id="status" aria-live="polite"></p>
-        </div>
+        <header class="x-head-bar">
+          <div class="x-top">
+            <a href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>بېرته کور ته</a>
+            <h1>النبراس — د اسعارو او هوا ورځنی پوسټر</h1>
+          </div>
+          <div class="x-preview">
+            <canvas id="poster" width="1080" height="1080" role="img" aria-label="د پوسټر مخکتنه"></canvas>
+            <p class="x-status" id="status" aria-live="polite"></p>
+          </div>
+        </header>
 
         <main class="x-panel">
+          <div class="x-float">
           <div class="x-segs" id="typeSeg" role="group" aria-label="د پوسټر ډول">
             <button type="button" data-v="fx">اسعار</button>
             <button type="button" data-v="wx">هوا</button>
@@ -108,27 +171,30 @@
             <button type="button" class="x-btn x-btn--main" id="dlBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>پوسټر ښکته کړه</button>
             <button type="button" class="x-btn" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>شریکول</button>
           </div>
+          </div>
 
           <section class="x-group">
             <h2>سرلیک او نېټه</h2>
-            <label class="x-field">سرلیک<input class="x-in" id="titleIn" type="text" /></label>
-            <div class="x-row2">
-              <label class="x-check"><input type="checkbox" id="solarCk" /> لمریز نېټه</label>
-              <label class="x-check"><input type="checkbox" id="gregCk" /> میلادي نېټه</label>
-            </div>
-            <div class="x-segs" id="digitSeg" role="group" aria-label="عددونه">
-              <button type="button" data-v="east">۰۱۲ پښتو عددونه</button>
-              <button type="button" data-v="latin">012 لاتیني</button>
+            <div class="x-card">
+              <label class="x-row x-field"><span>سرلیک</span><input class="x-in" id="titleIn" type="text" /></label>
+              <label class="x-row x-check"><span>لمریز نېټه</span><input type="checkbox" class="x-switch" id="solarCk" /></label>
+              <label class="x-row x-check"><span>میلادي نېټه</span><input type="checkbox" class="x-switch" id="gregCk" /></label>
+              <div class="x-row x-row--block">
+                <div class="x-segs" id="digitSeg" role="group" aria-label="عددونه">
+                  <button type="button" data-v="east">۰۱۲ پښتو عددونه</button>
+                  <button type="button" data-v="latin">012 لاتیني</button>
+                </div>
+              </div>
             </div>
           </section>
 
           <section class="x-group" id="fxGroup">
             <h2>اسعار (په افغانیو)</h2>
-            <div class="x-row2">
-              <label class="x-field" style="flex:1">د پلور توپیر ٪<input class="x-in" id="spreadIn" type="text" inputmode="decimal" /></label>
-              <label class="x-field" style="flex:2">سرچینه<input class="x-in" id="sourceIn" type="text" /></label>
+            <div class="x-card">
+              <label class="x-row x-field"><span>د پلور توپیر ٪</span><input class="x-in" id="spreadIn" type="text" inputmode="decimal" /></label>
+              <label class="x-row x-field"><span>سرچینه</span><input class="x-in" id="sourceIn" type="text" /></label>
             </div>
-            <div class="x-list" id="fxList"></div>
+            <div class="x-card x-list" id="fxList"></div>
             <p class="x-note">هر عدد ته ټک ورکړئ او بدل یې کړئ. «اصلي» بېرته د بازار نرخ راولي. په پوسټر ټک هم تاسو همدې ځای ته راولي.</p>
           </section>
 
@@ -138,19 +204,21 @@
               <button type="button" data-v="0">نن</button>
               <button type="button" data-v="1">سبا</button>
             </div>
-            <div class="x-list" id="wxList"></div>
+            <div class="x-card x-list" id="wxList"></div>
           </section>
 
           <section class="x-group">
             <h2>لوګو او شالید</h2>
-            <label class="x-check"><input type="checkbox" id="logoCk" /> لوګو ښکاره کړه</label>
-            <div class="x-row2">
+            <div class="x-card">
+            <label class="x-row x-check"><span>لوګو ښکاره کړه</span><input type="checkbox" class="x-switch" id="logoCk" /></label>
+            <div class="x-row x-row--wrap">
               <span class="x-btn x-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>لوګو بدل کړه<input type="file" id="logoFile" accept="image/*" aria-label="لوګو بدل کړه" /></span>
               <button type="button" class="x-btn" id="logoReset">اصلي لوګو</button>
             </div>
-            <div class="x-row2">
+            <div class="x-row x-row--wrap">
               <span class="x-btn x-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>د شالید انځور<input type="file" id="bgFile" accept="image/*" aria-label="د شالید انځور" /></span>
               <button type="button" class="x-btn" id="bgReset">شالید لرې کړه</button>
+            </div>
             </div>
           </section>
         </main>
