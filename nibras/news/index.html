@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>النبراس — د خبرونو مېز</title>
-    <link rel="stylesheet" href="../hark.css?v=1798355371" />
+    <link rel="stylesheet" href="../hark.css?v=1798362029" />
     <style>
       :root {
         --x-deep: #003040;
@@ -808,13 +808,29 @@
       <section id="view-mine" hidden>
         <div class="x-panel">
           <h2>زما خبرونه</h2>
-          <p class="x-muted">هغه خبرونه چې تاسو لیکلي او خوندي کړي دي.</p>
+          <div class="x-seg" id="mine-seg" style="margin-bottom: 8px">
+            <button class="x-chip" type="button" data-m="mine" aria-pressed="true">خوندي شوي</button>
+            <button class="x-chip" type="button" data-m="web" aria-pressed="false">په وېبسایټ</button>
+          </div>
+          <p class="x-muted" id="mine-note">هغه خبرونه چې تاسو لیکلي او خوندي کړي دي.</p>
         </div>
-        <div class="x-cards" id="mine"></div>
-        <div class="x-empty" id="mine-empty">
-          <svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z" /><path d="M9 11h6M9 15h4" /></svg>
-          <div>لا مو هېڅ خبر نه دی خوندي کړی.</div>
-          <div class="x-muted">یو خبر پرانیزئ، بیا یې ولیکئ او «خوندي کړه» ووهئ.</div>
+        <div id="mine-wrap">
+          <div class="x-cards" id="mine"></div>
+          <div class="x-empty" id="mine-empty">
+            <svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z" /><path d="M9 11h6M9 15h4" /></svg>
+            <div>لا مو هېڅ خبر نه دی خوندي کړی.</div>
+            <div class="x-muted">یو خبر پرانیزئ، بیا یې ولیکئ او «خوندي کړه» ووهئ.</div>
+          </div>
+        </div>
+        <div id="web-wrap" hidden>
+          <div class="x-row" style="margin-bottom: 10px">
+            <button class="x-btn x-btn--teal" type="button" id="btn-web-refresh">
+              <svg class="x-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v4h-4" /></svg>
+              تازه کړه
+            </button>
+            <span class="x-muted" id="web-status"></span>
+          </div>
+          <ul class="x-list" id="web"></ul>
         </div>
       </section>
 
@@ -867,6 +883,28 @@
           </details>
         </div>
         <div class="x-panel">
+          <h2>وېبسایټ</h2>
+          <p class="x-muted">خبرونه په <span dir="ltr">alnibras.dpdns.org</span> خپروي.</p>
+          <label class="x-lab" for="set-token">د GitHub ټوکن</label>
+          <input class="x-field" id="set-token" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_…" />
+          <ol class="x-muted" style="margin: 8px 0 0; padding-inline-start: 20px; line-height: 1.9">
+            <li>«ټوکن جوړ کړه» ووهئ او په GitHub کې <span dir="ltr">Generate token</span> کېکاږئ.</li>
+            <li>جوړ شوی ټوکن کاپي کړئ.</li>
+            <li>دلته یې پېسټ کړئ او «وازمایه» ووهئ.</li>
+          </ol>
+          <div class="x-row" style="margin-top: 10px">
+            <a class="x-btn" id="btn-token-new" target="_blank" rel="noopener">
+              <svg class="x-icon" viewBox="0 0 24 24"><circle cx="9" cy="12" r="4" /><path d="M13 12h8M18 12v3" /></svg>
+              ټوکن جوړ کړه
+            </a>
+            <button class="x-btn x-btn--main" type="button" id="btn-token-test">
+              <svg class="x-icon" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-9" /></svg>
+              وازمایه
+            </button>
+          </div>
+          <p class="x-muted" id="token-result" style="margin-top: 8px" aria-live="polite"></p>
+        </div>
+        <div class="x-panel">
           <h2>نورې وسیلې</h2>
           <div class="x-row">
             <a class="x-btn" href="../poster/">پوسټر</a>
@@ -889,6 +927,19 @@
           </button>
         </div>
         <div id="sheet-body"></div>
+      </div>
+    </div>
+
+    <!-- publish sheet -->
+    <div class="x-sheet" id="pub" hidden style="z-index: 65">
+      <div class="x-sheet__in" role="dialog" aria-modal="true" aria-label="وېبسایټ ته خپرول">
+        <div class="x-sheet__bar">
+          <strong>وېبسایټ ته خپرول</strong>
+          <button class="x-x" type="button" id="pub-close" aria-label="بندول">
+            <svg class="x-icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div id="pub-body"></div>
       </div>
     </div>
 
@@ -915,8 +966,9 @@
 
     <div class="x-toast" id="toast" hidden><span></span></div>
 
-    <script src="../hark.js?v=1798355371"></script>
-    <script src="app.js?v=1798355371"></script>
+    <script src="../hark.js?v=1798362029"></script>
+    <script src="https://alnibras.dpdns.org/publish.js" defer onerror="window.__nibrasPubFail = true"></script>
+    <script src="app.js?v=1798362029"></script>
   <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){})})}</script>
 </body>
 </html>

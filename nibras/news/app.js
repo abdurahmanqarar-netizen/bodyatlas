@@ -108,7 +108,8 @@
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     globe: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13 0 16M12 4c-2.5 2.5-2.5 13 0 16"/>',
-    news: '<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>'
+    news: '<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+    upload: '<path d="M12 16V4M7 8.5l5-5 5 5M5 20h14"/>'
   };
   var SVGNS = "http://www.w3.org/2000/svg";
   function icon(name, cls) {
@@ -913,7 +914,20 @@
         [icon(ico), label]
       );
     }
-    return el("div", { class: "x-quick", role: "group", "aria-label": "ژر لېږل" }, [q("پوسټر", "poster", "poster"), q("ریل", "reel", "reel"), q("وېډيو", "video", "video")]);
+    var pubQ = el(
+      "button",
+      {
+        type: "button",
+        class: "x-qbtn",
+        "aria-label": "وېبسایټ ته خپور کړه",
+        onclick: function (e) {
+          e.stopPropagation();
+          openPub({ item: it, x: quickText(it), image: it.image || "", quick: true });
+        }
+      },
+      [icon("upload"), "خپور کړه"]
+    );
+    return el("div", { class: "x-quick", role: "group", "aria-label": "ژر لېږل" }, [q("پوسټر", "poster", "poster"), q("ریل", "reel", "reel"), q("وېډيو", "video", "video"), pubQ]);
   }
 
   /* ---------- detail / editor sheet ---------- */
@@ -1122,6 +1136,37 @@
     ]);
     b.appendChild(acts);
 
+    var pubBtn = btn("وېبسایټ ته خپور کړه", "upload", "x-btn--main", function () {
+      var x = vals();
+      if (!x.headline && !x.body) return toast("سرلیک یا متن ولیکئ");
+      var useClean = !pick.original && !pick.failed && cleanUrl;
+      var rec = state.current && state.current.record;
+      openPub({
+        item: item,
+        x: x,
+        image: useClean ? cleanUrl : item.image || "",
+        recId: rec ? rec.id : "",
+        pubId: rec ? rec.pubId : "",
+        onDone: function (saved) {
+          if (!state.current || state.current.item !== item) return;
+          state.current.record = saved;
+          status = "published";
+          paintStatus();
+        }
+      });
+    });
+    pubBtn.style.width = "100%";
+    pubBtn.style.marginTop = "8px";
+    b.appendChild(pubBtn);
+    if (record && record.pubUrl) {
+      b.appendChild(
+        el("p", { class: "x-muted", style: "margin-top:8px" }, [
+          "په وېبسایټ خپور شوی: ",
+          el("a", { class: "x-link", href: record.pubUrl, target: "_blank", rel: "noopener", dir: "ltr", style: "color:var(--x-cyan-text)", text: record.pubUrl })
+        ])
+      );
+    }
+
     $("sheet").hidden = false;
     document.body.style.overflow = "hidden";
     $("sheet").firstElementChild.scrollTop = 0;
@@ -1130,6 +1175,433 @@
     $("sheet").hidden = true;
     document.body.style.overflow = "";
     state.current = null;
+  }
+
+  /* ---------- publish to alnibras.dpdns.org ---------- */
+  var CATS = [
+    ["afghanistan", "افغانستان"],
+    ["world", "نړۍ"],
+    ["politics", "سیاست"],
+    ["economy", "اقتصاد"],
+    ["sports", "ورزش"],
+    ["health", "روغتیا"],
+    ["tech", "ټکنالوژي"],
+    ["video", "وېډیو"]
+  ];
+  var CAT_NAME = {};
+  CATS.forEach(function (c) { CAT_NAME[c[0]] = c[1]; });
+  var CAT_WORDS = [
+    ["sports", /ورزش|کرکټ|کریکټ|فوټبال|فوتبال|فټبال|لوبډل|المپیک|cricket|football|sport/i],
+    ["economy", /اقتصاد|سوداګر|تجارت|بانک|افغانۍ|ډالر|اسعار|صادرات|واردات|economy|trade|بازار/i],
+    ["health", /روغتیا|روغتون|ناروغ|واکسین|صحت|health|hospital/i],
+    ["tech", /ټکنالوژ|تکنالوژ|انټرنېټ|انترنت|technology|software/i]
+  ];
+  var NO_LINK = "د وېبسایټ اړیکه نشته";
+  var NO_TOKEN = "لومړی په «تنظیمات» کې د وېبسایټ ټوکن زیات کړئ.";
+  var pubLib = null;
+  function pubReady() {
+    if (pubLib) return pubLib;
+    pubLib = new Promise(function (res, rej) {
+      var n = 0;
+      (function check() {
+        if (window.AlNibrasPublish) return res(window.AlNibrasPublish);
+        if (window.__nibrasPubFail || ++n > 75) return rej(new Error(NO_LINK));
+        setTimeout(check, 200);
+      })();
+    });
+    pubLib.catch(function () { pubLib = null; });
+    return pubLib;
+  }
+  function tokenOf(P) {
+    try { return P.getToken() || ""; } catch (e) { return ""; }
+  }
+  function errMsg(e) {
+    return (e && (e.message || String(e))) || "نامعلومه ستونزه";
+  }
+  function guessCat(text) {
+    for (var i = 0; i < CAT_WORDS.length; i++) if (CAT_WORDS[i][1].test(text)) return CAT_WORDS[i][0];
+    return "afghanistan";
+  }
+  function quickText(it) {
+    var rw = get(K.rewrites, {})[it.id] || {};
+    return {
+      headline: rw.headline || it.title || firstSentence(it.text),
+      short: rw.short || firstSentence(it.text || it.title),
+      body: rw.body || it.text || "",
+      location: rw.location || ""
+    };
+  }
+  function snap(item) {
+    return { id: item.id, source: item.source, sourceName: item.sourceName, lang: item.lang, title: item.title, text: item.text, url: item.url, image: item.image, video: item.video, time: item.time, important: item.important, manual: item.manual };
+  }
+  function blobToDataUrl(b) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onload = function () { res(r.result); };
+      r.onerror = rej;
+      r.readAsDataURL(b);
+    });
+  }
+  // Resolves to {imageDataUrl} when the image can be read, else {image: url}.
+  function pubImage(P, src) {
+    if (!src) return Promise.resolve({});
+    var p = /^data:/.test(src)
+      ? Promise.resolve(src)
+      : fetch(proxied(src))
+          .then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.blob();
+          })
+          .then(function (b) {
+            if (b.type && !/^image\//.test(b.type)) throw new Error("not image");
+            return blobToDataUrl(b);
+          });
+    return p
+      .then(function (d) { return P.compressImage(d, 1200, 0.8); })
+      .then(
+        function (d) { return d ? { imageDataUrl: d } : /^https?:/.test(src) ? { image: src } : {}; },
+        function () { return /^https?:/.test(src) ? { image: src } : {}; }
+      );
+  }
+  function markPublished(item, x, res, recId) {
+    var mine = get(K.mine, []);
+    var rec = mine.filter(function (m) { return recId ? m.id === recId : m.item && m.item.id === item.id; })[0];
+    if (!rec) {
+      rec = { id: "r-" + Date.now().toString(36), created: Date.now() };
+      mine.unshift(rec);
+    }
+    var a = (res && res.article) || {};
+    Object.assign(rec, x, { status: "published", saved: Date.now(), pubUrl: (res && res.url) || rec.pubUrl || "", pubId: a.id || a.slug || rec.pubId || "", item: snap(item) });
+    set(K.mine, mine);
+    renderMine();
+    return rec;
+  }
+  function closePub() {
+    $("pub").hidden = true;
+    if ($("sheet").hidden) document.body.style.overflow = "";
+  }
+  function goSettings() {
+    closePub();
+    closeSheet();
+    showView("settings");
+  }
+  function sw(label, on) {
+    var s = el("button", { type: "button", class: "x-sw", role: "switch", "aria-checked": on ? "true" : "false", "aria-label": label });
+    s.addEventListener("click", function () {
+      s.setAttribute("aria-checked", s.getAttribute("aria-checked") === "true" ? "false" : "true");
+    });
+    return el("div", { class: "x-item", style: "margin-top:8px" }, [el("div", { class: "x-item__b" }, [el("b", { text: label })]), s]);
+  }
+  function shareUrl(title, url) {
+    if (navigator.share) return navigator.share({ title: title, url: url }).catch(function () {});
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast("لینک کاپي شو"); });
+  }
+  // opts: {item, x, image, quick, recId, pubId, onDone}
+  function openPub(opts) {
+    var item = opts.item;
+    var b = $("pub-body");
+    b.innerHTML = "";
+    $("pub").hidden = false;
+    document.body.style.overflow = "hidden";
+    $("pub").firstElementChild.scrollTop = 0;
+    var wait = el("p", { class: "x-muted", text: "وېبسایټ سره اړیکه…" });
+    b.appendChild(wait);
+    pubReady().then(
+      function (P) {
+        b.innerHTML = "";
+        if (!tokenOf(P)) return noToken(b);
+        buildPubForm(P, b, opts);
+      },
+      function () {
+        b.innerHTML = "";
+        b.appendChild(el("p", { class: "x-err", text: NO_LINK }));
+      }
+    );
+    function noToken(box) {
+      box.appendChild(el("p", { class: "x-err", text: NO_TOKEN }));
+      box.appendChild(el("div", { class: "x-row", style: "margin-top:10px" }, [btn("تنظیمات ته لاړ شه", null, "x-btn--main", goSettings)]));
+    }
+  }
+  function buildPubForm(P, b, opts) {
+    var item = opts.item,
+      x = opts.x;
+    var f = {};
+    function field(name, label, val, multi, ltr) {
+      var id = "pub-" + name;
+      f[name] = el(multi ? "textarea" : "input", { class: "x-field", id: id, dir: ltr ? "ltr" : null });
+      f[name].value = val || "";
+      b.appendChild(el("label", { class: "x-lab", for: id, text: label }));
+      b.appendChild(f[name]);
+    }
+    if (opts.quick) {
+      b.appendChild(el("p", { style: "font-weight:700;margin:0 0 4px;line-height:1.6", text: x.headline || "" }));
+      b.appendChild(el("p", { class: "x-muted", style: "margin:0", text: x.short || "" }));
+    } else {
+      if (opts.image) {
+        var pv = el("img", { alt: "د خبر انځور", style: "max-height:180px;object-fit:cover" });
+        if (/^data:/.test(opts.image)) pv.src = opts.image;
+        else setImg(pv, opts.image);
+        b.appendChild(el("div", { class: "x-media" }, [pv]));
+      }
+      field("title", "سرلیک", x.headline);
+      field("summary", "لنډیز", x.short, true);
+      f.summary.style.minHeight = "70px";
+      field("body", "متن", x.body, true);
+      field("location", "ځای", x.location);
+    }
+    var cat = el("select", { class: "x-field", id: "pub-cat" }, CATS.map(function (c) { return el("option", { value: c[0], text: c[1] }); }));
+    cat.value = guessCat([x.headline, x.body, item.title, item.text].join(" "));
+    b.appendChild(el("label", { class: "x-lab", for: "pub-cat", text: "کټګوري" }));
+    b.appendChild(cat);
+    var brk, imp;
+    if (!opts.quick) {
+      brk = sw("تازه خبر", false);
+      imp = sw("مهم", !!item.important);
+      b.appendChild(brk);
+      b.appendChild(imp);
+      field("source_name", "د سرچینې نوم", item.sourceName || item.source || "");
+      field("source_url", "د سرچینې لینک", item.url || "", false, true);
+      if (item.video) b.appendChild(el("p", { class: "x-muted", style: "margin-top:8px", text: "وېډیو هم ورسره خپرېږي." }));
+    }
+    var prog = el("p", { class: "x-muted", style: "margin-top:10px", "aria-live": "polite" });
+    var go = btn("وېبسایټ ته خپور کړه", "upload", "x-btn--main", publish);
+    go.style.width = "100%";
+    go.style.marginTop = "12px";
+    b.appendChild(go);
+    b.appendChild(prog);
+
+    function on(row) {
+      return !!row && row.querySelector(".x-sw").getAttribute("aria-checked") === "true";
+    }
+    function publish() {
+      var v = opts.quick
+        ? { headline: x.headline, short: x.short, body: x.body, location: x.location }
+        : { headline: f.title.value.trim(), short: f.summary.value.trim(), body: f.body.value.trim(), location: f.location.value.trim() };
+      if (!v.headline) return (prog.textContent = "سرلیک نشته.");
+      if (!tokenOf(P)) return (prog.textContent = NO_TOKEN);
+      var art = {
+        title: v.headline,
+        summary: v.short,
+        body: v.body,
+        category: cat.value,
+        location: v.location,
+        image: "",
+        video: item.video || "",
+        source_name: opts.quick ? item.sourceName || item.source || "" : f.source_name.value.trim(),
+        source_url: opts.quick ? item.url || "" : f.source_url.value.trim(),
+        breaking: on(brk),
+        important: opts.quick ? !!item.important : on(imp),
+        status: "published"
+      };
+      if (opts.pubId) art.id = opts.pubId;
+      go.disabled = true;
+      prog.className = "x-muted";
+      prog.textContent = opts.image ? "انځور چمتو کېږي…" : "خپرېږي…";
+      pubImage(P, opts.image)
+        .then(function (img) {
+          if (img.image) art.image = img.image;
+          prog.textContent = "خپرېږي…";
+          return P.publish(art, img.imageDataUrl ? { imageDataUrl: img.imageDataUrl } : {});
+        })
+        .then(
+          function (res) {
+            var rec = markPublished(item, v, res, opts.recId);
+            if (opts.onDone) opts.onDone(rec, res);
+            done(res, v.headline);
+          },
+          function (e) {
+            go.disabled = false;
+            prog.className = "x-err";
+            prog.textContent = "خپرول ناکام شول: " + errMsg(e);
+          }
+        );
+    }
+    function done(res, title) {
+      b.innerHTML = "";
+      var url = (res && res.url) || "";
+      b.appendChild(el("p", { style: "font-weight:700;font-size:16px;margin:4px 0 6px" }, [icon("check"), " خپور شو"]));
+      b.appendChild(el("p", { class: "x-muted", style: "margin:0 0 12px", text: "۱–۲ دقیقې وروسته ښکاري" }));
+      var row = el("div", { class: "x-grid2" }, [
+        url ? el("a", { class: "x-btn x-btn--main", href: url, target: "_blank", rel: "noopener" }, [icon("globe"), "خبر وګورئ"]) : null,
+        url ? btn("شریک کړه", "share", "", function () { shareUrl(title, url); }) : null,
+        btn("بندول", null, "", closePub)
+      ]);
+      b.appendChild(row);
+      if (url) b.appendChild(el("p", { class: "x-muted", dir: "ltr", style: "margin-top:10px", text: url }));
+    }
+  }
+
+  /* په وېبسایټ list */
+  function setRecordsByPub(id, patch) {
+    var mine = get(K.mine, []);
+    var hit = false;
+    mine.forEach(function (m) {
+      if (m.pubId && m.pubId === id) {
+        Object.assign(m, patch);
+        hit = true;
+      }
+    });
+    if (hit) {
+      set(K.mine, mine);
+      renderMine();
+    }
+  }
+  var BUILD = { success: "بشپړ شو", completed: "بشپړ شو", ready: "بشپړ شو", in_progress: "روان دی", queued: "په کتار کې", pending: "په کتار کې", building: "روان دی", failure: "ناکام شو", failed: "ناکام شو", error: "ناکام شو" };
+  function renderWeb() {
+    var box = $("web"),
+      st = $("web-status");
+    box.innerHTML = "";
+    st.className = "x-muted";
+    st.textContent = "لوستل کېږي…";
+    $("btn-web-refresh").disabled = true;
+    pubReady()
+      .then(function (P) {
+        if (!tokenOf(P)) {
+          st.textContent = NO_TOKEN;
+          box.appendChild(el("li", {}, [btn("تنظیمات ته لاړ شه", null, "x-btn--main", goSettings)]));
+          return;
+        }
+        return P.listArticles().then(function (r) {
+          var list = (r && r.articles) || [];
+          st.textContent = list.length ? pnum(list.length) + " خبرونه په وېبسایټ کې" : "په وېبسایټ کې لا خبر نشته.";
+          list.forEach(function (a) { box.appendChild(webRow(P, a)); });
+          if (P.buildStatus) {
+            Promise.resolve(P.buildStatus())
+              .then(function (s) {
+                var k = typeof s === "string" ? s : s && (s.conclusion || s.status || s.state);
+                if (k) st.textContent += " · جوړېدل: " + (BUILD[String(k).toLowerCase()] || k);
+              })
+              .catch(function () {});
+          }
+        });
+      })
+      .catch(function (e) {
+        st.className = "x-err";
+        st.textContent = errMsg(e) === NO_LINK ? NO_LINK : "لیست را نه وړل شو: " + errMsg(e);
+      })
+      .then(function () {
+        $("btn-web-refresh").disabled = false;
+      });
+  }
+  function webRow(P, a) {
+    var id = a.id || a.slug;
+    var published = !a.status || a.status === "published";
+    var when = a.published_at || a.date || a.updated_at || a.created_at;
+    var meta = [CAT_NAME[a.category] || a.category || "", published ? "خپور" : "نه خپور", when ? ago(when) : ""].filter(Boolean).join(" · ");
+    var msg = el("p", { class: "x-err", hidden: true });
+    function run(fn, patch, okText) {
+      acts.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+      Promise.resolve()
+        .then(function () { return fn(id); })
+        .then(function () {
+          setRecordsByPub(id, patch);
+          toast(okText);
+          renderWeb();
+        })
+        .catch(function (e) {
+          msg.hidden = false;
+          msg.textContent = "ناکام شو: " + errMsg(e);
+          acts.querySelectorAll("button").forEach(function (x) { x.disabled = false; });
+        });
+    }
+    var acts = el("div", { class: "x-row", style: "margin-top:8px" }, [
+      a.url ? el("a", { class: "x-btn", href: a.url, target: "_blank", rel: "noopener" }, [icon("globe"), "خبر وګورئ"]) : null,
+      published
+        ? btn("له خپرېدو لرې کړه", null, "", function () {
+            run(function (i) { return P.unpublish(i); }, { status: "draft" }, "له خپرېدو لرې شو");
+          })
+        : null,
+      btn("ړنګ کړه", "trash", "", function () {
+        if (body.querySelector(".x-confirm")) return;
+        var c = el("div", { class: "x-row x-confirm", style: "margin-top:8px" }, [
+          el("span", { class: "x-muted", text: "دا خبر له وېبسایټ څخه ړنګ کړم؟" }),
+          btn("هو، ړنګ یې کړه", null, "x-btn--main", function () {
+            c.remove();
+            run(function (i) { return P.remove(i); }, { status: "draft", pubUrl: "", pubId: "" }, "ړنګ شو");
+          }),
+          btn("نه", null, "", function () { c.remove(); })
+        ]);
+        body.appendChild(c);
+      })
+    ]);
+    var body = el("div", { class: "x-item__b" }, [el("b", { text: a.title || id || "" }), el("span", { text: meta }), acts, msg]);
+    return el("li", { class: "x-item" }, [body]);
+  }
+  function initWeb() {
+    var inp = $("set-token"),
+      out = $("token-result"),
+      mk = $("btn-token-new");
+    function save(P) {
+      var v = inp.value.trim();
+      if (v) P.setToken(v);
+      else P.clearToken();
+      return v;
+    }
+    pubReady().then(
+      function (P) {
+        inp.value = tokenOf(P);
+        if (P.TOKEN_URL) mk.href = P.TOKEN_URL;
+      },
+      function () {
+        out.textContent = NO_LINK;
+      }
+    );
+    mk.addEventListener("click", function (e) {
+      if (!mk.getAttribute("href")) {
+        e.preventDefault();
+        out.className = "x-err";
+        out.textContent = NO_LINK;
+      }
+    });
+    inp.addEventListener("change", function () {
+      pubReady().then(function (P) {
+        toast(save(P) ? "ټوکن خوندي شو" : "ټوکن لرې شو");
+      }, function () {});
+    });
+    $("btn-token-test").addEventListener("click", function () {
+      var t = this;
+      t.disabled = true;
+      out.className = "x-muted";
+      out.textContent = "ازمویل کېږي…";
+      pubReady()
+        .then(function (P) {
+          if (!save(P)) throw new Error("ټوکن ولیکئ");
+          return P.verifyToken();
+        })
+        .then(function (r) {
+          if (r && r.canPush) {
+            out.className = "x-muted";
+            out.textContent = "✓ ټوکن سم دی" + (r.repo ? " — " + r.repo : "");
+          } else {
+            out.className = "x-err";
+            out.textContent = "✗ ټوکن د لیکلو اجازه نه لري" + (r && r.repo ? " — " + r.repo : "");
+          }
+        })
+        .catch(function (e) {
+          out.className = "x-err";
+          out.textContent = "✗ " + errMsg(e);
+        })
+        .then(function () {
+          t.disabled = false;
+        });
+    });
+    [].forEach.call(document.querySelectorAll("#mine-seg .x-chip"), function (c) {
+      c.addEventListener("click", function () {
+        var web = c.dataset.m === "web";
+        [].forEach.call(document.querySelectorAll("#mine-seg .x-chip"), function (o) {
+          o.setAttribute("aria-pressed", o === c ? "true" : "false");
+        });
+        $("mine-wrap").hidden = web;
+        $("web-wrap").hidden = !web;
+        $("mine-note").textContent = web ? "هغه خبرونه چې په alnibras.dpdns.org خپاره شوي." : "هغه خبرونه چې تاسو لیکلي او خوندي کړي دي.";
+        if (web) renderWeb();
+      });
+    });
+    $("btn-web-refresh").addEventListener("click", renderWeb);
+    $("pub-close").addEventListener("click", closePub);
+    $("pub").addEventListener("click", function (e) {
+      if (e.target === this) closePub();
+    });
   }
 
   /* ---------- زما خبرونه ---------- */
@@ -1143,6 +1615,7 @@
       var card = newsCard(it, function () { openSheet(rec.item || {}, rec); }, tag);
       var tools = el("div", { class: "x-row", style: "margin-top:-4px" }, [
         btn("بیا سمول", "pen", "", function () { openSheet(rec.item || {}, rec); }),
+        rec.pubUrl ? el("a", { class: "x-btn", href: rec.pubUrl, target: "_blank", rel: "noopener" }, [icon("globe"), "خبر وګورئ"]) : null,
         btn(rec.status === "published" ? "مسوده یې کړه" : "خپور شو", "check", rec.status === "published" ? "" : "x-btn--teal", function () {
           var all = get(K.mine, []);
           all.forEach(function (m) { if (m.id === rec.id) m.status = rec.status === "published" ? "draft" : "published"; });
@@ -1268,7 +1741,9 @@
       if (e.target === this) closeSheet();
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !$("sheet").hidden) closeSheet();
+      if (e.key !== "Escape") return;
+      if (!$("pub").hidden) closePub();
+      else if (!$("sheet").hidden) closeSheet();
     });
     var logo = $("logo");
     if (HOME) {
@@ -1294,6 +1769,7 @@
 
   wire();
   initSettings();
+  initWeb();
   renderAll();
   loadData(false);
   fetchManual(false);
