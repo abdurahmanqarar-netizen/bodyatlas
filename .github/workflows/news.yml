@@ -1,0 +1,23 @@
+name: News collector
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: news, cancel-in-progress: false }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q feedparser requests beautifulsoup4
+      - run: python3 scripts/news_fetch.py
+      - run: |
+          git config user.name "nibras-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add nibras/data/news.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "news update [skip ci]"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
