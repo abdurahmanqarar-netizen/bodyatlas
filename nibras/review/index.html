@@ -114,7 +114,7 @@ function render(){
   $("nq").textContent=pend.length;$("np").textContent=ARTS.length;
   if(tab==="q"){
     if(!pend.length){main.innerHTML='<div class="empty">انتظار لیست خالي دی ✓<br><small>نوي حساس خبرونه هر ۳۰ دقیقې دلته راځي.</small></div>';return}
-    main.innerHTML=pend.map(function(i){return '<div class="card" data-id="'+esc(i.id)+'">'+(i.poster?'<img loading="lazy" src="'+esc(img(i.poster))+'">':(i.image?'<img loading="lazy" src="'+esc(img(i.image))+'">':''))+
+    main.innerHTML=pend.map(function(i){return '<div class="card" data-id="'+esc(i.id)+'">'+(i.type==="reel"&&i.video?'<video controls playsinline preload="metadata" style="width:100%;display:block;background:#000;max-height:70vh" src="'+esc(img(i.video))+'"></video><span class="badge" style="margin:8px 12px 0;display:inline-block">🎬 د ورځې ریل</span>':i.poster?'<img loading="lazy" src="'+esc(img(i.poster))+'">':(i.image?'<img loading="lazy" src="'+esc(img(i.image))+'">':''))+
      '<div class="cb">'+ago(i.news_time||i.queued)+(i.news_time&&i.queued?'<span class="meta"> &nbsp;لیست ته: '+ago(i.queued,1)+'</span>':'')+'<h2>'+esc(i.title)+'</h2>'+(i.reason?'<div class="why">ولې انتظار کې: '+esc(i.reason)+'</div>':'')+
      '<div class="meta"><span class="badge">'+esc(P.CATEGORIES[i.category]||i.category)+'</span>'+esc(i.location||"")+' · سرچینه: <a target="_blank" rel="noopener" href="'+esc(i.source_url)+'">'+esc(i.source_name)+'</a></div>'+
      '<div class="sum">'+esc(i.summary)+'</div></div>'+
