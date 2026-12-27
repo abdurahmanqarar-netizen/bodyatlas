@@ -15,7 +15,10 @@
     whoosh: $("a-tr-whoosh"), swoosh: $("a-tr-swoosh"), sweep: $("a-tr-sweep"),
     glitch: $("a-tr-glitch"), cine: $("a-tr-cine"), pop: $("a-tr-pop")
   };
-  var sfx = { hit: $("a-hit"), pop: $("a-pop") };
+  var sfx = { hit: $("a-hit") };
+  var logoSfx = { tick: $("a-logo-tick"), data: $("a-logo-data"), bleep: $("a-logo-bleep") };
+  var logoKey = "tick", logoGain = null, LOGO_GAIN = 0.25;
+  function logoEl() { return logoKey === "none" ? null : logoSfx[logoKey]; }
   var sting = $("a-sting");
   var voice = null;
 
@@ -24,7 +27,7 @@
   function notify() { try { window.dispatchEvent(new CustomEvent("reel:change")); } catch (e) {} }
   function transEl() { return transKey === "none" ? null : trans[transKey]; }
   var preview = null, playing = false, prevT = 0;
-  var tl = { cuts: [], pops: [], outroStart: null, total: 0 };
+  var tl = { cuts: [], logos: [], outroStart: null, total: 0 };
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function noop() {}
@@ -41,8 +44,9 @@
     voiceGain = ac.createGain(); voiceGain.gain.value = voiceVol;
     sfxGain = ac.createGain(); sfxGain.gain.value = 0.9;
     stingGain = ac.createGain();
+    logoGain = ac.createGain(); logoGain.gain.value = LOGO_GAIN;
     musicGain.connect(duck); duck.connect(fade); fade.connect(master);
-    voiceGain.connect(master); sfxGain.connect(master); stingGain.connect(master);
+    voiceGain.connect(master); sfxGain.connect(master); stingGain.connect(master); logoGain.connect(master);
     master.connect(ac.destination);
     return ac;
   }
@@ -77,9 +81,9 @@
     if (diff > 0.3) el.currentTime = want;
   }
 
-  function fire(el) {
+  function fire(el, dest) {
     if (!el || !sfxOn) return;
-    route(el, sfxGain);
+    route(el, dest || sfxGain);
     if (el.readyState < 1) { prime(el); return; }
     el.currentTime = 0;
     play(el);
@@ -120,7 +124,7 @@
       if (b - a >= 0 && b - a < 0.5) {
         if (crossed(0, a, b)) fire(sfx.hit);
         tl.cuts.forEach(function (c) { if (crossed(c, a, b)) fire(transEl()); });
-        tl.pops.forEach(function (p) { if (crossed(p, a, b)) fire(sfx.pop); });
+        tl.logos.forEach(function (p) { if (crossed(p, a, b)) fire(logoEl(), logoGain); });
       }
     }
     prevT = t;
@@ -134,6 +138,7 @@
       if (sfxOn) {
         for (var k in sfx) { route(sfx[k], sfxGain); prime(sfx[k]); }
         var te = transEl(); if (te) { route(te, sfxGain); prime(te); }
+        var le = logoEl(); if (le) { route(le, logoGain); prime(le); }
       }
       if (tl.outroStart != null) { route(sting, stingGain); prime(sting); }
       prevT = (t || 0) - 0.001;
@@ -145,7 +150,7 @@
 
   function setTimeline(o) {
     tl.cuts = o.cuts || [];
-    tl.pops = o.pops || [];
+    tl.logos = o.logos || [];
     tl.outroStart = o.outroStart == null ? null : o.outroStart;
     tl.total = o.total || 0;
   }
@@ -272,6 +277,27 @@
     if (el.readyState < 1) { el._primed = true; el.preload = "auto"; el.load(); }
     el.currentTime = 0; play(el);
   });
+
+  /* logo entrance sound */
+  var lList = $("l-list");
+  if (lList) {
+    lList.addEventListener("change", function (e) {
+      if (e.target.name !== "logosfx") return;
+      logoKey = e.target.value;
+      var le = logoEl();
+      if (le && ac) { route(le, logoGain); prime(le); }
+    });
+    lList.addEventListener("click", function (e) {
+      var b = e.target.closest(".x-prev");
+      if (!b) return;
+      var el = logoSfx[b.getAttribute("data-sfx")];
+      if (!el || !ensure()) return;
+      stopPreview();
+      route(el, logoGain);
+      if (el.readyState < 1) { el._primed = true; el.preload = "auto"; el.load(); }
+      el.currentTime = 0; play(el);
+    });
+  }
 
   Object.keys(tracks).forEach(function (k) { if (tracks[k]) tracks[k].loop = true; });
 

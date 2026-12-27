@@ -2,7 +2,7 @@
 <html lang="ps" dir="rtl">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>النبراس — د خبرونو ریل</title>
     <link rel="stylesheet" href="../hark.css" />
     <link rel="stylesheet" href="hark-hero.css" />
@@ -109,6 +109,31 @@
       .x-pin[aria-pressed="true"] { border-color: #F57220; color: #ffd3b5; }
       .x-pin[aria-pressed="true"] svg { fill: currentColor; }
       .x-p-acts .x-del.is-confirm { background: #8f2a1c; border-color: #8f2a1c; }
+      /* mobile overflow guard: nothing may be wider than the screen */
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { overflow-x: hidden; max-width: 100%; }
+      .x-app .page, .x-wrap { max-width: 100%; min-width: 0; }
+      .x-wrap { max-width: min(520px, 100%); grid-template-columns: minmax(0, 1fr); }
+      .x-panel { grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 100%; }
+      .x-wrap > *, .x-panel > *, .x-row > *, .x-item > *, .x-ctrl > *, .x-top > *, .x-track > *, .x-file > *, .x-field > *, .x-list > *, .x-tracks > * { min-width: 0; }
+      .x-top { flex-wrap: wrap; }
+      .x-top h1 { flex: 1 1 200px; overflow-wrap: anywhere; }
+      .x-meta b { white-space: normal; overflow-wrap: anywhere; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-clamp: 2; overflow: hidden; text-overflow: ellipsis; }
+      .x-meta span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .x-thumb { width: 48px; min-width: 48px; max-width: 48px; height: 64px; flex: 0 0 48px; }
+      .x-project { grid-template-columns: 48px minmax(0, 1fr); }
+      .x-field input, .x-field textarea, .x-field select { width: 100%; max-width: 100%; }
+      .x-field input[type=file] { overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+      input[type=range] { min-width: 0; max-width: 100%; }
+      canvas, img, video { max-width: 100%; }
+      .x-assets { display: none !important; position: absolute; width: 1px; height: 1px; overflow: hidden; }
+      .x-assets img, .x-assets video, .x-assets audio { display: none; }
+      .x-size { display: flex; align-items: center; gap: 8px; direction: ltr; }
+      .x-size input[type=range] { flex: 1; accent-color: #F57220; min-height: var(--tap); }
+      .x-size output { min-width: 48px; font: 400 14px "Bahij Janna", var(--sans); font-variant-numeric: tabular-nums; color: #dbe7ea; text-align: center; }
+      .x-size .x-prev { font: 700 15px "Bahij Janna", var(--sans); }
+      .x-size-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+      .x-size-foot .x-hint { flex: 1 1 180px; }
       .x-tag { display: inline-block; margin-inline-start: 6px; padding: 0 8px; border-radius: var(--r-pill); background: #C4580F; color: #fff; font: 400 12px/20px "Bahij Janna", var(--sans); vertical-align: middle; }
     </style>
   </head>
@@ -159,6 +184,19 @@
             <input type="text" id="f-loc" placeholder="کابل" />
           </label>
           <p class="x-hint">کومې کلمې چې د *ستوري* په منځ کې وي، نارنجي ښکاري.</p>
+          <div class="x-field">
+            <label for="h-size">د سرلیک اندازه (اوسنی خبر)</label>
+            <div class="x-size">
+              <button class="x-prev" type="button" id="h-dec" aria-label="کوچنی کول">A−</button>
+              <input type="range" id="h-size" min="70" max="150" step="5" value="100" />
+              <button class="x-prev" type="button" id="h-inc" aria-label="لوی کول">A+</button>
+              <output id="h-size-out" for="h-size">100%</output>
+            </div>
+          </div>
+          <div class="x-size-foot">
+            <p class="x-hint">تر ۳ کرښو زیات شي، خپله کوچنی کېږي.</p>
+            <button class="x-ghost" type="button" id="h-all">ټولو ته</button>
+          </div>
           <button class="x-add" id="add" type="button">زیات یې کړئ</button>
         </section>
 
@@ -220,6 +258,13 @@
             <li class="x-track"><label><input type="radio" name="trans" value="cine" /><span>سینمايي</span></label><button class="x-prev" type="button" data-sfx="cine" aria-label="اورېدل">▶</button></li>
             <li class="x-track"><label><input type="radio" name="trans" value="pop" /><span>پاپ</span></label><button class="x-prev" type="button" data-sfx="pop" aria-label="اورېدل">▶</button></li>
             <li class="x-track"><label><input type="radio" name="trans" value="none" /><span>هېڅ</span></label></li>
+          </ul>
+          <h2>د لوګو غږ</h2>
+          <ul class="x-tracks" id="l-list">
+            <li class="x-track"><label><input type="radio" name="logosfx" value="tick" checked /><span>ټیک</span></label><button class="x-prev" type="button" data-sfx="tick" aria-label="اورېدل">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="logosfx" value="data" /><span>ډیجیټل</span></label><button class="x-prev" type="button" data-sfx="data" aria-label="اورېدل">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="logosfx" value="bleep" /><span>بیپ</span></label><button class="x-prev" type="button" data-sfx="bleep" aria-label="اورېدل">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="logosfx" value="none" /><span>هېڅ</span></label></li>
           </ul>
           <p class="x-credit">میوزیک: BudgetPixel AI او Kevin MacLeod (incompetech.com) — CC BY 4.0؛ غږونه: Mixkit</p>
         </section>
@@ -300,7 +345,9 @@
       <audio id="a-tr-glitch" src="../audio/sfx-tr-glitch2.mp3" preload="none"></audio>
       <audio id="a-tr-cine" src="../audio/sfx-tr-cine.mp3" preload="none"></audio>
       <audio id="a-tr-pop" src="../audio/sfx-tr-pop.mp3" preload="none"></audio>
-      <audio id="a-pop" src="sfx-pop.mp3" preload="none"></audio>
+      <audio id="a-logo-tick" src="../audio/sfx-logo-tick.mp3" preload="none"></audio>
+      <audio id="a-logo-data" src="../audio/sfx-logo-data.mp3" preload="none"></audio>
+      <audio id="a-logo-bleep" src="../audio/sfx-logo-bleep.mp3" preload="none"></audio>
       <audio id="a-sting" src="logo-sting.mp3" preload="none"></audio>
     </div>
 

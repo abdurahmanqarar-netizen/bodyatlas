@@ -27,8 +27,9 @@
       var tl = Reel.timeline;
       ReelAudio.setTimeline({
         cuts: tl.slice(1).map(function (it) { return it.start; }),
-        pops: tl.filter(function (it) { return it.story && (it.story.loc || "").trim(); })
-                .map(function (it) { return it.start + 0.05; }),
+        /* the logo starts moving to its badge 0.35s into each story */
+        logos: tl.filter(function (it) { return it.story && (it.story.text || "").replace(/\*/g, "").trim(); })
+                 .map(function (it) { return it.start + 0.35; }),
         outroStart: Reel.outroOn ? Reel.storyEnd : null,
         total: d
       });
@@ -121,7 +122,7 @@
   /* build a story from saved data: { text, loc, blob, zoom, ox, oy, dur } */
   function makeStory(d) {
     var s = { id: ++seq, text: d.text || "", loc: d.loc || "", media: null, kind: null, url: null, blob: null,
-              zoom: d.zoom || 1, ox: d.ox || 0, oy: d.oy || 0 };
+              zoom: d.zoom || 1, ox: d.ox || 0, oy: d.oy || 0, hs: clampHs(d.hs || 1) };
     if (d.dur) s.dur = d.dur;
     var file = d.blob;
     if (file) {
@@ -163,9 +164,32 @@
     var text = fText.value.trim();
     if (!text) { fText.focus(); return; }
     var file = fMedia.files && fMedia.files[0];
-    stories.push(makeStory({ text: text, loc: fLoc.value.trim(), blob: file || null }));
+    stories.push(makeStory({ text: text, loc: fLoc.value.trim(), blob: file || null,
+                             hs: (parseInt(hSize.value, 10) || 100) / 100 }));
     fText.value = ""; fLoc.value = ""; fMedia.value = "";
     changed();
+  });
+
+  /* ---------- headline size, per story (the one on screen), 70–150% ---------- */
+  var hSize = $("h-size"), hOut = $("h-size-out"), hDec = $("h-dec"), hInc = $("h-inc"), hAll = $("h-all");
+  function clampHs(v) { return Math.max(0.7, Math.min(1.5, +v || 1)); }
+  function setHs(pct) {
+    pct = Math.max(70, Math.min(150, Math.round(pct / 5) * 5));
+    hSize.value = pct;
+    hOut.textContent = pct + "%";
+    var s = current();
+    if (s) { s.hs = pct / 100; notify(); }
+  }
+  hSize.addEventListener("input", function () { setHs(parseInt(hSize.value, 10) || 100); });
+  hDec.addEventListener("click", function () { setHs((parseInt(hSize.value, 10) || 100) - 10); });
+  hInc.addEventListener("click", function () { setHs((parseInt(hSize.value, 10) || 100) + 10); });
+  hAll.addEventListener("click", function () {
+    if (!stories.length) return;
+    var v = clampHs((parseInt(hSize.value, 10) || 100) / 100);
+    stories.forEach(function (s) { s.hs = v; });
+    notify();
+    hAll.textContent = "✓ ټولو ته";
+    setTimeout(function () { hAll.textContent = "ټولو ته"; }, 1500);
   });
 
   playBtn.addEventListener("click", function () {
@@ -203,6 +227,11 @@
     if (String(v) !== zoom.value && document.activeElement !== zoom) zoom.value = v;
     zoomOut.textContent = zoom.value + "%";
     stage.classList.toggle("is-pan", has && !playing);
+    if (s && document.activeElement !== hSize) {
+      var hv = Math.round(clampHs(s.hs) * 100);
+      hSize.value = hv; hOut.textContent = hv + "%";
+    }
+    hAll.disabled = !stories.length;
     shown = s;
   }
   zoom.addEventListener("input", function () {

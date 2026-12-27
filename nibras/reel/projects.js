@@ -16,7 +16,7 @@
   function noop() {}
 
   /* ---------------- 1. settings ---------------- */
-  var RADIOS = { music: "music", trans: "trans", quality: "quality" };
+  var RADIOS = { music: "music", trans: "trans", quality: "quality", logosfx: "logosfx" };
   var RANGES = { volume: "m-vol", voiceVolume: "v-vol" };
   var CHECKS = { sfx: "m-sfx", outro: "o-on" };
 
@@ -153,7 +153,7 @@
     return {
       stories: ReelEditor.stories.map(function (s) {
         return { text: s.text, loc: s.loc, kind: s.kind, blob: s.blob || null,
-                 zoom: s.zoom || 1, ox: s.ox || 0, oy: s.oy || 0, dur: s.dur || null };
+                 zoom: s.zoom || 1, ox: s.ox || 0, oy: s.oy || 0, hs: s.hs || 1, dur: s.dur || null };
       }),
       music: own ? { blob: own.blob, name: own.name } : null,
       voice: voice ? { blob: voice.blob, name: voice.name } : null,

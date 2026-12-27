@@ -215,9 +215,9 @@
     ctx.restore();
   }
 
-  function layout(words, maxW, firstW) {
-    var size = 64, lines;
-    for (; size >= 36; size -= 2) {
+  function layout(words, maxW, firstW, hs) {
+    var size = Math.round(64 * clamp(hs || 1, 0.7, 1.5)), lines, minS = 24;
+    for (; size >= minS; size -= 2) {
       ctx.font = "700 " + size + "px " + FONT;
       var sp = ctx.measureText(" ").width;
       lines = [[]];
@@ -232,19 +232,19 @@
       }
       if (lines.length <= 3) break;
     }
-    return { size: Math.max(size, 36), lines: lines, sp: ctx.measureText(" ").width };
+    return { size: Math.max(size, minS), lines: lines, sp: ctx.measureText(" ").width };
   }
 
   function drawHeadline(it, lt, alpha) {
     if (!it.words.length) return;
-    /* BH: icon height; B: the icon's visible width (187 of 256 px) */
-    var BH = 64, B = Math.round(BH * 187 / 256), gap = 18, right = W - M;
+    /* S: white badge size; BH: icon height on it (70%); B: badge width taken from the first line */
+    var S = 84, BH = Math.round(S * 0.7), B = S, gap = 20, right = W - M;
     var maxW = W - M * 2;
     ctx.save();
     ctx.direction = "rtl";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
-    var L = layout(it.words, maxW, maxW - B - gap);
+    var L = layout(it.words, maxW, maxW - B - gap, it.story.hs);
     var lh = L.size * 1.35;
     var blockH = lh * L.lines.length;
     var top = H * 0.8 - blockH / 2;
@@ -252,12 +252,26 @@
 
     ctx.globalAlpha = alpha;
     /* full logo → icon badge */
-    var bcx = right - B / 2, bcy = y1;
+    var bcx = right - S / 2, bcy = y1;
+    /* the white rounded square pops in (0.6 → 1, 0.2s) as the shrinking logo lands */
+    var BADGE_T = 0.7, bp = clamp((lt - BADGE_T) / 0.2, 0, 1);
+    if (bp > 0) {
+      var bs = S * lerp(0.6, 1, easeBack(bp));
+      ctx.save();
+      ctx.globalAlpha = alpha * clamp(bp * 2.5, 0, 1);
+      ctx.shadowColor = "rgba(0,0,0,0.28)";
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 6;
+      rr(bcx - bs / 2, bcy - bs / 2, bs, bs, bs * 0.22);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+      ctx.restore();
+    }
     ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.55)";
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 4;
     if (lt < 0.75) {
+      ctx.shadowColor = "rgba(0,0,0,0.55)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 4;
       /* logo-480: the icon spans rows 4–265 (h 261) of 400, centred at (150.5, 134.5) */
       var FH0 = 340, FH1 = BH * 400 / 261;
       var app = 0.85 + 0.15 * easeOut(lt / 0.35), fadeIn = clamp(lt / 0.35, 0, 1);
