@@ -1,45 +1,511 @@
 [
- {"id": "alemarah-ps", "name": "الاماره پښتو", "lang": "ps", "type": "rss", "url": "https://www.alemarah.af/feed/", "group": "emirate", "enabled": true},
- {"id": "alemarah-fa", "name": "الاماره دري", "lang": "fa", "type": "rss", "url": "https://www.alemarahdari.af/feed/", "group": "emirate", "enabled": true},
- {"id": "alemarah-en", "name": "الاماره انګلیسي", "lang": "en", "type": "rss", "url": "https://www.alemarahenglish.af/feed/", "group": "emirate", "enabled": true},
- {"id": "alemarah-ar", "name": "الاماره عربي", "lang": "ar", "type": "rss", "url": "https://alemaraharabic.af/feed/", "group": "emirate", "enabled": true},
- {"id": "bakhtar-ps", "name": "باختر آژانس", "lang": "ps", "type": "rss", "url": "https://www.bakhtarnews.af/rss/latest-posts", "group": "official", "enabled": true},
- {"id": "rta-ps", "name": "ملي راډیو تلویزیون (RTA)", "lang": "ps", "type": "rta", "url": "https://www.rta.af/api/v1/website/ps/news", "group": "official", "enabled": true},
- {"id": "rta-fa", "name": "RTA دري", "lang": "fa", "type": "rta", "url": "https://www.rta.af/api/v1/website/dr/news", "group": "official", "enabled": true},
- {"id": "tg-rtapashto", "name": "RTA پښتو ټلګرام", "lang": "ps", "type": "telegram", "url": "https://t.me/s/rtapashto1", "group": "official", "enabled": true},
- {"id": "tg-rtadari", "name": "RTA دري ټلګرام", "lang": "fa", "type": "telegram", "url": "https://t.me/s/rtadari1", "group": "official", "enabled": true},
- {"id": "tg-mofa", "name": "د بهرنیو چارو وزارت", "lang": "ps", "type": "telegram", "url": "https://t.me/s/mofaAFG", "group": "official", "enabled": true},
- {"id": "tg-mod", "name": "د دفاع وزارت", "lang": "ps", "type": "telegram", "url": "https://t.me/s/MoDAfghanistan2", "group": "official", "enabled": true},
- {"id": "tg-moi", "name": "د کورنیو چارو وزارت", "lang": "ps", "type": "telegram", "url": "https://t.me/s/afghanistanmoi", "group": "official", "enabled": true},
- {"id": "hurriyat", "name": "حریت راډیو", "lang": "ps", "type": "rss", "url": "https://hurriyatradio.af/feed/", "group": "emirate", "enabled": false},
- {"id": "x-mujahid", "name": "ذبیح الله مجاهد (X)", "lang": "ps", "type": "x", "url": "Zabehulah_M33", "group": "emirate", "enabled": true},
- {"id": "x-fitrat", "name": "حمدالله فطرت (X)", "lang": "ps", "type": "x", "url": "FitratHamd", "group": "emirate", "enabled": true},
- {"id": "x-balkhi", "name": "عبدالقهار بلخي (X)", "lang": "en", "type": "x", "url": "QaharBalkhi", "group": "emirate", "enabled": true},
- {"id": "x-shaheen", "name": "سهیل شاهین (X)", "lang": "en", "type": "x", "url": "suhailshaheen1", "group": "emirate", "enabled": true},
- {"id": "x-moi", "name": "کورنیو چارو وزارت (X)", "lang": "ps", "type": "x", "url": "moiafghanistan", "group": "official", "enabled": true},
- {"id": "ariana-ps", "name": "آریانا نیوز پښتو", "lang": "ps", "type": "rss", "url": "https://www.ariananews.af/ps/feed/", "group": "media", "enabled": true},
- {"id": "ariana-en", "name": "آریانا نیوز", "lang": "en", "type": "rss", "url": "https://www.ariananews.af/feed/", "group": "media", "enabled": true},
- {"id": "shamshad", "name": "شمشاد نیوز", "lang": "ps", "type": "rss", "url": "https://shamshadnews.com/feed/", "group": "media", "enabled": true},
- {"id": "tg-shamshad", "name": "شمشاد نیوز ټلګرام", "lang": "ps", "type": "telegram", "url": "https://t.me/s/shamshadnews", "group": "media", "enabled": true},
- {"id": "pajhwok-ps", "name": "پژواک", "lang": "ps", "type": "html", "url": "https://pajhwok.com/ps/", "group": "media", "enabled": true},
- {"id": "pajhwok-en", "name": "پژواک انګلیسي", "lang": "en", "type": "html", "url": "https://pajhwok.com/", "group": "media", "enabled": true},
- {"id": "tolo-ps", "name": "طلوع نیوز", "lang": "ps", "type": "rss", "url": "https://tolonews.com/ps/rss.xml", "group": "media", "enabled": false},
- {"id": "tg-tolo", "name": "طلوع نیوز پلس (ټلګرام)", "lang": "fa", "type": "telegram", "url": "https://t.me/s/Tolo_news", "group": "media", "enabled": true},
- {"id": "bbc-ps", "name": "بي بي سي پښتو", "lang": "ps", "type": "rss", "url": "https://feeds.bbci.co.uk/pashto/rss.xml", "group": "media", "enabled": true},
- {"id": "bbc-fa", "name": "بي بي سي فارسي", "lang": "fa", "type": "rss", "url": "https://feeds.bbci.co.uk/persian/rss.xml", "group": "media", "enabled": true},
- {"id": "azadi-ps", "name": "ازادي راډیو", "lang": "ps", "type": "rss", "url": "https://pa.azadiradio.com/api/", "group": "media", "enabled": true},
- {"id": "azadi-fa", "name": "رادیو آزادی", "lang": "fa", "type": "rss", "url": "https://da.azadiradio.com/api/", "group": "media", "enabled": true},
- {"id": "voa-ps", "name": "امریکا غږ پښتو", "lang": "ps", "type": "rss", "url": "https://www.pashtovoa.com/api/", "group": "media", "enabled": true},
- {"id": "voa-fa", "name": "صدای امریکا دری", "lang": "fa", "type": "rss", "url": "https://www.darivoa.com/api/", "group": "media", "enabled": true},
- {"id": "afintl", "name": "افغانستان انټرنشنل", "lang": "fa", "type": "telegram", "url": "https://t.me/s/afintl", "group": "media", "enabled": true},
- {"id": "amu-ps", "name": "آمو تلویزیون پښتو", "lang": "ps", "type": "rss", "url": "https://amu.tv/ps/feed/", "group": "media", "enabled": true},
- {"id": "amu-fa", "name": "آمو تلویزیون", "lang": "fa", "type": "rss", "url": "https://amu.tv/feed/", "group": "media", "enabled": true},
- {"id": "8am-fa", "name": "هشت صبح", "lang": "fa", "type": "rss", "url": "https://8am.media/fa/feed/", "group": "media", "enabled": true},
- {"id": "8am-en", "name": "هشت صبح انګلیسي", "lang": "en", "type": "rss", "url": "https://8am.media/eng/feed/", "group": "media", "enabled": true},
- {"id": "khaama", "name": "خامه پرس", "lang": "en", "type": "rss", "url": "https://www.khaama.com/feed/", "group": "media", "enabled": false},
- {"id": "aljazeera-ar", "name": "الجزیره عربي", "lang": "ar", "type": "rss", "url": "https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9", "group": "media", "enabled": true, "filter": "أفغان|طالبان|كابل|قندهار"},
- {"id": "aljazeera-en", "name": "الجزیره انګلیسي", "lang": "en", "type": "rss", "url": "https://www.aljazeera.com/xml/rss/all.xml", "group": "media", "enabled": true, "filter": "Afghan|Taliban|Kabul|Kandahar"},
- {"id": "tg-bbcpersian", "name": "بي بي سي فارسي ټلګرام", "lang": "fa", "type": "telegram", "url": "https://t.me/s/bbcpersian", "group": "media", "enabled": false},
- {"id": "tg-ariana", "name": "آریانا نیوز ټلګرام", "lang": "en", "type": "telegram", "url": "https://t.me/s/ariananewsofficial", "group": "media", "enabled": true},
- {"id": "tg-8am", "name": "هشت صبح ټلګرام", "lang": "fa", "type": "telegram", "url": "https://t.me/s/hasht_e_subh", "group": "media", "enabled": false}
+ {
+  "id": "alemarah-ps",
+  "name": "الاماره پښتو",
+  "lang": "ps",
+  "type": "rss",
+  "url": "https://www.alemarah.af/feed/",
+  "group": "emirate",
+  "enabled": true
+ },
+ {
+  "id": "alemarah-fa",
+  "name": "الاماره دري",
+  "lang": "fa",
+  "type": "rss",
+  "url": "https://www.alemarahdari.af/feed/",
+  "group": "emirate",
+  "enabled": true
+ },
+ {
+  "id": "alemarah-en",
+  "name": "الاماره انګلیسي",
+  "lang": "en",
+  "type": "rss",
+  "url": "https://www.alemarahenglish.af/feed/",
+  "group": "emirate",
+  "enabled": true
+ },
+ {
+  "id": "alemarah-ar",
+  "name": "الاماره عربي",
+  "lang": "ar",
+  "type": "rss",
+  "url": "https://alemaraharabic.af/feed/",
+  "group": "emirate",
+  "enabled": true
+ },
+ {
+  "id": "bakhtar-ps",
+  "name": "باختر آژانس",
+  "lang": "ps",
+  "type": "rss",
+  "url": "https://www.bakhtarnews.af/rss/latest-posts",
+  "group": "official",
+  "enabled": true
+ },
+ {
+  "id": "rta-ps",
+  "name": "ملي راډیو تلویزیون (RTA)",
+  "lang": "ps",
+  "type": "rta",
+  "url": "https://www.rta.af/api/v1/website/ps/news",
+  "group": "official",
+  "enabled": true
+ },
+ {
+  "id": "rta-fa",
+  "name": "RTA دري",
+  "lang": "fa",
+  "type": "rta",
+  "url": "https://www.rta.af/api/v1/website/dr/news",
+  "group": "official",
+  "enabled": true
+ },
+ {
+  "id": "tg-rtapashto",
+  "name": "RTA پښتو ټلګرام",
+  "lang": "ps",
+  "type": "telegram",
+  "url": "https://t.me/s/rtapashto1",
+  "group": "official",
+  "enabled": true
+ },
+ {
+  "id": "tg-rtadari",
+  "name": "RTA دري ټلګرام",
+  "lang": "fa",
+  "type": "telegram",
+  "url": "https://t.me/s/rtadari1",
+  "group": "official",
+  "enabled": true
+ },
+ {
+  "id": "tg-mofa",
+  "name": "د بهرنیو چارو وزارت",
+  "lang": "ps",
+  "type": "telegram",
+  "url": "https://t.me/s/mofaAFG",
+  "group": "official",
+  "enabled": true
+ },
+ {
+  "id": "tg-mod",
+  "name": "د دفاع وزارت",
+  "lang": "ps",
+  "type": "telegram",
+  "url": "https://t.me/s/MoDAfghanistan2",
+  "group": "official",
+  "enabled": true
+ },
+ {
+  "id": "tg-moi",
+  "name": "د کورنیو چارو وزارت",
+  "lang": "ps",
+  "type": "telegram",
+  "url": "https://t.me/s/afghanistanmoi",
+  "group": "official",
+  "enabled": true
+ },
+ {
+  "id": "hurriyat",
+  "name": "حریت راډیو",
+  "lang": "ps",
+  "type": "rss",
+  "url": "https://hurriyatradio.af/feed/",
+  "group": "emirate",
+  "enabled": false
+ },
+ {
+  "id": "x-mujahid",
+  "name": "ذبیح الله مجاهد (X)",
+  "lang": "ps",
+  "type": "x",
+  "url": "Zabehulah_M33",
+  "group": "emirate",
+  "enabled": true
+ },
+ {
+  "id": "x-fitrat",
+  "name": "حمدالله فطرت (X)",
+  "lang": "ps",
+  "type": "x",
+  "url": "FitratHamd",
+  "group": "emirate",
+  "enabled": true
+ },
+ {
+  "id": "x-balkhi",
+  "name": "عبدالقهار بلخي (X)",
+  "lang": "en",
+  "type": "x",
+  "url": "QaharBalkhi",
+  "group": "emirate",
+  "enabled": true
+ },
+ {
+  "id": "x-shaheen",
+  "name": "سهیل شاهین (X)",
+  "lang": "en",
+  "type": "x",
+  "url": "suhailshaheen1",
+  "group": "emirate",
+  "enabled": true
+ },
+ {
+  "id": "x-moi",
+  "name": "کورنیو چارو وزارت (X)",
+  "lang": "ps",
+  "type": "x",
+  "url": "moiafghanistan",
+  "group": "official",
+  "enabled": true
+ },
+ {
+  "id": "ariana-ps",
+  "name": "آریانا نیوز پښتو",
+  "lang": "ps",
+  "type": "rss",
+  "url": "https://www.ariananews.af/ps/feed/",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "ariana-en",
+  "name": "آریانا نیوز",
+  "lang": "en",
+  "type": "rss",
+  "url": "https://www.ariananews.af/feed/",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "shamshad",
+  "name": "شمشاد نیوز",
+  "lang": "ps",
+  "type": "rss",
+  "url": "https://shamshadnews.com/feed/",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "tg-shamshad",
+  "name": "شمشاد نیوز ټلګرام",
+  "lang": "ps",
+  "type": "telegram",
+  "url": "https://t.me/s/shamshadnews",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "pajhwok-ps",
+  "name": "پژواک",
+  "lang": "ps",
+  "type": "html",
+  "url": "https://pajhwok.com/ps/",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "pajhwok-en",
+  "name": "پژواک انګلیسي",
+  "lang": "en",
+  "type": "html",
+  "url": "https://pajhwok.com/",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "tolo-ps",
+  "name": "طلوع نیوز",
+  "lang": "ps",
+  "type": "rss",
+  "url": "https://tolonews.com/ps/rss.xml",
+  "group": "media",
+  "enabled": false
+ },
+ {
+  "id": "tg-tolo",
+  "name": "طلوع نیوز پلس (ټلګرام)",
+  "lang": "fa",
+  "type": "telegram",
+  "url": "https://t.me/s/Tolo_news",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "bbc-ps",
+  "name": "بي بي سي پښتو",
+  "lang": "ps",
+  "type": "rss",
+  "url": "https://feeds.bbci.co.uk/pashto/rss.xml",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "bbc-fa",
+  "name": "بي بي سي فارسي",
+  "lang": "fa",
+  "type": "rss",
+  "url": "https://feeds.bbci.co.uk/persian/rss.xml",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "azadi-ps",
+  "name": "ازادي راډیو",
+  "lang": "ps",
+  "type": "rss",
+  "url": "https://pa.azadiradio.com/api/",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "azadi-fa",
+  "name": "رادیو آزادی",
+  "lang": "fa",
+  "type": "rss",
+  "url": "https://da.azadiradio.com/api/",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "voa-ps",
+  "name": "امریکا غږ پښتو",
+  "lang": "ps",
+  "type": "rss",
+  "url": "https://www.pashtovoa.com/api/",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "voa-fa",
+  "name": "صدای امریکا دری",
+  "lang": "fa",
+  "type": "rss",
+  "url": "https://www.darivoa.com/api/",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "afintl",
+  "name": "افغانستان انټرنشنل",
+  "lang": "fa",
+  "type": "telegram",
+  "url": "https://t.me/s/afintl",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "amu-ps",
+  "name": "آمو تلویزیون پښتو",
+  "lang": "ps",
+  "type": "rss",
+  "url": "https://amu.tv/ps/feed/",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "amu-fa",
+  "name": "آمو تلویزیون",
+  "lang": "fa",
+  "type": "rss",
+  "url": "https://amu.tv/feed/",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "8am-fa",
+  "name": "هشت صبح",
+  "lang": "fa",
+  "type": "rss",
+  "url": "https://8am.media/fa/feed/",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "8am-en",
+  "name": "هشت صبح انګلیسي",
+  "lang": "en",
+  "type": "rss",
+  "url": "https://8am.media/eng/feed/",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "khaama",
+  "name": "خامه پرس",
+  "lang": "en",
+  "type": "rss",
+  "url": "https://www.khaama.com/feed/",
+  "group": "media",
+  "enabled": false
+ },
+ {
+  "id": "aljazeera-ar",
+  "name": "الجزیره عربي",
+  "lang": "ar",
+  "type": "rss",
+  "url": "https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9",
+  "group": "media",
+  "enabled": true,
+  "filter": "أفغان|طالبان|كابل|قندهار"
+ },
+ {
+  "id": "aljazeera-en",
+  "name": "الجزیره انګلیسي",
+  "lang": "en",
+  "type": "rss",
+  "url": "https://www.aljazeera.com/xml/rss/all.xml",
+  "group": "media",
+  "enabled": true,
+  "filter": "Afghan|Taliban|Kabul|Kandahar"
+ },
+ {
+  "id": "tg-bbcpersian",
+  "name": "بي بي سي فارسي ټلګرام",
+  "lang": "fa",
+  "type": "telegram",
+  "url": "https://t.me/s/bbcpersian",
+  "group": "media",
+  "enabled": false
+ },
+ {
+  "id": "tg-ariana",
+  "name": "آریانا نیوز ټلګرام",
+  "lang": "en",
+  "type": "telegram",
+  "url": "https://t.me/s/ariananewsofficial",
+  "group": "media",
+  "enabled": true
+ },
+ {
+  "id": "tg-8am",
+  "name": "هشت صبح ټلګرام",
+  "lang": "fa",
+  "type": "telegram",
+  "url": "https://t.me/s/hasht_e_subh",
+  "group": "media",
+  "enabled": false
+ },
+ {
+  "id": "dawn",
+  "name": "ډان (پاکستان)",
+  "lang": "en",
+  "type": "rss",
+  "url": "https://www.dawn.com/feeds/home",
+  "group": "media",
+  "intl": true,
+  "enabled": true
+ },
+ {
+  "id": "tribune-pk",
+  "name": "اکسپرس ټریبیون",
+  "lang": "en",
+  "type": "rss",
+  "url": "https://tribune.com.pk/feed/home",
+  "group": "media",
+  "intl": true,
+  "enabled": true
+ },
+ {
+  "id": "geo",
+  "name": "جیو نیوز",
+  "lang": "en",
+  "type": "rss",
+  "url": "https://www.geo.tv/rss/1/1",
+  "group": "media",
+  "intl": true,
+  "enabled": true
+ },
+ {
+  "id": "arabnews",
+  "name": "عرب نیوز",
+  "lang": "en",
+  "type": "rss",
+  "url": "https://www.arabnews.com/rss.xml",
+  "group": "media",
+  "intl": true,
+  "enabled": true
+ },
+ {
+  "id": "dw-fa",
+  "name": "DW دري",
+  "lang": "fa",
+  "type": "rss",
+  "url": "https://rss.dw.com/rdf/rss-per-all",
+  "group": "media",
+  "intl": true,
+  "enabled": true
+ },
+ {
+  "id": "indy-fa",
+  "name": "انډیپنډنټ فارسي",
+  "lang": "fa",
+  "type": "rss",
+  "url": "https://www.independentpersian.com/rss.xml",
+  "group": "media",
+  "intl": true,
+  "enabled": true
+ },
+ {
+  "id": "xinhua",
+  "name": "شینهوا",
+  "lang": "en",
+  "type": "rss",
+  "url": "https://english.news.cn/rss/worldrss.xml",
+  "group": "media",
+  "intl": true,
+  "enabled": true
+ },
+ {
+  "id": "france24-asia",
+  "name": "فرانس ۲۴ آسیا",
+  "lang": "en",
+  "type": "rss",
+  "url": "https://www.france24.com/en/asia-pacific/rss",
+  "group": "media",
+  "intl": true,
+  "enabled": true
+ },
+ {
+  "id": "bbc-asia",
+  "name": "بي بي سي آسیا",
+  "lang": "en",
+  "type": "rss",
+  "url": "https://feeds.bbci.co.uk/news/world/asia/rss.xml",
+  "group": "media",
+  "intl": true,
+  "enabled": true
+ },
+ {
+  "id": "cgtn",
+  "name": "CGTN",
+  "lang": "en",
+  "type": "rss",
+  "url": "https://www.cgtn.com/subscribe/rss/section/world.xml",
+  "group": "media",
+  "intl": true,
+  "enabled": true
+ },
+ {
+  "id": "aa-en",
+  "name": "اناتولي آژانس",
+  "lang": "en",
+  "type": "rss",
+  "url": "https://www.aa.com.tr/en/rss/default?cat=asia-pacific",
+  "group": "media",
+  "intl": true,
+  "enabled": true
+ },
+ {
+  "id": "aa-ar",
+  "name": "الأناضول عربي",
+  "lang": "ar",
+  "type": "rss",
+  "url": "https://www.aa.com.tr/ar/rss/default?cat=live",
+  "group": "media",
+  "intl": true,
+  "enabled": true
+ }
 ]
