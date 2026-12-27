@@ -309,6 +309,94 @@
   }
   sync();
   renderList();
+
+  /* ---------- handoff from the news desk: ?from=news + localStorage "nibras-handoff" ---------- */
+  var toastEl = $("toast"), toastTimer = null;
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 3200);
+  }
+  function selectStory(s) {
+    var i = stories.indexOf(s);
+    if (i < 0) return;
+    if (playing) setPlaying(false);
+    var it = Reel.timeline[i];
+    t = it ? it.start + Math.min(0.5, it.dur / 2) : 0;
+    scrub.value = t;
+    timeEl.textContent = fmt(t) + " / " + fmt(Reel.duration);
+    if (window.ReelAudio) ReelAudio.seek(t);
+    Reel.draw(t);
+  }
+  function fetchImage(url) {
+    return fetch(url, { mode: "cors", credentials: "omit" }).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.blob();
+    }).then(function (b) {
+      if (!b || !b.size || !/^(image|video)\//.test(b.type)) throw new Error("not media");
+      return b;
+    }).catch(function () {
+      /* fallback: load with crossOrigin anonymous and re-encode through a canvas */
+      return new Promise(function (res, rej) {
+        var im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = function () {
+          try {
+            var c = document.createElement("canvas");
+            c.width = im.naturalWidth; c.height = im.naturalHeight;
+            c.getContext("2d").drawImage(im, 0, 0);
+            c.toBlob(function (b) { b ? res(b) : rej(new Error("toBlob")); }, "image/jpeg", 0.92);
+          } catch (e) { rej(e); }
+        };
+        im.onerror = function () { rej(new Error("load")); };
+        im.src = url;
+      });
+    });
+  }
+  (function handoff() {
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (e) { return; }
+    if (params.get("from") !== "news") return;
+    var raw = null;
+    try { raw = localStorage.getItem("nibras-handoff"); } catch (e) {}
+    try { localStorage.removeItem("nibras-handoff"); } catch (e) {}
+    params.delete("from");
+    try {
+      var q = params.toString();
+      history.replaceState(history.state, "", location.pathname + (q ? "?" + q : "") + location.hash);
+    } catch (e) {}
+    if (!raw) return;
+    var d;
+    try { d = JSON.parse(raw); } catch (e) { return; }
+    if (!d || typeof d !== "object") return;
+    var ts = +d.ts;
+    if (!isFinite(ts) || Math.abs(Date.now() - ts) > 3600000) return;
+    var text = String(d.headline || "").trim() || String(d.short || "").trim();
+    var loc = String(d.location || "").trim();
+    var url = String(d.imageUrl || "").trim();
+    if (!text && !url) return;
+
+    var s = makeStory({ text: text, loc: loc, blob: null, hs: (parseInt(hSize.value, 10) || 100) / 100 });
+    stories.push(s);
+    changed();
+    selectStory(s);
+    toast("له خبرونو مېز څخه راغی");
+
+    var msg = $("handoff-msg");
+    function failed() { if (msg) msg.textContent = "انځور رانغی، لاسي یې واچوئ"; }
+    if (!url) { failed(); return; }
+    fetchImage(url).then(function (blob) {
+      var i = stories.indexOf(s);
+      if (i < 0) return;
+      var m = makeStory({ text: s.text, loc: s.loc, blob: blob, zoom: s.zoom, ox: s.ox, oy: s.oy, hs: s.hs, dur: s.dur });
+      stories[i] = m;
+      changed();
+      selectStory(m);
+    }, failed);
+  })();
+
   last = performance.now();
   requestAnimationFrame(frame);
 })();

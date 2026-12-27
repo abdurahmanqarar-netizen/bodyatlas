@@ -343,9 +343,11 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) closeSheet(); });
 
   /* ---------- start: clean up, then reopen the latest project from the last 24 h ---------- */
-  if (!window.indexedDB) { $("projBtn").hidden = true; return; }
+  var HO = window.NBHandoff;
+  if (!window.indexedDB) { $("projBtn").hidden = true; if (HO) HO.run(); return; }
   if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist().catch(noop); } catch (e) {} }
   var intent = takeIntent();
+  if (HO && HO.pending) intent = "new";
   quiet = true;
   cleanup().then(function (list) {
     if (intent === "new") return;
@@ -358,5 +360,6 @@
   }).catch(function (e) { console.warn(e); }).then(function () {
     quiet = false;
     if (hasContent() && cur) { lastSig = JSON.stringify(snap()); lastPid = cur; }
+    if (HO) HO.run();
   });
 })();

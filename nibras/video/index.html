@@ -242,6 +242,8 @@
           .sync-tools { margin-bottom: 10px; }
       .mark-bar { position: sticky; bottom: 0; z-index: 4; padding: 10px 0 4px; margin-top: 8px; background: linear-gradient(to top, var(--d1) 70%, transparent); }
       #chunkList { padding-bottom: 8px; }
+      .x-toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; max-width: calc(100% - 32px); padding: 10px 18px; border-radius: var(--r-pill); background: var(--fill-primary); color: var(--text-primary-on); font: var(--type-label); box-shadow: var(--hark-shadow); transition: opacity var(--dur-quick) var(--ease-out); }
+      .x-toast[hidden] { display: none; }
 </style>
   </head>
   <body>
@@ -666,15 +668,15 @@
         return { paths: P, svg: svg, set: set, draw: draw };
       })();
     </script>
-    <script src="video.js?v=1798351194"></script>
-    <script src="outro.js?v=1798351194"></script>
-    <script src="mp4-muxer.min.js?v=1798351194"></script>
-    <script src="mp4export.js?v=1798351194"></script>
-    <script src="app.js?v=1798351194"></script>
-    <script src="clips.js?v=1798351194"></script>
-    <script src="scenes.js?v=1798351194"></script>
-    <script src="subs.js?v=1798351194"></script>
-    <script src="music.js?v=1798351194"></script>
+    <script src="video.js?v=1798351317"></script>
+    <script src="outro.js?v=1798351317"></script>
+    <script src="mp4-muxer.min.js?v=1798351317"></script>
+    <script src="mp4export.js?v=1798351317"></script>
+    <script src="app.js?v=1798351317"></script>
+    <script src="clips.js?v=1798351317"></script>
+    <script src="scenes.js?v=1798351317"></script>
+    <script src="subs.js?v=1798351317"></script>
+    <script src="music.js?v=1798351317"></script>
     <script>
       /* UI only: sliding segmented highlight and range fill */
       (function () {
@@ -712,7 +714,63 @@
         setInterval(fill, 150);
       })();
     </script>
-    <script src="projects.js?v=1798351194"></script>
+    <div class="x-toast" id="nbToast" role="status" aria-live="polite" hidden></div>
+    <script>
+      /* Hand-off from the news desk: ?from=news + localStorage "nibras-handoff" */
+      (function () {
+        var KEY = "nibras-handoff", data = null, done = false;
+        try {
+          if (new URLSearchParams(location.search).get("from") === "news") {
+            var d = JSON.parse(localStorage.getItem(KEY) || "null");
+            if (d && typeof d === "object" && d.ts && Math.abs(Date.now() - +d.ts) <= 3600000) data = d;
+            else localStorage.removeItem(KEY);
+          }
+        } catch (e) {}
+        function $(id) { return document.getElementById(id); }
+        function setField(id, v) { var el = $(id); if (!el) return; el.value = v || ""; el.dispatchEvent(new Event("input", { bubbles: true })); }
+        function toast(t) {
+          var el = $("nbToast"); el.textContent = t; el.hidden = false;
+          clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 3500);
+        }
+        function cleanUrl() {
+          try {
+            var u = new URL(location.href); u.searchParams.delete("from");
+            history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+          } catch (e) {}
+        }
+        function videoFailed() {
+          var n = $("videoName");
+          n.textContent = "وېډيو رانغله، لاسي یې واچوئ"; n.classList.add("warn");
+          var m = $("clipMsg"); if (m) m.textContent = "وېډيو رانغله، لاسي یې واچوئ";
+        }
+        function run() {
+          if (done || !data) return; done = true;
+          try { localStorage.removeItem(KEY); } catch (e) {}
+          cleanUrl();
+          setField("headline", data.headline);
+          setField("newsText", data.body || data.short);
+          setField("place", data.location);
+          toast("له خبرونو مېز څخه راغی");
+          if (!data.videoUrl) return;
+          fetch(data.videoUrl).then(function (r) {
+            if (!r.ok) throw new Error("http " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (!b.size || (b.type && !/^video\//.test(b.type) && b.type !== "application/octet-stream")) throw new Error("not video");
+            var nm = "وېډيو";
+            try { nm = decodeURIComponent(new URL(data.videoUrl, location.href).pathname.split("/").pop()) || nm; } catch (e) {}
+            var f; try { f = new File([b], nm, { type: b.type || "video/mp4" }); } catch (e) { f = b; f.name = nm; }
+            var inp = $("videoFile");
+            if (!inp.onchange) throw new Error("no handler");
+            inp.onchange.call({ files: [f] });
+          }).catch(videoFailed);
+        }
+        /* projects.js calls run() once it has set up; it starts a new project instead of reopening the last one */
+        window.NBHandoff = { pending: !!data, run: run };
+        if (data) setTimeout(run, 8000);
+      })();
+    </script>
+    <script src="projects.js?v=1798351317"></script>
   <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){})})}</script>
 </body>
 </html>
