@@ -507,5 +507,32 @@
   "group": "media",
   "intl": true,
   "enabled": true
+ },
+ {
+  "id": "hindukush-ps",
+  "name": "هندوکش غږ",
+  "lang": "ps",
+  "type": "rss",
+  "url": "https://hindukushpa.com/feed/",
+  "group": "emirate",
+  "enabled": true
+ },
+ {
+  "id": "hindukush-fa",
+  "name": "هندوکش دري",
+  "lang": "fa",
+  "type": "rss",
+  "url": "https://hindokosh.com/feed/",
+  "group": "emirate",
+  "enabled": true
+ },
+ {
+  "id": "almirsad-ps",
+  "name": "المرصاد",
+  "lang": "ps",
+  "type": "rss",
+  "url": "https://almirsaad.com/feed/",
+  "group": "emirate",
+  "enabled": true
  }
 ]
