@@ -16,7 +16,9 @@
     key: "nibras-gemini-key",
     outLang: "nibras-out-lang",
     auto: "nibras-auto-rewrite",
-    handoff: "nibras-handoff"
+    handoff: "nibras-handoff",
+    clean: "nibras-clean-image",
+    aiEdit: "nibras-ai-image-edit"
   };
   function get(k, d) {
     try {
@@ -33,8 +35,19 @@
       toast("په مبایل کې ځای نشته");
     }
   }
+  // Like set(), but reports a quota failure instead of toasting it.
+  function trySet(k, v) {
+    try {
+      localStorage.removeItem(k);
+      localStorage.setItem(k, JSON.stringify(v));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
 
   var MODEL = "gemini-3.5-flash-lite";
+  var IMAGE_MODEL = "gemini-2.5-flash-image";
   var PROXY = "https://images.weserv.nl/?url=";
   var LANGS = { ps: "پښتو", fa: "دري", en: "English", ar: "عربي" };
   var LANG_NAMES = { ps: "Pashto", fa: "Dari", en: "English", ar: "Arabic" };
@@ -114,14 +127,14 @@
     return el("button", { type: "button", class: "x-btn " + (cls || ""), onclick: onclick }, [ico ? icon(ico) : null, label]);
   }
   var toastTimer;
-  function toast(msg) {
+  function toast(msg, ms) {
     var t = $("toast");
     t.firstElementChild.textContent = msg;
     t.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       t.hidden = true;
-    }, 2600);
+    }, ms || 2600);
   }
   function pnum(n) {
     return String(n).replace(/\d/g, function (d) {
@@ -294,15 +307,14 @@
     var any = allItems().length > 0;
     list.slice(0, 300).forEach(function (it) {
       var rw = get(K.rewrites, {})[it.id];
-      box.appendChild(
-        newsCard(
-          it,
-          function () {
-            openSheet(it, null);
-          },
-          rw ? el("span", { class: "x-tag x-tag--on", text: "لیکل شوی" }) : null
-        )
+      var card = newsCard(
+        it,
+        function () {
+          openSheet(it, null);
+        },
+        rw ? el("span", { class: "x-tag x-tag--on", text: "لیکل شوی" }) : null
       );
+      box.appendChild(el("div", { class: "x-feeditem" }, [card, quickRow(it)]));
     });
     $("feed-empty").hidden = list.length > 0;
     $("feed-empty").firstElementChild.nextElementSibling.textContent = any ? "د دې فلټر لپاره خبر نشته." : "لا تر اوسه هېڅ خبر نشته.";
@@ -425,15 +437,34 @@
   function key() {
     return (localStorage.getItem(K.key) || "").trim();
   }
-  function gemini(body) {
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent?key=" + encodeURIComponent(key());
-    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+  function geminiRaw(body, model, timeoutMs) {
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + (model || MODEL) + ":generateContent?key=" + encodeURIComponent(key());
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl && timeoutMs ? setTimeout(function () { ctl.abort(); }, timeoutMs) : null;
+    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
       .then(function (r) {
         return r.json().then(function (j) {
-          if (!r.ok) throw new Error((j && j.error && j.error.message) || "HTTP " + r.status);
+          if (!r.ok) {
+            var e = new Error((j && j.error && j.error.message) || "HTTP " + r.status);
+            e.status = r.status;
+            throw e;
+          }
           return j;
         });
       })
+      .then(
+        function (j) {
+          clearTimeout(timer);
+          return j;
+        },
+        function (e) {
+          clearTimeout(timer);
+          throw e;
+        }
+      );
+  }
+  function gemini(body, model, timeoutMs) {
+    return geminiRaw(body, model, timeoutMs)
       .then(function (j) {
         var c = j.candidates && j.candidates[0];
         var parts = (c && c.content && c.content.parts) || [];
@@ -604,6 +635,287 @@
     });
   }
 
+  /* ---------- clean image (Gemini vision, then crop + blur) ---------- */
+  var CLEAN_PROMPT =
+    "This image comes from a news feed. Many such images are designed posters: a real photograph combined with text bands, headlines, captions, logos, borders, frames, tickers or watermarks.\n" +
+    "Return only JSON: {\"photo\": [ymin, xmin, ymax, xmax], \"text\": [[ymin, xmin, ymax, xmax], ...], \"has_design\": boolean}.\n" +
+    "All coordinates are integers on a 0-1000 scale of the full image.\n" +
+    "- photo: the largest rectangle that is the real photograph only, excluding text bands, headlines, captions, logos, borders, frames, tickers and watermarks. If the whole image is a clean photo, return [0, 0, 1000, 1000].\n" +
+    "- text: every remaining text, caption, logo or watermark box that lies inside that photo rectangle; [] if none.\n" +
+    "- has_design: true if the image has any text or graphic design overlay.";
+  var EDIT_PROMPT =
+    "Remove all text, captions, logos, watermarks, tickers and graphic design overlays from this photo; reconstruct the background naturally; keep the real photo unchanged otherwise";
+  var cleanCache = {};
+  function cleanOn() {
+    return !!key() && get(K.clean, true) !== false;
+  }
+  function loadImage(url) {
+    return fetch(url)
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.blob();
+      })
+      .then(function (blob) {
+        return new Promise(function (res, rej) {
+          var u = URL.createObjectURL(blob);
+          var im = new Image();
+          im.onload = function () {
+            res(im);
+          };
+          im.onerror = function () {
+            URL.revokeObjectURL(u);
+            rej(new Error("image"));
+          };
+          im.src = u;
+        });
+      });
+  }
+  function canvas(w, h) {
+    var c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w));
+    c.height = Math.max(1, Math.round(h));
+    return c;
+  }
+  function scaled(src, w, h, max) {
+    var s = Math.min(1, max / Math.max(w, h));
+    var c = canvas(w * s, h * s);
+    var x = c.getContext("2d");
+    x.imageSmoothingQuality = "high";
+    x.drawImage(src, 0, 0, c.width, c.height);
+    return c;
+  }
+  function jpeg64(c, q) {
+    return c.toDataURL("image/jpeg", q).split(",")[1];
+  }
+  function toBox(b) {
+    if (!Array.isArray(b) || b.length < 4) return null;
+    var v = b.slice(0, 4).map(function (n) {
+      return Math.max(0, Math.min(1000, Number(n)));
+    });
+    if (v.some(isNaN)) return null;
+    var o = { y0: Math.min(v[0], v[2]), x0: Math.min(v[1], v[3]), y1: Math.max(v[0], v[2]), x1: Math.max(v[1], v[3]) };
+    return o.x1 > o.x0 && o.y1 > o.y0 ? o : null;
+  }
+  function aiEdit(b64) {
+    return geminiRaw(
+      {
+        contents: [{ role: "user", parts: [{ inlineData: { mimeType: "image/jpeg", data: b64 } }, { text: EDIT_PROMPT }] }],
+        generationConfig: { responseModalities: ["IMAGE"] }
+      },
+      IMAGE_MODEL,
+      60000
+    )
+      .then(function (j) {
+        var parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+        var p = parts.filter(function (x) {
+          return x.inlineData || x.inline_data;
+        })[0];
+        if (!p) throw new Error("no image");
+        var d = p.inlineData || p.inline_data;
+        return loadImage("data:" + (d.mimeType || d.mime_type || "image/png") + ";base64," + d.data);
+      })
+      .then(function (img) {
+        return scaled(img, img.naturalWidth, img.naturalHeight, 1600);
+      });
+  }
+  function analyse(b64) {
+    return gemini(
+      {
+        contents: [{ role: "user", parts: [{ inlineData: { mimeType: "image/jpeg", data: b64 } }, { text: CLEAN_PROMPT }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              photo: { type: "ARRAY", items: { type: "INTEGER" } },
+              text: { type: "ARRAY", items: { type: "ARRAY", items: { type: "INTEGER" } } },
+              has_design: { type: "BOOLEAN" }
+            },
+            required: ["photo", "text", "has_design"]
+          },
+          temperature: 0
+        }
+      },
+      MODEL,
+      30000
+    ).then(function (t) {
+      return parseLoose(t, false);
+    });
+  }
+  // Covers one box with a strong blur: the region drawn at 1/12 and back up, with feathered edges.
+  function blurPatch(out, x, y, w, h) {
+    var m = Math.max(6, Math.round(Math.min(w, h) * 0.2));
+    x -= m;
+    y -= m;
+    w += 2 * m;
+    h += 2 * m;
+    var f = m;
+    var px = Math.max(0, Math.floor(x - f));
+    var py = Math.max(0, Math.floor(y - f));
+    var pw = Math.min(out.width, Math.ceil(x + w + f)) - px;
+    var ph = Math.min(out.height, Math.ceil(y + h + f)) - py;
+    if (pw < 2 || ph < 2) return;
+    var small = canvas(pw / 12, ph / 12);
+    var sx = small.getContext("2d");
+    sx.imageSmoothingQuality = "high";
+    sx.drawImage(out, px, py, pw, ph, 0, 0, small.width, small.height);
+    var patch = canvas(pw, ph);
+    var pctx = patch.getContext("2d");
+    pctx.imageSmoothingEnabled = true;
+    pctx.imageSmoothingQuality = "high";
+    pctx.drawImage(small, 0, 0, pw, ph);
+    var mask = canvas(pw, ph);
+    var mctx = mask.getContext("2d");
+    var off = pw + ph + 200;
+    mctx.fillStyle = "#000";
+    mctx.shadowColor = "#000";
+    mctx.shadowBlur = f;
+    mctx.shadowOffsetX = off;
+    mctx.fillRect(x - px - off, y - py, w, h);
+    pctx.globalCompositeOperation = "destination-in";
+    pctx.drawImage(mask, 0, 0);
+    out.getContext("2d").drawImage(patch, px, py);
+  }
+  function cropBlur(img, a) {
+    var W = img.naturalWidth,
+      H = img.naturalHeight;
+    var cx = 0,
+      cy = 0,
+      cw = W,
+      ch = H;
+    var p = toBox(a && a.photo);
+    if (p && ((p.x1 - p.x0) * (p.y1 - p.y0)) / 1e6 >= 0.35) {
+      cx = (p.x0 / 1000) * W;
+      cy = (p.y0 / 1000) * H;
+      cw = ((p.x1 - p.x0) / 1000) * W;
+      ch = ((p.y1 - p.y0) / 1000) * H;
+    }
+    var s = Math.min(1, 1600 / Math.max(cw, ch));
+    var out = canvas(cw * s, ch * s);
+    var o = out.getContext("2d");
+    o.imageSmoothingQuality = "high";
+    o.drawImage(img, cx, cy, cw, ch, 0, 0, out.width, out.height);
+    ((a && a.text) || []).forEach(function (t) {
+      var b = toBox(t);
+      if (!b) return;
+      var x0 = Math.max(0, ((b.x0 / 1000) * W - cx) * s);
+      var y0 = Math.max(0, ((b.y0 / 1000) * H - cy) * s);
+      var x1 = Math.min(out.width, ((b.x1 / 1000) * W - cx) * s);
+      var y1 = Math.min(out.height, ((b.y1 / 1000) * H - cy) * s);
+      if (x1 - x0 < 2 || y1 - y0 < 2) return;
+      blurPatch(out, x0, y0, x1 - x0, y1 - y0);
+    });
+    return out;
+  }
+  // Resolves to {canvas, url} with the cleaned JPEG as a data: URL; rejects on any failure.
+  function cleanImage(item) {
+    if (!item.image) return Promise.reject(new Error("no image"));
+    var k = item.image + "|" + (get(K.aiEdit, false) ? "ai" : "cb");
+    if (cleanCache[k]) return cleanCache[k];
+    var p = loadImage(proxied(item.image))
+      .then(function (img) {
+        var data = jpeg64(scaled(img, img.naturalWidth, img.naturalHeight, 1024), 0.85);
+        var first = get(K.aiEdit, false)
+          ? aiEdit(data).catch(function () {
+              return null;
+            })
+          : Promise.resolve(null);
+        return first.then(function (c) {
+          if (c) return c;
+          return analyse(data).then(function (a) {
+            return cropBlur(img, a);
+          });
+        });
+      })
+      .then(function (c) {
+        return { canvas: c, url: c.toDataURL("image/jpeg", 0.9) };
+      });
+    cleanCache[k] = p;
+    p.catch(function () {
+      delete cleanCache[k];
+    });
+    return p;
+  }
+
+  /* ---------- handoff to poster / reel / video ---------- */
+  function firstSentence(t) {
+    t = String(t || "").replace(/\s+/g, " ").trim();
+    if (!t) return "";
+    var m = t.match(/^.+?[.!?؟۔](?=\s|$)/);
+    var s = (m ? m[0] : t).trim();
+    var w = s.split(" ");
+    return w.length > 25 ? w.slice(0, 25).join(" ") + "…" : s;
+  }
+  function payload(item, x) {
+    x = x || {};
+    var now = Date.now();
+    return {
+      from: "news",
+      headline: x.headline || item.title || firstSentence(item.text),
+      short: x.short || firstSentence(item.text || item.title),
+      body: x.body || item.text || "",
+      location: x.location || "",
+      imageUrl: proxied(item.image),
+      videoUrl: item.video || "",
+      ts: now,
+      time: now
+    };
+  }
+  var sending = false;
+  function sendHandoff(target, item, x, useOriginal) {
+    if (sending) return;
+    var data = payload(item, x);
+    if (!data.headline && !data.body && !item.image && !item.video) return toast("دا خبر متن یا انځور نه لري");
+    sending = true;
+    var orig = data.imageUrl;
+    var wait = Promise.resolve(null);
+    if (item.image && !useOriginal && cleanOn()) {
+      toast("انځور پاکېږي…", 120000);
+      wait = cleanImage(item).catch(function () {
+        return null;
+      });
+    }
+    wait.then(function (res) {
+      data.ts = data.time = Date.now();
+      var ok = false;
+      if (res) {
+        data.imageUrl = res.url;
+        ok = trySet(K.handoff, data);
+        if (!ok) {
+          try {
+            data.imageUrl = scaled(res.canvas, res.canvas.width, res.canvas.height, 1080).toDataURL("image/jpeg", 0.8);
+            ok = trySet(K.handoff, data);
+          } catch (e) {}
+        }
+        if (!ok) data.imageUrl = orig;
+      }
+      if (!ok) ok = trySet(K.handoff, data);
+      if (!ok) {
+        sending = false;
+        return toast("په مبایل کې ځای نشته");
+      }
+      location.href = "../" + target + "/?from=news";
+    });
+  }
+  function quickRow(it) {
+    function q(label, ico, target) {
+      return el(
+        "button",
+        {
+          type: "button",
+          class: "x-qbtn",
+          "aria-label": label + " ته واستوه",
+          onclick: function (e) {
+            e.stopPropagation();
+            sendHandoff(target, it, get(K.rewrites, {})[it.id], false);
+          }
+        },
+        [icon(ico), label]
+      );
+    }
+    return el("div", { class: "x-quick", role: "group", "aria-label": "ژر لېږل" }, [q("پوسټر", "poster", "poster"), q("ریل", "reel", "reel"), q("وېډيو", "video", "video")]);
+  }
+
   /* ---------- detail / editor sheet ---------- */
   function openSheet(item, record) {
     state.current = { item: item, record: record };
@@ -623,6 +935,44 @@
       media.appendChild(img);
     }
     b.appendChild(media);
+
+    // Cleaned preview, with «اصلي انځور» to send the original instead.
+    var pick = { original: !cleanOn(), failed: false };
+    if (item.image && cleanOn()) {
+      var pv = img || el("img", { alt: "پاک شوی انځور", hidden: true });
+      if (!img) media.appendChild(pv);
+      var cleanUrl = "",
+        origSrc = "";
+      var note = el("span", { class: "x-muted", text: "انځور پاکېږي…" });
+      var tog = el("button", { type: "button", class: "x-chip", "aria-pressed": "false", hidden: true }, ["اصلي انځور"]);
+      function paintPick() {
+        tog.setAttribute("aria-pressed", pick.original ? "true" : "false");
+        note.textContent = pick.original ? "اصلي انځور به ولېږل شي." : "پاک شوی انځور به ولېږل شي.";
+        if (img) {
+          pv.src = pick.original ? origSrc : cleanUrl;
+          if (!pick.original) pv.hidden = false;
+        } else pv.hidden = pick.original;
+      }
+      tog.addEventListener("click", function () {
+        pick.original = !pick.original;
+        paintPick();
+      });
+      b.appendChild(el("div", { class: "x-row x-cleanrow" }, [tog, note]));
+      cleanImage(item).then(
+        function (res) {
+          if (!state.current || state.current.item !== item) return;
+          cleanUrl = res.url;
+          origSrc = pv.currentSrc || pv.src;
+          tog.hidden = false;
+          paintPick();
+        },
+        function () {
+          if (!state.current || state.current.item !== item) return;
+          pick.failed = true;
+          note.textContent = "انځور پاک نه شو — اصلي به ولېږل شي.";
+        }
+      );
+    }
 
     if (item.title || item.text) {
       b.appendChild(
@@ -687,14 +1037,8 @@
       var x = vals();
       return [x.headline, x.body].filter(Boolean).join("\n\n");
     }
-    function handoff(target, withShort) {
-      var x = vals();
-      if (!x.headline) return toast("لومړی سرلیک ولیکئ");
-      var data = { from: "news", headline: x.headline, location: x.location, imageUrl: proxied(item.image), time: Date.now() };
-      if (withShort) data.short = x.short;
-      if (target === "video") data.videoUrl = item.video || "";
-      set(K.handoff, data);
-      location.href = "../" + target + "/?from=news";
+    function handoff(target) {
+      sendHandoff(target, item, vals(), pick.original || pick.failed);
     }
 
     var status = record ? record.status : "draft";
@@ -770,9 +1114,9 @@
             window.open(item.video, "_blank", "noopener");
           })
         : null,
-      btn("پوسټر جوړ کړه", "poster", "x-btn--teal", function () { handoff("poster", false); }),
-      btn("ریل ته", "reel", "x-btn--teal", function () { handoff("reel", true); }),
-      btn("وېډيو ته", "video", "x-btn--teal", function () { handoff("video", true); }),
+      btn("پوسټر جوړ کړه", "poster", "x-btn--teal", function () { handoff("poster"); }),
+      btn("ریل ته", "reel", "x-btn--teal", function () { handoff("reel"); }),
+      btn("وېډيو ته", "video", "x-btn--teal", function () { handoff("video"); }),
       stBtn,
       btn("خوندي کړه", "save", "x-btn--main", function () { saveRecord(false); })
     ]);
@@ -845,6 +1189,15 @@
       set(K.auto, on);
       sw.setAttribute("aria-checked", on ? "true" : "false");
       if (on) autoRewrite();
+    });
+    [["set-clean", K.clean, true], ["set-aiedit", K.aiEdit, false]].forEach(function (c) {
+      var s = $(c[0]);
+      s.setAttribute("aria-checked", get(c[1], c[2]) ? "true" : "false");
+      s.addEventListener("click", function () {
+        var on = !get(c[1], c[2]);
+        set(c[1], on);
+        s.setAttribute("aria-checked", on ? "true" : "false");
+      });
     });
   }
 
@@ -924,6 +1277,11 @@
       logo.src = logo.dataset.src;
     } else logo.remove();
     setInterval(renderFeed, 60000);
+    // Coming back from a tool (back button / page cache): allow sending again.
+    window.addEventListener("pageshow", function () {
+      sending = false;
+      $("toast").hidden = true;
+    });
   }
 
   /* Bahij Janna lives beside the sibling tools, one folder up; load it at run time. */

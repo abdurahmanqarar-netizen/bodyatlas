@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>النبراس — د خبرونو مېز</title>
-    <link rel="stylesheet" href="../hark.css?v=1798351317" />
+    <link rel="stylesheet" href="../hark.css?v=1798355371" />
     <style>
       :root {
         --x-deep: #003040;
@@ -33,7 +33,6 @@
       body {
         margin: 0;
         padding-bottom: calc(76px + env(safe-area-inset-bottom));
-        overflow-x: hidden;
         background-image: radial-gradient(900px 500px at 80% -10%, rgba(32, 176, 192, 0.18), transparent 70%);
         background-attachment: fixed;
       }
@@ -560,6 +559,159 @@
         color: var(--x-ink-2);
         padding: 10px 0 4px;
       }
+      /* quick handoff row on feed cards */
+      .x-feeditem {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+      .x-quick {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .x-quick::-webkit-scrollbar {
+        display: none;
+      }
+      .x-qbtn {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 44px;
+        padding: 0 10px;
+        border-radius: 100px;
+        border: 1px solid var(--x-stroke);
+        background: var(--x-glass-2);
+        color: var(--x-ink);
+        font-size: 13px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .x-qbtn .x-icon {
+        width: 16px;
+        height: 16px;
+      }
+      .x-qbtn[disabled] {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .x-cleanrow {
+        margin: -2px 0 12px;
+      }
+
+      /* phone width: nothing may be wider than the viewport */
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: hidden;
+        overflow-x: clip;
+      }
+      img,
+      video,
+      canvas,
+      iframe,
+      input,
+      select,
+      textarea {
+        max-width: 100%;
+      }
+      .x-wrap,
+      .x-panel,
+      .x-cards,
+      .x-cards > *,
+      .x-card,
+      .x-card__body,
+      .x-seg,
+      .x-row,
+      .x-list,
+      .x-item,
+      .x-item__b,
+      .x-sheet,
+      .x-sheet__in,
+      .x-media,
+      details.x-src,
+      .x-field,
+      .x-btn,
+      .x-grid2 > *,
+      .x-head__in,
+      .x-head__in > div,
+      .x-tabs,
+      .x-tabs__in {
+        min-width: 0;
+        max-width: 100%;
+      }
+      .x-sheet__in {
+        max-width: min(760px, 100%);
+      }
+      .x-wrap {
+        max-width: min(760px, 100%);
+      }
+      .x-panel,
+      .x-card,
+      .x-item,
+      .x-empty,
+      .x-muted,
+      .x-err,
+      details.x-src,
+      .x-sheet__in,
+      .x-head h1,
+      .x-head p,
+      a {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      pre,
+      code {
+        max-width: 100%;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      .x-seg {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      .x-cards {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .x-grid2 {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      @media (max-width: 420px) {
+        .x-grid2 {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .x-home {
+          padding: 0 10px;
+        }
+      }
+      .x-head__in > div {
+        flex: 1 1 auto;
+      }
+      .x-btn {
+        white-space: normal;
+      }
+      select.x-field {
+        text-overflow: ellipsis;
+      }
+      .x-tabs,
+      .x-sheet,
+      .x-toast {
+        width: 100%;
+      }
+      .x-tabs__in {
+        width: 100%;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .x-toast span {
+        max-width: calc(100% - 28px);
+        text-align: center;
+      }
       [hidden] {
         display: none !important;
       }
@@ -696,6 +848,23 @@
             </div>
             <button class="x-sw" type="button" id="set-auto" role="switch" aria-checked="false" aria-label="اتومات بیا لیکل"></button>
           </div>
+          <div class="x-item" style="margin-top: 8px">
+            <div class="x-item__b">
+              <b>پاک انځور</b>
+              <span>د لېږلو مخکې Gemini له انځور څخه متن، لوګو او چوکاټ لرې کوي. کیلي غواړي.</span>
+            </div>
+            <button class="x-sw" type="button" id="set-clean" role="switch" aria-checked="true" aria-label="پاک انځور"></button>
+          </div>
+          <details class="x-src" style="margin-top: 8px">
+            <summary>پرمختللي تنظیمات</summary>
+            <div class="x-item" style="margin-top: 8px">
+              <div class="x-item__b">
+                <b>د AI انځور ایډیټ (پیسه لرونکی کیلي)</b>
+                <span>لومړی gemini-2.5-flash-image متن لرې او شاليد بیا جوړوي؛ که ناکام شي، پرې کول او تته کول کارېږي.</span>
+              </div>
+              <button class="x-sw" type="button" id="set-aiedit" role="switch" aria-checked="false" aria-label="د AI انځور ایډیټ"></button>
+            </div>
+          </details>
         </div>
         <div class="x-panel">
           <h2>نورې وسیلې</h2>
@@ -746,8 +915,8 @@
 
     <div class="x-toast" id="toast" hidden><span></span></div>
 
-    <script src="../hark.js?v=1798351317"></script>
-    <script src="app.js?v=1798351317"></script>
+    <script src="../hark.js?v=1798355371"></script>
+    <script src="app.js?v=1798355371"></script>
   <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){})})}</script>
 </body>
 </html>
