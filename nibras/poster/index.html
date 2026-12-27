@@ -2532,6 +2532,24 @@
           schedule();
           onChange();
           toast("له خبرونو مېز څخه راغی");
+          if (h.returnTo) {
+            // review queue: one tap sends the edited poster back to its news item
+            var rb = document.createElement("button");
+            rb.type = "button";
+            rb.textContent = "✓ خبر ته بېرته ولېږئ";
+            rb.setAttribute("style", "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;border:0;border-radius:14px;padding:14px 22px;font:inherit;font-weight:700;font-size:17px;color:#fff;background:#1f9d55;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer");
+            rb.addEventListener("click", function () {
+              try {
+                var cv = document.getElementById("poster");
+                var d = cv.toDataURL("image/jpeg", 0.88);
+                localStorage.setItem("nibras-poster-return", JSON.stringify({ id: String(h.returnTo), dataUrl: d, ts: Date.now() }));
+                rb.textContent = "✓ ولېږل شو";
+                toast("پوسټر خبر ته ولېږل شو");
+                setTimeout(function () { try { window.close(); } catch (e) {} if (!window.closed) location.href = "../review/"; }, 700);
+              } catch (e) { toast("ونه لېږل شو"); }
+            });
+            document.body.appendChild(rb);
+          }
           var note = $("handoff-note");
           function fail() { note.hidden = false; }
           if (!h.imageUrl) return;

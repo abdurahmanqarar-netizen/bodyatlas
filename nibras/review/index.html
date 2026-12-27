@@ -66,7 +66,7 @@ dialog form{padding:16px;overflow:auto;max-height:92vh}
     <label>پوسټر</label>
     <button type="button" class="btn" id="pedit">🎨 پوسټر ایډیټ کړئ</button>
     <label class="btn g up">⬆ ایډیټ شوی پوسټر پورته کړئ<input type="file" id="pfile" accept="image/*" hidden></label>
-    <p class="meta" id="pnote">پوسټر سټوډیو کې ایډیټ کړئ، ډاونلوډ یې کړئ، بیا یې دلته پورته کړئ.</p>
+    <p class="meta" id="pnote">پوسټر ایډیټ کړئ او هلته «خبر ته بېرته ولېږئ» ووهئ.</p>
   </div></div>
   <p class="meta" id="enote"></p>
   <div class="row"><button class="btn" value="save" id="esave">ثبت او خپور کړئ</button><button class="btn g" value="cancel" formnovalidate>لغوه</button></div>
@@ -129,13 +129,23 @@ function render(){
 var editing=null,newPoster=null;
 $("pedit").onclick=function(){
   var f=$("ef"),o=editing.o;
-  try{localStorage.setItem("nibras-handoff",JSON.stringify({ts:Date.now(),time:Date.now(),headline:f.elements.headline.value||f.elements.title.value,location:f.elements.location.value,imageUrl:img(o.image||"")}))}catch(e){}
+  try{localStorage.setItem("nibras-handoff",JSON.stringify({ts:Date.now(),time:Date.now(),headline:f.elements.headline.value||f.elements.title.value,location:f.elements.location.value,imageUrl:img(o.image||""),returnTo:o.id}))}catch(e){}
   window.open("../poster/?from=news","_blank");
 };
 $("pfile").onchange=function(){
   var fl=this.files&&this.files[0];if(!fl)return;
   P.compressImage(fl,1080,0.9).then(function(d){newPoster=d;$("eposter").src=d;$("pnote").textContent="✓ نوی پوسټر ټاکل شو؛ «ثبت» یې کوي."},function(){toast("انځور ونه لوستل شو")});
 };
+function takeReturn(){
+  var r=null;try{r=JSON.parse(localStorage.getItem("nibras-poster-return")||"null")}catch(e){}
+  if(!r||!r.dataUrl||!editing||String(editing.o.id)!==r.id||Date.now()-r.ts>7200000)return;
+  try{localStorage.removeItem("nibras-poster-return")}catch(e){}
+  newPoster=r.dataUrl;$("eposter").src=r.dataUrl;$("pnote").textContent="✓ ایډیټ شوی پوسټر راغی؛ «ثبت او خپور کړئ» یې خپروي.";toast("ایډیټ شوی پوسټر راغی");
+  if(!$("dlg").open)$("dlg").showModal();
+}
+window.addEventListener("storage",function(e){if(e.key==="nibras-poster-return")takeReturn()});
+window.addEventListener("focus",takeReturn);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)takeReturn()});
 function uploadPoster(o){
   if(!newPoster)return Promise.resolve(null);
   var path="images/auto/"+(o.slug||o.id)+"-poster-m"+Date.now().toString(36)+".jpg";
@@ -145,7 +155,7 @@ function openEdit(o,mode){
   editing={o:o,mode:mode};var f=$("ef");
   ["title","headline","location","category","summary","body"].forEach(function(k){f.elements[k].value=o[k]||(k==="category"?"afghanistan":"")});
   f.elements.headline.parentNode;$("enote").textContent=mode==="q"?"که سرلیک یا ځای بدل کړئ، پوسټر بیا جوړېږي.":"د وېبسایټ خبر به سم شي (فیسبوک پوسټ نه بدلېږي).";
-  newPoster=null;$("pfile").value="";$("eposter").src=img(o.poster||o.image||"");$("pnote").textContent="پوسټر سټوډیو کې ایډیټ کړئ، ډاونلوډ یې کړئ، بیا یې دلته پورته کړئ.";
+  newPoster=null;$("pfile").value="";$("eposter").src=img(o.poster||o.image||"");$("pnote").textContent="پوسټر ایډیټ کړئ او هلته «خبر ته بېرته ولېږئ» ووهئ.";
   $("dlg").showModal();
 }
 $("dlg").addEventListener("close",function(){
