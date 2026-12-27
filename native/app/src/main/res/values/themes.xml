@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Nibras" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/nibras_navy</item>
+        <item name="android:statusBarColor">@color/nibras_navy</item>
+        <item name="android:navigationBarColor">@color/nibras_navy</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23" xmlns:tools="http://schemas.android.com/tools">false</item>
+    </style>
+    <color name="nibras_navy">#FF003040</color>
+</resources>
