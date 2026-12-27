@@ -19,7 +19,9 @@
   var sting = $("a-sting");
   var voice = null;
 
-  var current = "news-11", volume = 0.55, sfxOn = true, transKey = "whoosh";
+  var current = "news-11", volume = 0.55, sfxOn = true, transKey = "whoosh", voiceVol = 1;
+  var ownFile = null, voiceFile = null;
+  function notify() { try { window.dispatchEvent(new CustomEvent("reel:change")); } catch (e) {} }
   function transEl() { return transKey === "none" ? null : trans[transKey]; }
   var preview = null, playing = false, prevT = 0;
   var tl = { cuts: [], pops: [], outroStart: null, total: 0 };
@@ -36,7 +38,7 @@
     musicGain = ac.createGain(); musicGain.gain.value = volume;
     duck = ac.createGain();
     fade = ac.createGain();
-    voiceGain = ac.createGain();
+    voiceGain = ac.createGain(); voiceGain.gain.value = voiceVol;
     sfxGain = ac.createGain(); sfxGain.gain.value = 0.9;
     stingGain = ac.createGain();
     musicGain.connect(duck); duck.connect(fade); fade.connect(master);
@@ -194,39 +196,59 @@
     if (ac) musicGain.gain.setTargetAtTime(volume, ac.currentTime, 0.03);
   });
 
-  $("m-upload").addEventListener("change", function () {
-    var file = this.files && this.files[0];
-    if (!file) return;
+  var vVol = $("v-vol"), vVolOut = $("v-vol-out");
+  if (vVol) vVol.addEventListener("input", function () {
+    voiceVol = (parseInt(vVol.value, 10) || 0) / 100;
+    vVolOut.textContent = vVol.value + "%";
+    if (ac) voiceGain.gain.setTargetAtTime(voiceVol, ac.currentTime, 0.03);
+  });
+
+  function clearOwn() {
+    if (tracks.own) { tracks.own.pause(); URL.revokeObjectURL(tracks.own.src); }
+    tracks.own = null; ownFile = null;
+    $("m-own-row").hidden = true;
+    if (current === "own") select("news-11");
+  }
+  function setOwn(file, name) {
     if (tracks.own) { tracks.own.pause(); URL.revokeObjectURL(tracks.own.src); }
     var el = document.createElement("audio");
     el.preload = "auto"; el.loop = true;
     el.src = URL.createObjectURL(file);
-    tracks.own = el;
-    var row = $("m-own-row");
-    row.hidden = false;
-    $("m-own-name").textContent = "خپل: " + file.name;
+    tracks.own = el; ownFile = { blob: file, name: name || file.name || "" };
+    $("m-own-row").hidden = false;
+    $("m-own-name").textContent = "خپل: " + ownFile.name;
     select("own");
-  });
-
-  $("m-voice").addEventListener("change", function () {
+  }
+  $("m-upload").addEventListener("change", function () {
     var file = this.files && this.files[0];
     if (!file) return;
+    setOwn(file, file.name);
+  });
+
+  function setVoice(file, name) {
     clearVoice();
     voice = document.createElement("audio");
     voice.preload = "auto";
     voice.src = URL.createObjectURL(file);
-    $("m-voice-name").textContent = file.name;
+    voiceFile = { blob: file, name: name || file.name || "" };
+    $("m-voice-name").textContent = voiceFile.name;
     $("m-voice-row").hidden = false;
+  }
+  $("m-voice").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    if (!file) return;
+    setVoice(file, file.name);
   });
   $("m-voice-clear").addEventListener("click", function () {
     clearVoice();
     $("m-voice").value = "";
+    notify();
   });
   function clearVoice() {
     if (!voice) return;
     voice.pause();
     URL.revokeObjectURL(voice.src);
-    voice = null;
+    voice = null; voiceFile = null;
     $("m-voice-row").hidden = true;
   }
 
@@ -263,6 +285,13 @@
     get out() { ensure(); return master; },
     get track() { return current; },
     get volume() { return volume; },
-    get sfxOn() { return sfxOn; }
+    get sfxOn() { return sfxOn; },
+    get ownFile() { return ownFile; },
+    get voiceFile() { return voiceFile; },
+    setOwn: setOwn,
+    clearOwn: clearOwn,
+    setVoice: setVoice,
+    clearVoice: function () { clearVoice(); $("m-voice").value = ""; },
+    stopPreview: stopPreview
   };
 })();

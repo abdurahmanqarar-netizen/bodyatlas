@@ -102,26 +102,32 @@
   }
 
   function remove(i) {
-    var s = stories.splice(i, 1)[0];
-    if (s && s.media && s.media.tagName === "VIDEO") s.media.pause();
-    if (s && s.url) setTimeout(function () { URL.revokeObjectURL(s.url); }, 1000);
+    dropStory(stories.splice(i, 1)[0]);
     changed();
+  }
+
+  /* tells projects.js that the reel changed, so it can auto-save */
+  function notify() {
+    try { window.dispatchEvent(new CustomEvent("reel:change")); } catch (e) {}
   }
 
   function changed() {
     sync();
     renderList();
     Reel.draw(t);
+    notify();
   }
 
-  addBtn.addEventListener("click", function () {
-    var text = fText.value.trim();
-    if (!text) { fText.focus(); return; }
-    var s = { id: ++seq, text: text, loc: fLoc.value.trim(), media: null, kind: null, url: null, zoom: 1, ox: 0, oy: 0 };
-    var file = fMedia.files && fMedia.files[0];
+  /* build a story from saved data: { text, loc, blob, zoom, ox, oy, dur } */
+  function makeStory(d) {
+    var s = { id: ++seq, text: d.text || "", loc: d.loc || "", media: null, kind: null, url: null, blob: null,
+              zoom: d.zoom || 1, ox: d.ox || 0, oy: d.oy || 0 };
+    if (d.dur) s.dur = d.dur;
+    var file = d.blob;
     if (file) {
+      s.blob = file;
       s.url = URL.createObjectURL(file);
-      if (/^video\//.test(file.type)) {
+      if (/^video\//.test(file.type) || d.kind === "video") {
         var v = document.createElement("video");
         v.muted = true; v.defaultMuted = true; v.playsInline = true;
         v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
@@ -136,7 +142,28 @@
         s.media = im; s.kind = "image";
       }
     }
-    stories.push(s);
+    return s;
+  }
+
+  function dropStory(s) {
+    if (s && s.media && s.media.tagName === "VIDEO") s.media.pause();
+    if (s && s.url) setTimeout(function () { URL.revokeObjectURL(s.url); }, 1000);
+  }
+
+  function replaceStories(list) {
+    if (playing) setPlaying(false);
+    stories.forEach(dropStory);
+    stories = (list || []).map(makeStory);
+    t = 0;
+    if (window.ReelAudio) ReelAudio.seek(0);
+    changed();
+  }
+
+  addBtn.addEventListener("click", function () {
+    var text = fText.value.trim();
+    if (!text) { fText.focus(); return; }
+    var file = fMedia.files && fMedia.files[0];
+    stories.push(makeStory({ text: text, loc: fLoc.value.trim(), blob: file || null }));
     fText.value = ""; fLoc.value = ""; fMedia.value = "";
     changed();
   });
@@ -183,12 +210,14 @@
     if (!s) return;
     s.zoom = (parseInt(zoom.value, 10) || 100) / 100;
     zoomOut.textContent = zoom.value + "%";
+    notify();
   });
   fitReset.addEventListener("click", function () {
     var s = current();
     if (!s) return;
     s.zoom = 1; s.ox = 0; s.oy = 0;
     zoom.value = 100; zoomOut.textContent = "100%";
+    notify();
   });
   canvas.addEventListener("pointerdown", function (e) {
     if (playing) return;
@@ -211,6 +240,7 @@
     if (!drag || e.pointerId !== drag.id) return;
     drag = null;
     stage.classList.remove("is-drag");
+    notify();
   }
   canvas.addEventListener("pointerup", endDrag);
   canvas.addEventListener("pointercancel", endDrag);
@@ -233,7 +263,9 @@
     get stories() { return stories; },
     get time() { return t; },
     set time(v) { t = v; },
-    setPlaying: setPlaying
+    get playing() { return playing; },
+    setPlaying: setPlaying,
+    replaceStories: replaceStories
   };
 
   if (document.fonts && document.fonts.load) {

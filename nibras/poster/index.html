@@ -452,6 +452,23 @@
       @media (prefers-reduced-motion: reduce) {
         .x-app *, .x-app *::before, .x-app *::after { transition: none !important; }
       }
+
+      /* projects + settings reset */
+      .x-baracts { display: flex; align-items: center; gap: 8px; }
+      .x-baracts .x-ghost { background: #174d5b; color: #fff; }
+      .x-baracts .x-ghost:active { background: #1f5d6d; }
+      .x-projs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .x-proj { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px 12px; align-items: center; padding: 10px; border-radius: 12px; background: #174d5b; border: .5px solid var(--x-hair); }
+      .x-proj.is-current { border-color: #F57220; }
+      .x-sheet .x-proj__thumb { width: 64px; height: 64px; max-height: none; object-fit: cover; margin: 0; border-radius: 8px; background: #003040; }
+      .x-proj__text { min-width: 0; }
+      .x-proj__title { margin: 0; font-weight: 700; font-size: 15px; line-height: 1.5; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .x-proj__meta { margin: 0; font-size: 13px; line-height: 1.6; color: rgba(255,255,255,.72); }
+      .x-proj__acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+      .x-proj__acts .x-ghost { flex: 1 1 auto; font-size: 14px; padding: 0 10px; }
+      .x-pin[aria-pressed="true"] { background: #C4520C; border-color: #F57220; }
+      .x-linkbtn { min-height: var(--tap); padding: 0; border: 0; background: none; color: #20B0C0; font-weight: 700; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+      .x-linkbtn:focus-visible { outline: 2px solid #F57220; outline-offset: 2px; border-radius: 6px; }
     </style>
   </head>
   <body>
@@ -477,14 +494,22 @@
       <symbol id="i-a-up" viewBox="0 0 24 24"><path d="m14 11 4-4 4 4M18 16V7M2 16l4.039-9.69a.5.5 0 0 1 .923 0L11 16M3.304 13h6.392"/></symbol>
       <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
     </svg>
     <div class="page" id="top">
       <main class="x-app">
         <header class="x-bar">
           <p class="x-brand"><img id="brand-logo" src="../logo-480.png" alt="" />النبراس</p>
-          <button type="button" class="x-iconbtn" id="download" aria-label="پوسټر ښکته کړه">
-            <svg class="x-i" aria-hidden="true"><use href="#i-download"/></svg>
-          </button>
+          <div class="x-baracts">
+            <button type="button" class="x-ghost" id="proj-open" aria-haspopup="dialog">
+              <svg class="x-i x-i--sm" aria-hidden="true"><use href="#i-folder"/></svg>پروژې
+            </button>
+            <button type="button" class="x-iconbtn" id="download" aria-label="پوسټر ښکته کړه">
+              <svg class="x-i" aria-hidden="true"><use href="#i-download"/></svg>
+            </button>
+          </div>
         </header>
 
         <section class="x-stage" id="stage" aria-label="د پوسټر بڼه">
@@ -510,6 +535,10 @@
                 <span class="x-switch__state" id="decor-state">ON</span>
                 <span class="x-switch__track" aria-hidden="true"></span>
               </button>
+            </div>
+            <div class="x-toggle-row">
+              <span class="x-hint">وروستي تنظیمات په خپله ساتل کېږي</span>
+              <button type="button" class="x-linkbtn" id="settings-reset">تنظیمات بېرته اصلي ته</button>
             </div>
           </div>
 
@@ -729,6 +758,23 @@
             <div class="x-btnrow" id="share-row" hidden>
               <button type="button" class="x-ghost" id="out-share"><svg class="x-i x-i--sm" aria-hidden="true"><use href="#i-share"/></svg>شریکول</button>
             </div>
+          </div>
+        </div>
+
+        <div class="x-sheet" id="proj" hidden>
+          <div class="x-sheet__card" role="dialog" aria-modal="true" aria-labelledby="proj-title">
+            <div class="x-sheet__head">
+              <h2 id="proj-title">پروژې</h2>
+              <div class="x-baracts">
+                <button type="button" class="x-ghost" id="proj-new"><svg class="x-i x-i--sm" aria-hidden="true"><use href="#i-plus"/></svg>نوې</button>
+                <button type="button" class="x-iconbtn x-iconbtn--plain" id="proj-close" aria-label="بندول">
+                  <svg class="x-i" aria-hidden="true"><use href="#i-x"/></svg>
+                </button>
+              </div>
+            </div>
+            <p class="x-hint">پروژې یوازې په همدې مبایل/براوزر کې ساتل کېږي. بې پنه پروژې د وروستي بدلون نه ۲۴ ساعته وروسته ړنګېږي.</p>
+            <ul class="x-projs" id="proj-list"></ul>
+            <p class="x-status" id="proj-empty" role="status"></p>
           </div>
         </div>
       </main>
@@ -1695,6 +1741,7 @@
         }
 
         function schedule() {
+          onChange();
           if (queued) return;
           queued = true;
           ready.then(function () { requestAnimationFrame(draw); });
@@ -1850,7 +1897,7 @@
             if (!f) return;
             var im = new Image();
             im.onload = function () {
-              state.photos[i] = { img: im, name: f.name, zoom: 1, px: 0, py: 0 };
+              state.photos[i] = { img: im, name: f.name, blob: f, zoom: 1, px: 0, py: 0 };
               syncSlot(i);
               schedule();
             };
@@ -1947,7 +1994,7 @@
           delete ptrs[e.pointerId];
           var n = Object.keys(ptrs).length;
           if (drag && n < 2) drag.pinch = null;
-          if (!n) drag = null;
+          if (!n) { drag = null; onChange(); }
         }
         cv.addEventListener("pointerup", endPtr);
         cv.addEventListener("pointercancel", endPtr);
@@ -2006,16 +2053,22 @@
           var f = e.target.files && e.target.files[0];
           if (!f) return;
           var im = new Image();
-          im.onload = function () { setLogo(im, f.name); };
+          im.onload = function () {
+            state.logoBlob = f; state.logoName = f.name;
+            idb("meta", "readwrite", function (s) { return s.put({ blob: f, name: f.name }, "logo"); }).catch(function () {});
+            setLogo(im, f.name);
+          };
           im.onerror = function () { toast("دا لوګو پرانیستل نه شو، بل انځور وټاکئ."); };
           im.src = URL.createObjectURL(f);
         });
         $("logo-brand").addEventListener("click", function () {
           $("logo-file").value = "";
+          state.logoBlob = null; state.logoName = "";
           setLogo(brandLogo, "النبراس");
         });
         $("logo-clear").addEventListener("click", function () {
           $("logo-file").value = "";
+          state.logoBlob = null; state.logoName = "";
           setLogo(null, "");
         });
 
@@ -2034,6 +2087,7 @@
         });
 
         // text color swatches: "auto" keeps each template's own colors
+        var swatchMarks = [];
         var SWATCHES = [["سپین", "#FFFFFF"], ["نارنجي", "#F57220"], ["سور", "#E3262B"], ["ژېړ", "#FFC21A"], ["فیروزي", "#20B0C0"], ["تور", "#0A0A0A"]];
         Array.prototype.forEach.call(document.querySelectorAll(".x-swatches"), function (row) {
           var key = row.getAttribute("data-color");
@@ -2049,6 +2103,7 @@
             if (!matched) custom.style.background = v;
           }
           function pick(v) { state[key] = v; mark(); schedule(); }
+          swatchMarks.push(function () { mark(); if (state[key] === "") custom.style.background = ""; });
           function add(val, name, cls, txt) {
             var b = document.createElement("button");
             b.type = "button";
@@ -2154,6 +2209,305 @@
             toast("شریکول ونه شول");
           });
         });
+
+        // ===== remembered settings (localStorage) =====
+        var SET_KEY = "nibras-poster-settings";
+        var DEFAULTS = { template: "classic", size: "square", hScale: 1, hColor: "", eColor: "", tag: true, decor: true, dateOn: true, dateMode: "both", layout: 1, split: "h", logo: "none", logoScale: 1, logoDx: 0, logoDy: 0 };
+        var booted = false, suppress = false;
+        function getSettings() {
+          return {
+            template: state.template, size: state.size, hScale: state.hScale, hColor: state.hColor, eColor: state.eColor,
+            tag: state.tag, decor: state.decor, dateOn: dateOpt.on, dateMode: dateOpt.mode, layout: state.layout, split: state.split,
+            logo: state.logo ? (state.logo === brandLogo ? "brand" : "custom") : "none",
+            logoScale: state.logoScale, logoDx: state.logoDx, logoDy: state.logoDy
+          };
+        }
+        function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(getSettings())); } catch (e) {} }
+        function loadSettings() { try { return JSON.parse(localStorage.getItem(SET_KEY) || "null") || {}; } catch (e) { return {}; } }
+        function q(sel) { return document.querySelector(sel); }
+        function setSwitch(id, stateId, on) { $(id).setAttribute("aria-checked", String(on)); $(stateId).textContent = on ? "ON" : "OFF"; }
+        function okColor(c) { return typeof c === "string" && /^(#[0-9A-Fa-f]{6})?$/.test(c); }
+        function num(v, d, a, b) { v = +v; return isFinite(v) ? clamp(v, a, b) : d; }
+        function applySettings(raw) {
+          var s = Object.assign({}, DEFAULTS, raw || {});
+          state.template = ["classic", "half", "breaking", "banner", "flame"].indexOf(s.template) >= 0 ? s.template : "classic";
+          pressGroup("button[data-template]", q('button[data-template="' + state.template + '"]'));
+          state.size = SIZES[s.size] ? s.size : "square";
+          pressGroup("button[data-size]", q('button[data-size="' + state.size + '"]'));
+          state.hScale = Math.round(num(s.hScale, 1, 0.5, 1.8) * 100) / 100; syncHSize();
+          state.hColor = okColor(s.hColor) ? s.hColor : ""; state.eColor = okColor(s.eColor) ? s.eColor : "";
+          swatchMarks.forEach(function (m) { m(); });
+          state.tag = s.tag !== false; setSwitch("tag-toggle", "tag-state", state.tag);
+          state.decor = s.decor !== false; setSwitch("decor-toggle", "decor-state", state.decor);
+          dateOpt.on = s.dateOn !== false; setSwitch("date-toggle", "date-state", dateOpt.on); $("date-opts").hidden = !dateOpt.on;
+          dateOpt.mode = ["solar", "greg", "both"].indexOf(s.dateMode) >= 0 ? s.dateMode : "both";
+          pressGroup("button[data-datemode]", q('button[data-datemode="' + dateOpt.mode + '"]'));
+          state.layout = s.layout === 2 ? 2 : 1;
+          pressGroup("button[data-layout]", q('button[data-layout="' + state.layout + '"]'));
+          state.split = s.split === "v" ? "v" : "h";
+          pressGroup("button[data-split]", q('button[data-split="' + state.split + '"]'));
+          syncLayout();
+          state.logoScale = Math.round(num(s.logoScale, 1, 0.4, 2.5) * 100) / 100; syncLogoSize();
+          state.logoDx = num(s.logoDx, 0, -1, 1); state.logoDy = num(s.logoDy, 0, -1, 1);
+          syncDate();
+          return s;
+        }
+        function loadImg(blob) {
+          return new Promise(function (res, rej) {
+            var im = new Image();
+            im.onload = function () { res(im); };
+            im.onerror = rej;
+            im.src = URL.createObjectURL(blob);
+          });
+        }
+        function applyLogo(mode, blob, name) {
+          $("logo-file").value = "";
+          if (mode === "brand") { state.logoBlob = null; state.logoName = ""; setLogo(brandLogo, "النبراس"); return Promise.resolve(); }
+          if (mode === "custom" && blob) {
+            return loadImg(blob).then(function (im) { state.logoBlob = blob; state.logoName = name || ""; setLogo(im, name || ""); })
+              .catch(function () { state.logoBlob = null; setLogo(null, ""); });
+          }
+          state.logoBlob = null; state.logoName = ""; setLogo(null, "");
+          return Promise.resolve();
+        }
+        $("settings-reset").addEventListener("click", function () {
+          try { localStorage.removeItem(SET_KEY); } catch (e) {}
+          suppress = true;
+          applySettings(DEFAULTS);
+          applyLogo("none");
+          suppress = false;
+          onChange();
+          schedule();
+          toast("تنظیمات بېرته اصلي ته واوښتل");
+        });
+
+        // ===== projects (IndexedDB) =====
+        var DAY = 24 * 3600 * 1000;
+        var dbp = null;
+        function openDb() {
+          if (!dbp) dbp = new Promise(function (res, rej) {
+            if (!window.indexedDB) return rej(new Error("no indexedDB"));
+            var r = indexedDB.open("nibras-poster", 1);
+            r.onupgradeneeded = function () {
+              var d = r.result;
+              if (!d.objectStoreNames.contains("projects")) d.createObjectStore("projects", { keyPath: "id" });
+              if (!d.objectStoreNames.contains("meta")) d.createObjectStore("meta");
+            };
+            r.onsuccess = function () { res(r.result); };
+            r.onerror = function () { rej(r.error); };
+          });
+          return dbp;
+        }
+        function idb(store, mode, fn) {
+          return openDb().then(function (d) {
+            return new Promise(function (res, rej) {
+              var t = d.transaction(store, mode), out, rq = fn(t.objectStore(store));
+              if (rq) rq.onsuccess = function () { out = rq.result; };
+              t.oncomplete = function () { res(out); };
+              t.onerror = t.onabort = function () { rej(t.error); };
+            });
+          });
+        }
+        function allProjects() { return idb("projects", "readonly", function (s) { return s.getAll(); }).then(function (l) { return l || []; }); }
+        function purgeExpired() {
+          var now = Date.now();
+          return allProjects().then(function (list) {
+            var dead = list.filter(function (p) { return !p.pinned && now - p.updated > DAY; });
+            if (!dead.length) return list;
+            return idb("projects", "readwrite", function (s) { dead.forEach(function (p) { s.delete(p.id); }); }).then(function () {
+              if (dead.some(function (p) { return p.id === cur.id; })) cur = { id: null, created: 0, pinned: false };
+              return list.filter(function (p) { return dead.indexOf(p) < 0; });
+            });
+          });
+        }
+
+        var cur = { id: null, created: 0, pinned: false }, saveTimer = null;
+        function onChange() {
+          if (!booted || suppress) return;
+          saveSettings();
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(saveProject, 1000);
+        }
+        function hasContent() {
+          return !!($("headline").value.trim() || $("place").value.trim() || state.photos[0].blob || state.photos[1].blob);
+        }
+        function thumb() {
+          try {
+            draw();
+            var w = 128, h = Math.round(128 * cv.height / cv.width), c = document.createElement("canvas");
+            c.width = w; c.height = h;
+            c.getContext("2d").drawImage(cv, 0, 0, w, h);
+            return c.toDataURL("image/jpeg", 0.72);
+          } catch (e) { return ""; }
+        }
+        function saveProject() {
+          if (!cur.id && !hasContent()) return;
+          if (!cur.id) { cur.id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); cur.created = Date.now(); }
+          var rec = {
+            id: cur.id, created: cur.created, updated: Date.now(), pinned: cur.pinned,
+            headline: $("headline").value, place: $("place").value,
+            date: $("date").value, dateManual: $("date-manual").value,
+            photos: state.photos.map(function (p) { return p.blob ? { blob: p.blob, name: p.name, zoom: p.zoom, px: p.px, py: p.py } : null; }),
+            logoBlob: state.logoBlob || null, logoName: state.logoName || "",
+            settings: getSettings(), thumb: thumb()
+          };
+          idb("projects", "readwrite", function (s) { return s.put(rec); })
+            .then(function () { if (!$("proj").hidden) renderProjects(); })
+            .catch(function () {});
+        }
+        function flushSave() { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; if (booted) saveProject(); } }
+
+        function headWords(t) {
+          var w = String(t || "").replace(/\*/g, "").trim().split(/\s+/).filter(Boolean);
+          if (!w.length) return "بې سرلیکه پوسټر";
+          return w.slice(0, 6).join(" ") + (w.length > 6 ? "…" : "");
+        }
+        function whenText(ts) {
+          var d = new Date(ts), now = new Date();
+          var hm = fa(pad2(d.getHours()) + ":" + pad2(d.getMinutes()));
+          return d.toDateString() === now.toDateString() ? "نن " + hm : fa(d.getDate()) + " " + MONTHS[d.getMonth()] + " " + hm;
+        }
+        function leftText(p) {
+          if (p.pinned) return "تل لپاره ساتل شوې";
+          var ms = Math.max(0, p.updated + DAY - Date.now()), h = Math.floor(ms / 3600000);
+          if (h >= 1) return fa(h) + " ساعته پاتې";
+          return fa(Math.max(1, Math.floor(ms / 60000))) + " دقیقې پاتې";
+        }
+        function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+        function iconBtn(icon, label, cls) {
+          var b = el("button", "x-ghost" + (cls ? " " + cls : ""));
+          b.type = "button";
+          var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("class", "x-i x-i--sm"); svg.setAttribute("aria-hidden", "true");
+          var use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+          use.setAttribute("href", "#" + icon);
+          svg.appendChild(use);
+          b.appendChild(svg);
+          b.appendChild(document.createTextNode(label));
+          return b;
+        }
+        function renderProjects() {
+          return purgeExpired().then(function (list) {
+            list.sort(function (a, b) { return b.updated - a.updated; });
+            var ul = $("proj-list");
+            ul.innerHTML = "";
+            $("proj-empty").textContent = list.length ? "" : "تر اوسه هېڅ پروژه نشته. پوسټر جوړ کړئ، په خپله خوندي کېږي.";
+            list.forEach(function (p) {
+              var li = el("li", "x-proj" + (p.id === cur.id ? " is-current" : ""));
+              var im = el("img", "x-proj__thumb");
+              im.alt = "";
+              if (p.thumb) im.src = p.thumb;
+              li.appendChild(im);
+              var tx = el("div", "x-proj__text");
+              tx.appendChild(el("p", "x-proj__title", headWords(p.headline)));
+              tx.appendChild(el("p", "x-proj__meta", (p.id === cur.id ? "اوسنۍ · " : "") + "خوندي شوې: " + whenText(p.updated)));
+              tx.appendChild(el("p", "x-proj__meta", leftText(p)));
+              li.appendChild(tx);
+              var acts = el("div", "x-proj__acts");
+              var open = el("button", "x-ghost", "پرانیزه"); open.type = "button";
+              open.addEventListener("click", function () { openProject(p.id); });
+              var pin = iconBtn("i-pin", "تل لپاره وساته", "x-pin");
+              pin.setAttribute("aria-pressed", String(!!p.pinned));
+              pin.addEventListener("click", function () { setPinned(p.id, !p.pinned); });
+              var del = iconBtn("i-trash", "ړنګه");
+              var armed = null;
+              del.addEventListener("click", function () {
+                if (!armed) {
+                  del.lastChild.textContent = "ډاډه یاست؟";
+                  armed = setTimeout(function () { armed = null; del.lastChild.textContent = "ړنګه"; }, 3000);
+                  return;
+                }
+                clearTimeout(armed);
+                deleteProject(p.id);
+              });
+              acts.appendChild(open); acts.appendChild(pin); acts.appendChild(del);
+              li.appendChild(acts);
+              ul.appendChild(li);
+            });
+          }).catch(function () {
+            $("proj-list").innerHTML = "";
+            $("proj-empty").textContent = "په دې براوزر کې پروژې نه شي ساتل کېدای.";
+          });
+        }
+        function setPinned(id, on) {
+          if (id === cur.id) cur.pinned = on;
+          idb("projects", "readwrite", function (s) {
+            var r = s.get(id);
+            r.onsuccess = function () { var p = r.result; if (p) { p.pinned = on; if (!on) p.updated = Date.now(); s.put(p); } };
+          }).then(renderProjects).catch(function () {});
+          toast(on ? "دا پروژه تل لپاره ساتل کېږي" : "دا پروژه به ۲۴ ساعته وروسته ړنګه شي");
+        }
+        function deleteProject(id) {
+          if (id === cur.id) { clearTimeout(saveTimer); saveTimer = null; cur = { id: null, created: 0, pinned: false }; }
+          idb("projects", "readwrite", function (s) { return s.delete(id); }).then(renderProjects).catch(function () {});
+          toast("پروژه ړنګه شوه");
+        }
+        function clearContent() {
+          $("headline").value = ""; $("place").value = ""; $("date-manual").value = ""; $("date").value = isoToday();
+          [0, 1].forEach(function (i) { state.photos[i] = blankSlot(); $("photo-" + i).value = ""; syncSlot(i); });
+        }
+        function openProject(id) {
+          flushSave();
+          idb("projects", "readonly", function (s) { return s.get(id); }).then(function (p) {
+            if (!p) { renderProjects(); return; }
+            suppress = true;
+            clearTimeout(saveTimer); saveTimer = null;
+            cur = { id: p.id, created: p.created, pinned: !!p.pinned };
+            clearContent();
+            $("headline").value = p.headline || ""; $("place").value = p.place || "";
+            if (p.date) $("date").value = p.date;
+            $("date-manual").value = p.dateManual || "";
+            var s = applySettings(p.settings);
+            var jobs = (p.photos || []).map(function (ph, i) {
+              if (!ph || !ph.blob || i > 1) return null;
+              return loadImg(ph.blob).then(function (im) {
+                state.photos[i] = { img: im, name: ph.name || "", blob: ph.blob, zoom: num(ph.zoom, 1, 1, 3), px: num(ph.px, 0, -1, 1), py: num(ph.py, 0, -1, 1) };
+                syncSlot(i);
+              }).catch(function () {});
+            });
+            jobs.push(applyLogo(s.logo, p.logoBlob, p.logoName));
+            return Promise.all(jobs).then(function () {
+              syncDate();
+              suppress = false;
+              saveSettings();
+              if (state.logoBlob) idb("meta", "readwrite", function (st) { return st.put({ blob: state.logoBlob, name: state.logoName }, "logo"); }).catch(function () {});
+              schedule();
+              closeProjects();
+              openTool("text");
+              toast("پروژه پرانیستل شوه");
+            });
+          }).catch(function () { suppress = false; toast("پروژه پرانیستل نه شوه"); });
+        }
+        function newProject() {
+          flushSave();
+          cur = { id: null, created: 0, pinned: false };
+          clearContent();
+          syncDate();
+          schedule();
+          closeProjects();
+          openTool("text");
+          $("headline").focus();
+          toast("نوی پوسټر پیل شو");
+        }
+        function openProjects() { $("proj").hidden = false; renderProjects(); $("proj-close").focus(); }
+        function closeProjects() { if ($("proj").hidden) return; $("proj").hidden = true; $("proj-open").focus(); }
+        $("proj-open").addEventListener("click", function () { flushSave(); openProjects(); });
+        $("proj-close").addEventListener("click", closeProjects);
+        $("proj-new").addEventListener("click", newProject);
+        $("proj").addEventListener("click", function (e) { if (e.target === this) closeProjects(); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("proj").hidden) closeProjects(); });
+        document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flushSave(); });
+        window.addEventListener("pagehide", flushSave);
+
+        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
+
+        // boot: restore last-used settings (and a custom logo), then start saving
+        var startS = applySettings(loadSettings());
+        var logoJob = startS.logo === "custom"
+          ? idb("meta", "readonly", function (s) { return s.get("logo"); }).then(function (m) { return applyLogo(m ? "custom" : "none", m && m.blob, m && m.name); })
+          : applyLogo(startS.logo);
+        logoJob.catch(function () { return applyLogo("none"); }).then(function () { booted = true; schedule(); });
+        purgeExpired().catch(function () {});
 
         schedule();
       })();
