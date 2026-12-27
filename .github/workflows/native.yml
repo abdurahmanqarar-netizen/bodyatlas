@@ -38,3 +38,36 @@ jobs:
           body: "Fully native Android app (Kotlin + Jetpack Compose). Stage 1: Home, Poster maker, Rates/Weather/Date poster. Built automatically from native/ (run ${{ github.run_number }})."
           files: al-nibras-native.apk
           make_latest: false
+  shots:
+    # render checks: native posters/screens (Robolectric) next to the web canvas output (headless Chrome)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - name: Native renders
+        working-directory: native
+        run: gradle testDebugUnitTest --no-daemon --tests '*ShotsTest*' || true
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Web renders
+        run: |
+          npm i --no-save --silent puppeteer@23
+          (python3 -m http.server 8080 >/dev/null 2>&1 &) ; sleep 2
+          node native/scripts/web-shots.mjs || true
+      - name: Pack
+        run: |
+          mkdir -p native/app/build/shots
+          cp -r native/app/build/reports/tests native/app/build/shots/test-report 2>/dev/null || true
+          cd native/app/build && zip -qr $GITHUB_WORKSPACE/shots.zip shots && ls -la $GITHUB_WORKSPACE/shots.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: native-shots
+          name: native render checks
+          body: "CI render checks (not an app release)."
+          files: shots.zip
+          prerelease: true
+          make_latest: false

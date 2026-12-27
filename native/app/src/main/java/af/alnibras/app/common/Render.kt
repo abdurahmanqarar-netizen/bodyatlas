@@ -12,9 +12,11 @@ val RenderThread = Executors.newSingleThreadExecutor { r -> Thread(r, "poster-re
 
 private var fontsCache: Fonts? = null
 fun appFonts(ctx: Context): Fonts = fontsCache ?: Fonts(
-    ResourcesCompat.getFont(ctx, R.font.bahij_janna_regular)!!,
-    ResourcesCompat.getFont(ctx, R.font.bahij_janna_bold)!!
+    ResourcesCompat.getFont(ctx, R.font.bahij_janna_regular) ?: android.graphics.Typeface.DEFAULT,
+    ResourcesCompat.getFont(ctx, R.font.bahij_janna_bold) ?: android.graphics.Typeface.DEFAULT_BOLD
 ).also { fontsCache = it }
+/** tests load the TTFs from disk */
+fun setAppFonts(f: Fonts) { fontsCache = f }
 
 /** two bitmaps per size: draw into the one that is not on screen */
 class BufferPool {
