@@ -2,8 +2,9 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var FADE = 1.5, DUCK = 0.35, SFX_VOL = 0.4;
-  var TRACKS = ["breaking", "calm", "epic", "tech"];
-  var sel = "none", vol = 0.35, fade = true, sfx = true;
+  var TRACKS = Array.prototype.map.call(document.querySelectorAll("audio[data-track]"), function (a) { return a.id.slice(4); });
+  var SFX = Array.prototype.map.call(document.querySelectorAll("audio[data-sfx]"), function (a) { return a.id.slice(4); });
+  var sel = TRACKS[0] || "none", vol = 0.35, fade = true, sfxSel = "whoosh", lastT = -1;
   var ctx = null, master = null, sfxGain = null, outs = [], routed = {};
   var playing = false, previewing = null, lastChunk = -1, quietUntil = 0;
   var list = $("musList");
@@ -41,9 +42,24 @@
     }
     list.appendChild(li);
   }
-  row("none", "هېڅ", false);
   TRACKS.forEach(function (k) { row(k, el(k).dataset.name, true); });
-  row("custom", "خپل میوزیک", false);
+  row("none", "هېڅ", false);
+  row("custom", "خپل میوزیک (اپلوډ)", false);
+
+  /* transition sound chips */
+  var sfxBox = $("sfxList");
+  function sfxChip(key, name) {
+    var b = document.createElement("button");
+    b.type = "button"; b.dataset.v = key; b.textContent = name;
+    if (key === sfxSel) b.className = "on";
+    b.onclick = function () {
+      sfxSel = key;
+      sfxBox.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      if (key !== "none" && !playing) whoosh();
+    };
+    sfxBox.appendChild(b);
+  }
+  if (sfxBox) { SFX.forEach(function (k) { sfxChip(k, $("sfx-" + k).dataset.name); }); sfxChip("none", "هېڅ"); }
 
   function syncRadios() {
     list.querySelectorAll("input[type=radio]").forEach(function (r) { r.checked = r.value === sel; });
@@ -72,12 +88,11 @@
     update(true);
   });
   $("musFade").addEventListener("change", function () { fade = this.checked; update(true); });
-  $("musSfx").addEventListener("change", function () { sfx = this.checked; });
 
   /* ---------- audio graph ---------- */
   function route(a) {
     if (!ctx || routed[a.id]) return;
-    try { ctx.createMediaElementSource(a).connect(a.id === "mus-whoosh" ? sfxGain : master); routed[a.id] = true; }
+    try { ctx.createMediaElementSource(a).connect(a.id.indexOf("sfx-") === 0 ? sfxGain : master); routed[a.id] = true; }
     catch (e) { console.warn(e); }
   }
   function connect(dest) {
@@ -179,10 +194,27 @@
   }
   function resetChunk(t) {
     lastChunk = window.NB && NB.chunkAt ? NB.chunkAt(t || 0) : -1;
+    lastT = -1;
+  }
+
+  /* timeline position inside the clip sequence (loops under a longer voice track) */
+  function seqPos(t) {
+    var Q = window.NBSeq, D = Q ? Q.duration() : 0;
+    if (S().hasAudio && D > 0) return t % D;
+    return t;
+  }
+  function crossedCut(a, b) {
+    var cuts = S().scenes || [];
+    if (a < 0) return false;
+    if (b < a) return true; /* sequence looped: the start is a cut */
+    for (var i = 0; i < cuts.length; i++) if (cuts[i] > 0.05 && cuts[i] > a && cuts[i] <= b) return true;
+    return false;
   }
 
   function whoosh() {
-    var w = $("mus-whoosh");
+    if (sfxSel === "none") return;
+    var w = $("sfx-" + sfxSel);
+    if (!w) return;
     route(w);
     if (!ctx) w.volume = SFX_VOL;
     if (w.preload === "none") { w.preload = "auto"; w.load(); }
@@ -194,13 +226,14 @@
   function tick() {
     if (playing) {
       update(false);
-      if (window.NB && NB.chunkAt) {
-        var c = NB.chunkAt(appNow());
-        if (c !== lastChunk) {
-          if (c > lastChunk && c >= 0 && sel !== "none" && sfx && performance.now() > quietUntil) whoosh();
-          lastChunk = c;
-        }
+      var O = window.NibrasOutro, inOutro = O && O.time() >= 0, hit = false;
+      if (window.NB && NB.chunkAt && !inOutro) {
+        var t = appNow(), c = NB.chunkAt(t), p = seqPos(t);
+        if (c !== lastChunk) { if (c > lastChunk && c >= 0) hit = true; lastChunk = c; }
+        if (crossedCut(lastT, p)) hit = true;
+        lastT = p;
       }
+      if (hit && sfxSel !== "none" && performance.now() > quietUntil) { whoosh(); quietUntil = performance.now() + 350; }
       var a = cur();
       if (a && a.paused && a.getAttribute("src") && a.readyState >= 2) { var p = a.play(); if (p && p.catch) p.catch(function () {}); }
     }
