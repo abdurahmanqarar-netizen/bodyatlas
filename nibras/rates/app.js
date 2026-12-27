@@ -762,18 +762,40 @@
     if (c <= 1) return "clear"; if (c === 2) return "part"; if (c === 45 || c === 48) return "fog";
     return "cloud";
   }
-  function decide(d, k) {
+  // hours of the day that matter: today = from now to 21:00, tomorrow = 06:00-21:00 (Kabul)
+  function kabulHour() { return +new Date().toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Kabul" }) % 24; }
+  function winSeries(h, v, k, agg) {
+    if (!h || !h.time) return [null];
+    var from = k === 0 ? Math.max(6, kabulHour()) : 6, to = 21;
+    return MODELS.map(function (m) {
+      var a = h[v + "_" + m] || (m === MODELS[0] ? h[v] : null); if (!a) return null;
+      var acc = null;
+      for (var i = k * 24 + from; i <= k * 24 + to && i < a.length; i++) {
+        var x = a[i]; if (x == null || !isFinite(x)) continue;
+        acc = acc == null ? x : agg === "max" ? Math.max(acc, x) : acc + x;
+      }
+      return acc;
+    });
+  }
+  function decide(d, k, h) {
     var mx = median(series(d, "temperature_2m_max", k)), mn = median(series(d, "temperature_2m_min", k));
-    var pr = median(series(d, "precipitation_sum", k)), sn = median(series(d, "snowfall_sum", k));
-    var pp = mean(series(d, "precipitation_probability_max", k));
+    var prs = winSeries(h, "precipitation", k, "sum"), sns = winSeries(h, "snowfall", k, "sum");
+    var pr = median(prs), sn = median(sns);
+    var pps = vals(winSeries(h, "precipitation_probability", k, "max"));
+    var pp = pps.length ? median(pps) : mean(series(d, "precipitation_probability_max", k));
+    if (pr == null) pr = median(series(d, "precipitation_sum", k));
+    if (sn == null) sn = median(series(d, "snowfall_sum", k));
+    var wetModels = vals(prs).filter(function (x) { return x >= 1; }).length;
     var codes = vals(series(d, "weather_code", k)).sort(function (x, y) { return x - y; });
     var mid = codes.length ? codes[Math.floor((codes.length - 1) / 2)] : null, kk;
+    var wet = pr != null && pr >= 1 && wetModels >= 2 && (pp == null || pp >= 50);
     if (pr == null && pp == null) kk = mid == null ? null : wmo(mid);
-    else if ((pp != null && pp < 30) || (pr != null && pr < 0.5)) kk = cover(mid);
+    else if (!wet) kk = cover(mid >= 51 ? 3 : mid);
     else if (codes.filter(function (c) { return c >= 95; }).length >= 2) kk = "storm";
     else if (sn != null && sn >= 0.5 && mx != null && mx <= 6) kk = "snow";
-    else if (sn != null && sn > 0 && mx != null && mx <= 9) kk = "mix";
+    else if (sn != null && sn > 0.2 && mx != null && mx <= 9) kk = "mix";
     else kk = "rain";
+    if (!wet && pp != null) pp = Math.min(pp, 30);
     return { k: kk, max: mx, min: mn, p: pp == null ? null : Math.round(pp) };
   }
   function fetchWx() {
@@ -781,12 +803,14 @@
       "&longitude=" + CITY.map(function (c) { return c[2]; }).join(",") +
       "&models=" + MODELS.join(",") +
       "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,snowfall_sum,rain_sum" +
+      "&hourly=precipitation,precipitation_probability,snowfall" +
       "&timezone=Asia%2FKabul&forecast_days=2";
     return getJSON(url).then(function (j) {
       var arr = Array.isArray(j) ? j : [j];
       S.wx = arr.map(function (loc) {
         var d = loc.daily || {};
-        return [0, 1].map(function (k) { return decide(d, k); });
+        var h = loc.hourly || null;
+        return [0, 1].map(function (k) { return decide(d, k, h); });
       });
       S.wxAt = Date.now(); return true;
     });
