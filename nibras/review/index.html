@@ -38,6 +38,7 @@ textarea{min-height:90px;line-height:1.7}label{font-weight:700;font-size:14px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--d);color:#fff;padding:10px 16px;border-radius:12px;z-index:20;max-width:90%;text-align:center}
 dialog{border:0;border-radius:16px;padding:0;width:min(680px,96vw);max-height:92vh}
 dialog form{padding:16px;overflow:auto;max-height:92vh}
+.ago{display:inline-block;font-size:13px;font-weight:700;color:#0b6b77;background:#e3f6f8;border-radius:8px;padding:2px 9px;margin-bottom:4px}
 .badge{display:inline-block;font-size:12px;border-radius:8px;padding:1px 8px;background:#e3f6f8;color:#0b6b77;margin-inline-end:4px}
 </style>
 </head>
@@ -72,6 +73,12 @@ var P=window.AlNibrasPublish, CFG=P.config, RAW="https://raw.githubusercontent.c
 var $=function(id){return document.getElementById(id)}, main=$("main"), tab="q", Q={items:[]}, QSHA=null, ARTS=[];
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function toast(m,ms){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},ms||2600)}
+function fa(n){return String(n).replace(/\d/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[d]})}
+function ago(t,plain){if(!t)return"";var d=new Date(t);if(isNaN(d))return"";var m=Math.round((Date.now()-d)/60000);
+  var rel=m<1?"همدا اوس":m<60?fa(m)+" دقیقې مخکې":m<1440?fa(Math.floor(m/60))+" ساعته"+(m%60>=5?" "+fa(m%60)+" دقیقې":"")+" مخکې":fa(Math.floor(m/1440))+" ورځې مخکې";
+  var k=new Date(d.getTime()+270*60000),hh=k.getUTCHours(),mm=k.getUTCMinutes();
+  var txt=rel+" · "+fa((hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm);
+  return plain?txt:'<span class="ago">🕒 '+txt+'</span>'}
 function img(u){if(!u)return"";return /^https?:/.test(u)?u:RAW+u.replace(/^\//,"")}
 function api(method,path,body){
   var h={"Accept":"application/vnd.github+json","Authorization":"Bearer "+P.getToken()};
@@ -101,14 +108,14 @@ function render(){
   if(tab==="q"){
     if(!pend.length){main.innerHTML='<div class="empty">انتظار لیست خالي دی ✓<br><small>نوي حساس خبرونه هر ۳۰ دقیقې دلته راځي.</small></div>';return}
     main.innerHTML=pend.map(function(i){return '<div class="card" data-id="'+esc(i.id)+'">'+(i.poster?'<img loading="lazy" src="'+esc(img(i.poster))+'">':(i.image?'<img loading="lazy" src="'+esc(img(i.image))+'">':''))+
-     '<div class="cb"><h2>'+esc(i.title)+'</h2>'+(i.reason?'<div class="why">ولې انتظار کې: '+esc(i.reason)+'</div>':'')+
+     '<div class="cb">'+ago(i.news_time||i.queued)+(i.news_time&&i.queued?'<span class="meta"> &nbsp;لیست ته: '+ago(i.queued,1)+'</span>':'')+'<h2>'+esc(i.title)+'</h2>'+(i.reason?'<div class="why">ولې انتظار کې: '+esc(i.reason)+'</div>':'')+
      '<div class="meta"><span class="badge">'+esc(P.CATEGORIES[i.category]||i.category)+'</span>'+esc(i.location||"")+' · سرچینه: <a target="_blank" rel="noopener" href="'+esc(i.source_url)+'">'+esc(i.source_name)+'</a></div>'+
      '<div class="sum">'+esc(i.summary)+'</div></div>'+
      '<div class="acts"><button class="b-pub" data-a="pub">خپور کړئ</button><button class="b-ed" data-a="ed">ایډیټ کړئ</button><button class="b-rej" data-a="rej">رد کړئ</button></div></div>'}).join("");
   }else{
     if(!ARTS.length){main.innerHTML='<div class="empty">لا خپور شوی خبر نشته.</div>';return}
     main.innerHTML=ARTS.slice(0,60).map(function(a){return '<div class="card pub" data-id="'+esc(a.id)+'">'+(a.image?'<img loading="lazy" src="'+esc(img(a.image))+'">':'')+
-     '<div class="cb"><h2>'+esc(a.title)+'</h2><div class="meta">'+(a.auto?'<span class="badge">اتومات</span>':'')+esc((a.published||"").slice(0,16).replace("T"," "))+' · <a target="_blank" href="'+esc(P.articleUrl(a))+'">کتل</a></div></div>'+
+     '<div class="cb">'+ago(a.published)+'<h2>'+esc(a.title)+'</h2><div class="meta">'+(a.auto?'<span class="badge">اتومات</span>':'')+'<a target="_blank" href="'+esc(P.articleUrl(a))+'">کتل</a></div></div>'+
      '<div class="acts"><button class="b-ed" data-a="ped">ایډیټ کړئ</button><button class="b-rej" data-a="pdel">ړنګ کړئ</button></div></div>'}).join("");
   }
 }
@@ -151,6 +158,7 @@ function boot(){
    .then(render,function(e){if(e.status===401){P.clearToken();return setupView()}main.innerHTML='<div class="empty">تېروتنه: '+esc(e.message)+'</div>'});
 }
 boot();
+setInterval(function(){if(!$("dlg").open)render()},60000);
 setInterval(function(){if(tab==="q"&&P.getToken()&&!$("dlg").open)loadQueue().then(render).catch(function(){})},60000);
 })();
 </script>
