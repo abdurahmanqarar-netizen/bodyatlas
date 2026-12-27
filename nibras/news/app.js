@@ -1505,7 +1505,7 @@
         });
     }
     var acts = el("div", { class: "x-row", style: "margin-top:8px" }, [
-      a.url ? el("a", { class: "x-btn", href: a.url, target: "_blank", rel: "noopener" }, [icon("globe"), "خبر وګورئ"]) : null,
+      (a.url = a.url || (a.slug ? "https://alnibras.dpdns.org/a/" + a.slug + "/" : "")) ? el("a", { class: "x-btn", href: a.url, target: "_blank", rel: "noopener" }, [icon("globe"), "خبر وګورئ"]) : null,
       published
         ? btn("له خپرېدو لرې کړه", null, "", function () {
             run(function (i) { return P.unpublish(i); }, { status: "draft" }, "له خپرېدو لرې شو");
