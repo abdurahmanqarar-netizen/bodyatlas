@@ -17,8 +17,10 @@
       .x-back { color: #dbe7ea; text-decoration: underline; min-height: var(--tap); display: inline-flex; align-items: center; font: 400 15px "Bahij Janna", var(--sans); }
       .x-stage { width: min(100%, calc(62vh * 9 / 16)); height: auto; aspect-ratio: 9 / 16; margin: 0 auto; border-radius: var(--r-m); overflow: hidden; background: #00202b; box-shadow: var(--hark-shadow); }
       .x-stage canvas { width: 100%; height: 100%; display: block; }
-      .x-stage.is-pan { touch-action: pan-y; cursor: grab; }
-      .x-stage.is-pan.is-edit { touch-action: none; }
+      .x-stage.is-pan { touch-action: pan-y; }
+      .x-stage.is-pan.is-edit { touch-action: none; cursor: grab; }
+      .x-fit-edit { width: 100%; }
+      .x-fit-edit[aria-pressed="true"] { border-color: #F57220; color: #ffd3b5; }
       .x-stage.is-pan.is-drag { cursor: grabbing; }
       .x-credit { font: 400 12px/1.5 "Bahij Janna", var(--sans); color: #9fb6bd; margin: 0; }
       .x-ctrl { display: flex; align-items: center; gap: 12px; direction: ltr; }
@@ -136,6 +138,7 @@
       .x-size .x-prev { font: 700 15px "Bahij Janna", var(--sans); }
       .x-size-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
       .x-size-foot .x-hint { flex: 1 1 180px; }
+      .x-tag[hidden] { display: none; }
       .x-tag { display: inline-block; margin-inline-start: 6px; padding: 0 8px; border-radius: var(--r-pill); background: #C4580F; color: #fff; font: 400 12px/20px "Bahij Janna", var(--sans); vertical-align: middle; }
     </style>
   </head>
@@ -165,8 +168,8 @@
 
         <section class="x-panel" aria-label="ځای په ځای کول" id="fit-panel">
           <h2>ځای په ځای کول</h2>
+          <button class="x-ghost x-fit-edit" type="button" id="fit-edit" aria-pressed="false">کشول: بند</button>
           <p class="x-hint">«کشول» فعال کړئ، بیا انځور یا وېډيو په ګوته کش کړئ. کله چې بند وي، پاڼه په یوه ګوته سکرول کېږي.</p>
-          <button class="x-ghost" type="button" id="fit-edit" aria-pressed="false" style="margin:6px 0 10px;width:100%">کشول: بند</button>
           <div class="x-row">
             <label for="fit-zoom">لویول</label>
             <input type="range" id="fit-zoom" min="100" max="200" step="1" value="100" />
@@ -298,7 +301,7 @@
             <div class="x-bar" role="progressbar" aria-label="د ریل جوړېدل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="e-bar"><span id="e-fill"></span></div>
           </div>
           <div class="x-result" id="e-result" hidden>
-            <p>ریل جوړ شو او ښکته شو.</p>
+            <p>ریل جوړ شو او ښکته شو. <span class="x-tag" id="e-mp4" hidden>MP4 ✓</span></p>
             <a class="x-ghost" id="e-again" href="#" download>بیا ښکته کړه</a>
             <button class="x-ghost" id="e-share" type="button" hidden>شریکول</button>
           </div>
@@ -359,6 +362,7 @@
     <script src="reel.js"></script>
     <script src="audio.js"></script>
     <script src="editor.js"></script>
+    <script src="mp4-muxer.min.js"></script>
     <script src="export.js"></script>
     <script src="projects.js"></script>
   <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){})})}</script>
