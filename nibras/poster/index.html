@@ -1605,16 +1605,6 @@
             g.addColorStop(1, "#003040");
             ctx.fillStyle = g;
             ctx.fillRect(0, 0, W, H);
-            // soft globe stripes as texture
-            ctx.save();
-            ctx.strokeStyle = "rgba(32,176,192,0.10)";
-            ctx.lineWidth = 3;
-            for (var k = 1; k <= 6; k++) {
-              ctx.beginPath();
-              ctx.arc(W * 0.15, H * 0.35, k * 110, 0, Math.PI * 2);
-              ctx.stroke();
-            }
-            ctx.restore();
           }
           for (q = 0; q < rects.length; q++) {
             var sp = state.photos[q], rc = rects[q];
@@ -1632,6 +1622,16 @@
             if (state.split === "h") ctx.fillRect(W / 2 - 3, 0, 6, H - FOOT_H);
             else ctx.fillRect(0, (H - FOOT_H) / 2 - 3, W, 6);
           }
+          // soft globe stripes, drawn over the photo too (user 2026-12-27)
+          ctx.save();
+          ctx.strokeStyle = filled ? "rgba(32,176,192,0.22)" : "rgba(32,176,192,0.10)";
+          ctx.lineWidth = 3;
+          for (var k = 1; k <= 6; k++) {
+            ctx.beginPath();
+            ctx.arc(W * 0.15, H * 0.35, k * 110, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
           drawDecor("classic", W, H);
 
           // top shade for logo and tag
@@ -2214,7 +2214,7 @@
 
         // ===== remembered settings (localStorage) =====
         var SET_KEY = "nibras-poster-settings";
-        var DEFAULTS = { template: "banner", size: "square", hScale: 1, hColor: "", eColor: "", tag: true, decor: true, dateOn: true, dateMode: "both", layout: 1, split: "h", logo: "none", logoScale: 1, logoDx: 0, logoDy: 0 };
+        var DEFAULTS = { template: "classic", size: "square", hScale: 1, hColor: "", eColor: "", tag: true, decor: true, dateOn: true, dateMode: "both", layout: 1, split: "h", logo: "none", logoScale: 1, logoDx: 0, logoDy: 0 };
         var booted = false, suppress = false;
         function getSettings() {
           return {
