@@ -239,7 +239,10 @@
       }
       @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
       @media (min-width: 700px) { .stage { height: 46dvh; } }
-    </style>
+          .sync-tools { margin-bottom: 10px; }
+      .mark-bar { position: sticky; bottom: 0; z-index: 4; padding: 10px 0 4px; margin-top: 8px; background: linear-gradient(to top, var(--d1) 70%, transparent); }
+      #chunkList { padding-bottom: 8px; }
+</style>
   </head>
   <body>
     <div class="app" id="app">
@@ -407,9 +410,8 @@
           <h2>د وخت سمون</h2>
           <div id="syncOff"><p class="hint">لومړی د خبر متن ولیکئ. د اوډيو سره، یا پرته له اوډيو په «جمله په جمله» حالت کې، هره برخه برابرولی شئ.</p></div>
           <div id="syncOn" hidden>
-            <div class="sticky">
-              <button class="btn pri wide" id="markBtn"><i data-icon="timer"></i>دا ځای پیل کړه</button>
-              <div class="row sp" style="margin-top:8px">
+            <div class="sync-tools">
+              <div class="row sp" style="margin-top:0">
                 <p class="hint" style="margin:0" id="markHint">اوډيو واورئ او د هرې برخې په پیل کې تڼۍ ووهئ.</p>
                 <button class="btn" id="autoTime">بیا ویشل</button>
               </div>
@@ -422,6 +424,7 @@
               </div>
             </div>
             <ul class="chunks" id="chunkList"></ul>
+            <div class="mark-bar"><button class="btn pri wide" id="markBtn"><i data-icon="timer"></i>دا ځای پیل کړه</button></div>
           </div>
         </section>
 
