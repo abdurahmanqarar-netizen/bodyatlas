@@ -1622,16 +1622,20 @@
             if (state.split === "h") ctx.fillRect(W / 2 - 3, 0, 6, H - FOOT_H);
             else ctx.fillRect(0, (H - FOOT_H) / 2 - 3, W, 6);
           }
-          // soft globe stripes, drawn over the photo too (user 2026-12-27)
-          ctx.save();
-          ctx.strokeStyle = filled ? "rgba(32,176,192,0.22)" : "rgba(32,176,192,0.10)";
-          ctx.lineWidth = 3;
-          for (var k = 1; k <= 6; k++) {
-            ctx.beginPath();
-            ctx.arc(W * 0.15, H * 0.35, k * 110, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-          ctx.restore();
+          // globe stripes over the photo: full strength at the top-left corner, fading to ~2% toward the middle (user 2026-12-27)
+          (function () {
+            var oc = document.createElement("canvas"); oc.width = W; oc.height = H;
+            var o = oc.getContext("2d");
+            o.strokeStyle = "rgb(32,176,192)"; o.lineWidth = 3;
+            for (var k = 1; k <= 6; k++) { o.beginPath(); o.arc(W * 0.15, H * 0.35, k * 110, 0, Math.PI * 2); o.stroke(); }
+            o.globalCompositeOperation = "destination-in";
+            var m = o.createRadialGradient(0, 0, 0, 0, 0, Math.hypot(W / 2, H / 2));
+            m.addColorStop(0, "rgba(0,0,0,1)");
+            m.addColorStop(0.35, "rgba(0,0,0,0.45)");
+            m.addColorStop(1, "rgba(0,0,0,0.02)");
+            o.fillStyle = m; o.fillRect(0, 0, W, H);
+            ctx.drawImage(oc, 0, 0);
+          })();
           drawDecor("classic", W, H);
 
           // top shade for logo and tag
