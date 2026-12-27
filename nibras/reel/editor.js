@@ -9,7 +9,7 @@
   var stories = [];
   var t = 0, playing = false, last = 0, seq = 0;
 
-  Reel.init(canvas, { logo: $("asset-logo"), map: $("asset-map") });
+  Reel.init(canvas, { logo: $("asset-logo"), icon: $("asset-icon"), map: $("asset-map") });
 
   function fmt(s) {
     s = Math.max(0, s);
@@ -117,7 +117,7 @@
   addBtn.addEventListener("click", function () {
     var text = fText.value.trim();
     if (!text) { fText.focus(); return; }
-    var s = { id: ++seq, text: text, loc: fLoc.value.trim(), media: null, kind: null, url: null };
+    var s = { id: ++seq, text: text, loc: fLoc.value.trim(), media: null, kind: null, url: null, zoom: 1, ox: 0, oy: 0 };
     var file = fMedia.files && fMedia.files[0];
     if (file) {
       s.url = URL.createObjectURL(file);
@@ -159,7 +159,64 @@
   });
   scrub.addEventListener("pointerdown", function () { if (playing) setPlaying(false); });
 
+  /* ---------- per-story focus: drag to pan while paused, zoom 100–200% ---------- */
+  var stage = canvas.parentNode, zoom = $("fit-zoom"), zoomOut = $("fit-zoom-out"), fitReset = $("fit-reset");
+  var drag = null, shown = null;
+
+  function current() {
+    if (!stories.length) return null;
+    var i = Reel.storyAt(t);
+    return i >= 0 ? stories[i] || null : null;
+  }
+  function showFit() {
+    var s = current();
+    var has = !!(s && s.media);
+    zoom.disabled = !has; fitReset.disabled = !has;
+    var v = Math.round((s && s.zoom || 1) * 100);
+    if (String(v) !== zoom.value && document.activeElement !== zoom) zoom.value = v;
+    zoomOut.textContent = zoom.value + "%";
+    stage.classList.toggle("is-pan", has && !playing);
+    shown = s;
+  }
+  zoom.addEventListener("input", function () {
+    var s = current();
+    if (!s) return;
+    s.zoom = (parseInt(zoom.value, 10) || 100) / 100;
+    zoomOut.textContent = zoom.value + "%";
+  });
+  fitReset.addEventListener("click", function () {
+    var s = current();
+    if (!s) return;
+    s.zoom = 1; s.ox = 0; s.oy = 0;
+    zoom.value = 100; zoomOut.textContent = "100%";
+  });
+  canvas.addEventListener("pointerdown", function (e) {
+    if (playing) return;
+    var r = Reel.panRange(t);
+    if (!r) return;
+    var rect = canvas.getBoundingClientRect();
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, s: r.story, ox: r.story.ox || 0, oy: r.story.oy || 0,
+             ex: r.ex, ey: r.ey, k: Reel.W / rect.width };
+    stage.classList.add("is-drag");
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = (e.clientX - drag.x) * drag.k, dy = (e.clientY - drag.y) * drag.k;
+    if (drag.ex > 0) drag.s.ox = Math.max(-1, Math.min(1, drag.ox + dx / drag.ex));
+    if (drag.ey > 0) drag.s.oy = Math.max(-1, Math.min(1, drag.oy + dy / drag.ey));
+  });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    stage.classList.remove("is-drag");
+  }
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
   function frame(now) {
+    if (current() !== shown || stage.classList.contains("is-pan") === playing) showFit();
     if (playing) {
       t += (now - last) / 1000;
       if (t >= Reel.duration) { t = 0; if (window.ReelAudio) ReelAudio.seek(0); }

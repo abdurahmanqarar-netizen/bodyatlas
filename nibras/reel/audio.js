@@ -9,15 +9,18 @@
   var STING_LEAD = 3.0, DUCK = 0.25, OUTRO = 4.5;
 
   var ac = null, master, musicGain, duck, fade, voiceGain, sfxGain, stingGain;
-  var tracks = {
-    brass: $("a-brass"), drums: $("a-drums"), bass: $("a-bass"),
-    action: $("a-action"), calm: $("a-calm"), own: null
+  var tracks = { own: null };
+  for (var n = 1; n <= 13; n++) { var key = "news-" + (n < 10 ? "0" : "") + n; tracks[key] = $("a-" + key); }
+  var trans = {
+    whoosh: $("a-tr-whoosh"), swoosh: $("a-tr-swoosh"), sweep: $("a-tr-sweep"),
+    glitch: $("a-tr-glitch"), cine: $("a-tr-cine"), pop: $("a-tr-pop")
   };
-  var sfx = { impact: $("a-impact"), whoosh: $("a-whoosh"), pop: $("a-pop") };
+  var sfx = { hit: $("a-hit"), pop: $("a-pop") };
   var sting = $("a-sting");
   var voice = null;
 
-  var current = "brass", volume = 0.55, sfxOn = true;
+  var current = "news-11", volume = 0.55, sfxOn = true, transKey = "whoosh";
+  function transEl() { return transKey === "none" ? null : trans[transKey]; }
   var preview = null, playing = false, prevT = 0;
   var tl = { cuts: [], pops: [], outroStart: null, total: 0 };
 
@@ -113,8 +116,8 @@
     if (playing) {
       var a = prevT, b = t;
       if (b - a >= 0 && b - a < 0.5) {
-        if (crossed(0, a, b)) fire(sfx.impact);
-        tl.cuts.forEach(function (c) { if (crossed(c, a, b)) fire(sfx.whoosh); });
+        if (crossed(0, a, b)) fire(sfx.hit);
+        tl.cuts.forEach(function (c) { if (crossed(c, a, b)) fire(transEl()); });
         tl.pops.forEach(function (p) { if (crossed(p, a, b)) fire(sfx.pop); });
       }
     }
@@ -126,7 +129,10 @@
       ensure();
       stopPreview();
       var m = musicEl(); if (m) { route(m, musicGain); prime(m); }
-      if (sfxOn) for (var k in sfx) { route(sfx[k], sfxGain); prime(sfx[k]); }
+      if (sfxOn) {
+        for (var k in sfx) { route(sfx[k], sfxGain); prime(sfx[k]); }
+        var te = transEl(); if (te) { route(te, sfxGain); prime(te); }
+      }
       if (tl.outroStart != null) { route(sting, stingGain); prime(sting); }
       prevT = (t || 0) - 0.001;
     }
@@ -225,6 +231,25 @@
   }
 
   $("m-sfx").addEventListener("change", function () { sfxOn = this.checked; });
+
+  /* transition sound */
+  var tList = $("t-list");
+  tList.addEventListener("change", function (e) {
+    if (e.target.name !== "trans") return;
+    transKey = e.target.value;
+    var te = transEl();
+    if (te && ac) { route(te, sfxGain); prime(te); }
+  });
+  tList.addEventListener("click", function (e) {
+    var b = e.target.closest(".x-prev");
+    if (!b) return;
+    var el = trans[b.getAttribute("data-sfx")];
+    if (!el || !ensure()) return;
+    stopPreview();
+    route(el, sfxGain);
+    if (el.readyState < 1) { el._primed = true; el.preload = "auto"; el.load(); }
+    el.currentTime = 0; play(el);
+  });
 
   Object.keys(tracks).forEach(function (k) { if (tracks[k]) tracks[k].loop = true; });
 

@@ -6,7 +6,7 @@
   var XFADE = 0.5, EXIT = 0.45, M = 60;
   var FONT = '"Bahij Janna", "Noto Naskh Arabic", Tahoma, sans-serif';
 
-  var ctx = null, canvas = null, logo = null, map = null;
+  var ctx = null, canvas = null, logo = null, icon = null, map = null;
   var items = [], total = 0, storyEnd = 0, outroOn = true, playing = false;
   var PLACEHOLDER = { text: "خپل خبر دلته ولیکئ", media: null, loc: "ځای", placeholder: true };
 
@@ -85,12 +85,31 @@
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
     } else {
-      var k = 1 + 0.1 * clamp(lt / it.dur, 0, 1);
-      var s = Math.max(W / sz[0], H / sz[1]) * k;
-      var w = sz[0] * s, h = sz[1] * s;
-      ctx.drawImage(m, (W - w) / 2, (H - h) / 2, w, h);
+      var f = fit(it.story, sz, lt, it.dur);
+      ctx.drawImage(m, f.x, f.y, f.w, f.h);
     }
     ctx.restore();
+  }
+
+  /* cover-fit into the fixed 1080×1920 frame, with the story's zoom and pan (ox, oy in -1..1 of the overflow) */
+  function fit(s, sz, lt, dur) {
+    var k = (1 + 0.1 * clamp(lt / dur, 0, 1)) * clamp(s.zoom || 1, 1, 2);
+    var sc = Math.max(W / sz[0], H / sz[1]) * k;
+    var w = sz[0] * sc, h = sz[1] * sc;
+    var ex = (w - W) / 2, ey = (h - H) / 2;
+    return { x: -ex + clamp(s.ox || 0, -1, 1) * ex, y: -ey + clamp(s.oy || 0, -1, 1) * ey, w: w, h: h, ex: ex, ey: ey };
+  }
+
+  /* overflow in canvas px for the story on screen at t, so a drag can map to ox/oy */
+  function panRange(t) {
+    var act = active(t);
+    if (!act.length) return null;
+    var it = act[act.length - 1];
+    if (it.story.placeholder) return null;
+    var sz = mediaSize(it.story.media);
+    if (!sz) return null;
+    var f = fit(it.story, sz, t - it.start, it.dur);
+    return { story: it.story, ex: f.ex, ey: f.ey };
   }
 
   function drawGradient() {
@@ -218,7 +237,8 @@
 
   function drawHeadline(it, lt, alpha) {
     if (!it.words.length) return;
-    var B = 46, gap = 18, right = W - M;
+    /* BH: icon height; B: the icon's visible width (187 of 256 px) */
+    var BH = 64, B = Math.round(BH * 187 / 256), gap = 18, right = W - M;
     var maxW = W - M * 2;
     ctx.save();
     ctx.direction = "rtl";
@@ -231,35 +251,37 @@
     var y1 = top + lh / 2;
 
     ctx.globalAlpha = alpha;
-    /* card → badge */
-    var bx = right - B, by = y1 - B / 2;
-    if (lt < 0.7) {
-      var cw = 300, ch = 190, cx0 = right - cw, cy0 = y1 - ch / 2;
-      var app = easeBack(lt / 0.35), fadeIn = clamp(lt / 0.2, 0, 1);
-      var k = easeInOut((lt - 0.35) / 0.35);
-      var w = lerp(cw * (0.6 + 0.4 * app), B, k), h = lerp(ch * (0.6 + 0.4 * app), B, k);
-      var ccx = lerp(cx0 + cw / 2, bx + B / 2, k), ccy = lerp(cy0 + ch / 2, by + B / 2, k);
-      ctx.save();
-      ctx.globalAlpha = alpha * fadeIn;
-      rr(ccx - w / 2, ccy - h / 2, w, h, lerp(28, 12, k));
-      ctx.fillStyle = k > 0 ? mix("#ffffff", ORANGE, k) : "#fff";
-      ctx.fill();
-      if (ready(logo) && k < 0.8) {
-        ctx.globalAlpha = alpha * fadeIn * (1 - k / 0.8);
-        var lh2 = h * 0.72, lw2 = lh2 * logo.naturalWidth / logo.naturalHeight;
-        ctx.drawImage(logo, ccx - lw2 / 2, ccy - lh2 / 2, lw2, lh2);
+    /* full logo → icon badge */
+    var bcx = right - B / 2, bcy = y1;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 4;
+    if (lt < 0.75) {
+      /* logo-480: the icon spans rows 4–265 (h 261) of 400, centred at (150.5, 134.5) */
+      var FH0 = 340, FH1 = BH * 400 / 261;
+      var app = 0.85 + 0.15 * easeOut(lt / 0.35), fadeIn = clamp(lt / 0.35, 0, 1);
+      var k = easeInOut((lt - 0.35) / 0.4);
+      var fh = lerp(FH0 * app, FH1, k);
+      var ar0 = ready(logo) ? logo.naturalWidth / logo.naturalHeight : 305 / 400;
+      var fw = fh * ar0;
+      /* icon anchor: starts where the icon sits with the full logo centred over the headline area */
+      var ax0 = W / 2 + (150.5 / 305 - 0.5) * fw, ay0 = H * 0.8 + (134.5 / 400 - 0.5) * fh;
+      var ax = lerp(ax0, bcx, k), ay = lerp(ay0, bcy, k);
+      var lx = ax - fw * 150.5 / 305, ly = ay - fh * 134.5 / 400;
+      if (ready(logo) && k < 1) {
+        ctx.globalAlpha = alpha * fadeIn * (1 - k);
+        ctx.drawImage(logo, lx, ly, fw, fh);
       }
-      if (k > 0.6) {
-        ctx.globalAlpha = alpha * (k - 0.6) / 0.4;
-        drawNun(ccx, ccy);
+      if (ready(icon) && k > 0) {
+        var ih = fh * 261 / 400;
+        ctx.globalAlpha = alpha * k;
+        ctx.drawImage(icon, ax - ih * 127.5 / 256, ay - ih / 2, ih, ih);
       }
-      ctx.restore();
-    } else {
-      rr(bx, by, B, B, 12);
-      ctx.fillStyle = ORANGE;
-      ctx.fill();
-      drawNun(bx + B / 2, by + B / 2);
+    } else if (ready(icon)) {
+      ctx.drawImage(icon, bcx - BH * 127.5 / 256, bcy - BH / 2, BH, BH);
     }
+    ctx.restore();
 
     /* words, right → left */
     ctx.font = "700 " + L.size + "px " + FONT;
@@ -270,7 +292,7 @@
       var line = L.lines[li];
       for (var wi = 0; wi < line.length; wi++) {
         var wd = line[wi];
-        var a = easeOut((lt - 0.7 - wd.i * 0.07) / 0.35);
+        var a = easeOut((lt - 0.75 - wd.i * 0.07) / 0.35);
         if (a > 0) {
           ctx.globalAlpha = alpha * a;
           ctx.fillStyle = wd.star ? ORANGE : "#fff";
@@ -366,6 +388,7 @@
     canvas.height = H;
     ctx = canvas.getContext("2d");
     logo = assets && assets.logo;
+    icon = assets && assets.icon;
     map = assets && assets.map;
     setStories([]);
   }
@@ -383,6 +406,7 @@
     get storyEnd() { return storyEnd; },
     get duration() { return total; },
     get timeline() { return items.map(function (it) { return { start: it.start, dur: it.dur, story: it.story }; }); },
+    panRange: panRange,
     storyAt: function (t) { var a = active(t); return a.length ? a[a.length - 1].index : -1; }
   };
 })();

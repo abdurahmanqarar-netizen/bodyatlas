@@ -15,8 +15,11 @@
       .x-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
       .x-top h1 { font: 700 22px/1.3 "Bahij Janna", var(--sans); margin: 0; color: #fff; }
       .x-back { color: #dbe7ea; text-decoration: underline; min-height: var(--tap); display: inline-flex; align-items: center; font: 400 15px "Bahij Janna", var(--sans); }
-      .x-stage { width: 100%; aspect-ratio: 9 / 16; max-height: 72vh; margin: 0 auto; border-radius: var(--r-m); overflow: hidden; background: #00202b; box-shadow: var(--hark-shadow); }
+      .x-stage { width: min(100%, calc(62vh * 9 / 16)); height: auto; aspect-ratio: 9 / 16; margin: 0 auto; border-radius: var(--r-m); overflow: hidden; background: #00202b; box-shadow: var(--hark-shadow); }
       .x-stage canvas { width: 100%; height: 100%; display: block; }
+      .x-stage.is-pan { touch-action: none; cursor: grab; }
+      .x-stage.is-pan.is-drag { cursor: grabbing; }
+      .x-credit { font: 400 12px/1.5 "Bahij Janna", var(--sans); color: #9fb6bd; margin: 0; }
       .x-ctrl { display: flex; align-items: center; gap: 12px; direction: ltr; }
       .x-play { width: var(--tap); height: var(--tap); flex: none; border-radius: var(--r-pill); border: 0; background: #C4580F; color: #fff; font-size: 18px; cursor: pointer; }
       .x-ctrl input[type=range] { flex: 1; accent-color: #F57220; min-height: var(--tap); }
@@ -101,6 +104,17 @@
           <span class="x-time" id="time">0:00 / 0:00</span>
         </div>
 
+        <section class="x-panel" aria-label="ځای په ځای کول" id="fit-panel">
+          <h2>ځای په ځای کول</h2>
+          <p class="x-hint">مخکتنه ودروئ او د اوسني خبر انځور یا وېډيو په ګوته کش کړئ.</p>
+          <div class="x-row">
+            <label for="fit-zoom">لویول</label>
+            <input type="range" id="fit-zoom" min="100" max="200" step="1" value="100" />
+            <output id="fit-zoom-out" for="fit-zoom">100%</output>
+            <button class="x-prev" type="button" id="fit-reset" aria-label="بېرته برابرول">↺</button>
+          </div>
+        </section>
+
         <section class="x-panel" aria-label="خبرونه">
           <h2>خبر زیات کړئ</h2>
           <label class="x-field">خبر
@@ -125,11 +139,19 @@
         <section class="x-panel" aria-label="میوزیک">
           <h2>میوزیک</h2>
           <ul class="x-tracks" id="m-list">
-            <li class="x-track"><label><input type="radio" name="music" value="brass" checked /><span>بېړنی</span></label><button class="x-prev" type="button" data-track="brass" aria-label="اورېدل" aria-pressed="false">▶</button></li>
-            <li class="x-track"><label><input type="radio" name="music" value="drums" /><span>حماسي</span></label><button class="x-prev" type="button" data-track="drums" aria-label="اورېدل" aria-pressed="false">▶</button></li>
-            <li class="x-track"><label><input type="radio" name="music" value="bass" /><span>عادي</span></label><button class="x-prev" type="button" data-track="bass" aria-label="اورېدل" aria-pressed="false">▶</button></li>
-            <li class="x-track"><label><input type="radio" name="music" value="action" /><span>اکشن</span></label><button class="x-prev" type="button" data-track="action" aria-label="اورېدل" aria-pressed="false">▶</button></li>
-            <li class="x-track"><label><input type="radio" name="music" value="calm" /><span>آرام</span></label><button class="x-prev" type="button" data-track="calm" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="news-11" checked /><span>سرخط</span></label><button class="x-prev" type="button" data-track="news-11" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="news-12" /><span>نړیوال</span></label><button class="x-prev" type="button" data-track="news-12" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="news-13" /><span>عاجل</span></label><button class="x-prev" type="button" data-track="news-13" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="news-01" /><span>بېړنی</span></label><button class="x-prev" type="button" data-track="news-01" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="news-02" /><span>پرانیسته</span></label><button class="x-prev" type="button" data-track="news-02" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="news-03" /><span>تاوتریخوالی</span></label><button class="x-prev" type="button" data-track="news-03" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="news-04" /><span>ټکان</span></label><button class="x-prev" type="button" data-track="news-04" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="news-05" /><span>ځلانده</span></label><button class="x-prev" type="button" data-track="news-05" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="news-06" /><span>نبض</span></label><button class="x-prev" type="button" data-track="news-06" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="news-07" /><span>جنګي</span></label><button class="x-prev" type="button" data-track="news-07" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="news-08" /><span>حماسي</span></label><button class="x-prev" type="button" data-track="news-08" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="news-09" /><span>پلټنه</span></label><button class="x-prev" type="button" data-track="news-09" aria-label="اورېدل" aria-pressed="false">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="music" value="news-10" /><span>لوی خبر</span></label><button class="x-prev" type="button" data-track="news-10" aria-label="اورېدل" aria-pressed="false">▶</button></li>
             <li class="x-track" id="m-own-row" hidden><label><input type="radio" name="music" value="own" /><span id="m-own-name">خپل</span></label><button class="x-prev" type="button" data-track="own" aria-label="اورېدل" aria-pressed="false">▶</button></li>
             <li class="x-track"><label><input type="radio" name="music" value="none" /><span>هېڅ</span></label></li>
           </ul>
@@ -152,6 +174,17 @@
           <label class="x-switch">غږیز اغېزې
             <input type="checkbox" role="switch" id="m-sfx" checked />
           </label>
+          <h2>د لېږد غږ</h2>
+          <ul class="x-tracks" id="t-list">
+            <li class="x-track"><label><input type="radio" name="trans" value="whoosh" checked /><span>ووش</span></label><button class="x-prev" type="button" data-sfx="whoosh" aria-label="اورېدل">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="trans" value="swoosh" /><span>تېز</span></label><button class="x-prev" type="button" data-sfx="swoosh" aria-label="اورېدل">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="trans" value="sweep" /><span>جارو</span></label><button class="x-prev" type="button" data-sfx="sweep" aria-label="اورېدل">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="trans" value="glitch" /><span>ګلیچ</span></label><button class="x-prev" type="button" data-sfx="glitch" aria-label="اورېدل">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="trans" value="cine" /><span>سینمايي</span></label><button class="x-prev" type="button" data-sfx="cine" aria-label="اورېدل">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="trans" value="pop" /><span>پاپ</span></label><button class="x-prev" type="button" data-sfx="pop" aria-label="اورېدل">▶</button></li>
+            <li class="x-track"><label><input type="radio" name="trans" value="none" /><span>هېڅ</span></label></li>
+          </ul>
+          <p class="x-credit">میوزیک: BudgetPixel AI او Kevin MacLeod (incompetech.com) — CC BY 4.0؛ غږونه: Mixkit</p>
         </section>
 
         <section class="x-panel" aria-label="پای">
@@ -192,14 +225,28 @@
 
     <div class="x-assets" aria-hidden="true">
       <img id="asset-logo" src="../logo-480.png" alt="" />
+      <img id="asset-icon" src="logo-icon.png" alt="" />
       <img id="asset-map" src="worldmap-dots.png" alt="" />
-      <audio id="a-brass" src="news-brass.mp3" preload="none"></audio>
-      <audio id="a-drums" src="news-drums.mp3" preload="none"></audio>
-      <audio id="a-bass" src="news-bass.mp3" preload="none"></audio>
-      <audio id="a-action" src="news-action.mp3" preload="none"></audio>
-      <audio id="a-calm" src="news-calm.mp3" preload="none"></audio>
-      <audio id="a-impact" src="sfx-impact.mp3" preload="none"></audio>
-      <audio id="a-whoosh" src="sfx-whoosh.mp3" preload="none"></audio>
+      <audio id="a-news-01" src="../audio/news-01.mp3" preload="none"></audio>
+      <audio id="a-news-02" src="../audio/news-02.mp3" preload="none"></audio>
+      <audio id="a-news-03" src="../audio/news-03.mp3" preload="none"></audio>
+      <audio id="a-news-04" src="../audio/news-04.mp3" preload="none"></audio>
+      <audio id="a-news-05" src="../audio/news-05.mp3" preload="none"></audio>
+      <audio id="a-news-06" src="../audio/news-06.mp3" preload="none"></audio>
+      <audio id="a-news-07" src="../audio/news-07.mp3" preload="none"></audio>
+      <audio id="a-news-08" src="../audio/news-08.mp3" preload="none"></audio>
+      <audio id="a-news-09" src="../audio/news-09.mp3" preload="none"></audio>
+      <audio id="a-news-10" src="../audio/news-10.mp3" preload="none"></audio>
+      <audio id="a-news-11" src="../audio/news-11.mp3" preload="none"></audio>
+      <audio id="a-news-12" src="../audio/news-12.mp3" preload="none"></audio>
+      <audio id="a-news-13" src="../audio/news-13.mp3" preload="none"></audio>
+      <audio id="a-hit" src="../audio/sfx-tr-hit.mp3" preload="none"></audio>
+      <audio id="a-tr-whoosh" src="../audio/sfx-tr-whoosh.mp3" preload="none"></audio>
+      <audio id="a-tr-swoosh" src="../audio/sfx-tr-swoosh.mp3" preload="none"></audio>
+      <audio id="a-tr-sweep" src="../audio/sfx-tr-sweep.mp3" preload="none"></audio>
+      <audio id="a-tr-glitch" src="../audio/sfx-tr-glitch2.mp3" preload="none"></audio>
+      <audio id="a-tr-cine" src="../audio/sfx-tr-cine.mp3" preload="none"></audio>
+      <audio id="a-tr-pop" src="../audio/sfx-tr-pop.mp3" preload="none"></audio>
       <audio id="a-pop" src="sfx-pop.mp3" preload="none"></audio>
       <audio id="a-sting" src="logo-sting.mp3" preload="none"></audio>
     </div>
