@@ -23,6 +23,13 @@ for n in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
   cp $ROOT/apk/icons/$n.png $R/mipmap-$n/ic_launcher_foreground.png
 done
 rm -rf $R/mipmap-anydpi-v26
-mkdir -p ~/.android; cp $ROOT/apk/nibras.keystore ~/.android/debug.keystore
-cd android; chmod +x gradlew; ./gradlew assembleDebug --no-daemon -q
-cp app/build/outputs/apk/debug/app-debug.apk $ROOT/al-nibras.apk
+# version grows every build so a new APK installs over the old one
+VC=${GITHUB_RUN_NUMBER:-1}
+sed -i "s/versionCode [0-9]*/versionCode $VC/; s/versionName \"[^\"]*\"/versionName \"1.$VC\"/" android/app/build.gradle
+cd android; chmod +x gradlew; ./gradlew assembleRelease --no-daemon -q
+BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+$BT/zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/aligned.apk
+$BT/apksigner sign --ks $ROOT/apk/nibras.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --key-pass pass:android \
+  --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --min-sdk-version 22 --out $ROOT/al-nibras.apk /tmp/aligned.apk
+$BT/apksigner verify --verbose --print-certs $ROOT/al-nibras.apk
+$BT/aapt2 dump badging $ROOT/al-nibras.apk | head -5 || true
