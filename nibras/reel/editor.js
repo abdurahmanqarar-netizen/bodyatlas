@@ -373,6 +373,38 @@
     if (!d || typeof d !== "object") return;
     var ts = +d.ts;
     if (!isFinite(ts) || Math.abs(Date.now() - ts) > 3600000) return;
+    if (Array.isArray(d.items) && d.items.length) {
+      /* several news items at once (daily digest): one story each, media fetched in order */
+      var hs0 = (parseInt(hSize.value, 10) || 100) / 100;
+      var made = d.items.map(function (it) {
+        var st = makeStory({ text: String(it.headline || "").trim(), loc: String(it.location || "").trim(), blob: null, hs: hs0 });
+        stories.push(st); return st;
+      });
+      changed();
+      selectStory(made[0]);
+      toast("د ورځې خبرونه راغلل");
+      var k = 0;
+      (function nextMedia() {
+        if (k >= made.length) { window.__reelReady = true; changed(); if (stories[0]) selectStory(stories[0]); return; }
+        var st = made[k], it = d.items[k]; k++;
+        var u = String(it.videoUrl || it.imageUrl || "").trim();
+        if (!u) { nextMedia(); return; }
+        fetchImage(u).then(function (blob) {
+          var i = stories.indexOf(st);
+          if (i >= 0) stories[i] = makeStory({ text: st.text, loc: st.loc, blob: blob, hs: st.hs });
+          nextMedia();
+        }, function () {
+          if (it.videoUrl && it.imageUrl) {
+            fetchImage(it.imageUrl).then(function (blob) {
+              var i = stories.indexOf(st);
+              if (i >= 0) stories[i] = makeStory({ text: st.text, loc: st.loc, blob: blob, hs: st.hs });
+              nextMedia();
+            }, nextMedia);
+          } else nextMedia();
+        });
+      })();
+      return;
+    }
     var text = String(d.headline || "").trim() || String(d.short || "").trim();
     var loc = String(d.location || "").trim();
     var url = String(d.imageUrl || "").trim();
