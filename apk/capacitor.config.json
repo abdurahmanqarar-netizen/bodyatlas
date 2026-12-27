@@ -1,0 +1,3 @@
+{ "appId": "af.alnibras.studio", "appName": "النبراس", "webDir": "www",
+  "android": { "allowMixedContent": false, "backgroundColor": "#003040" },
+  "server": { "androidScheme": "https" } }

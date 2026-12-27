@@ -1,0 +1,33 @@
+name: Build Al-Nibras APK
+on:
+  push:
+    branches: [main]
+    paths: ["nibras/**", "apk/**", ".github/workflows/apk.yml", "!nibras/data/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: apk, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Signing key (made once, kept in repo so updates install over old version)
+        run: |
+          if [ ! -f apk/nibras.keystore ]; then
+            keytool -genkeypair -v -keystore apk/nibras.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            git config user.name nibras-bot; git config user.email actions@users.noreply.github.com
+            git add apk/nibras.keystore; git commit -m "apk signing key [skip ci]"; git pull --rebase; git push
+          fi
+      - run: bash apk/build.sh
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-latest
+          name: النبراس APK
+          body: "Al-Nibras Studio Android app — poster, video, reel, rates. Built automatically from nibras/."
+          files: al-nibras.apk
+          make_latest: true
