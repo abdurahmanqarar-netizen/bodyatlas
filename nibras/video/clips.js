@@ -582,7 +582,27 @@
     });
   });
 
+  /* rebuild the list from a saved project (projects.js); each item has a blob URL in src */
+  function restore(arr) {
+    var map = {}, made = [];
+    arr.forEach(function (o) {
+      if (!o || !o.src) return;
+      var c = { id: ++uid, type: o.type, src: o.src, in: o.in, out: o.out, vol: o.vol, muted: o.muted, name: o.name, dur: o.dur, kb: o.kb || 1,
+        lay: o.lay || "full", ha: o.ha || { x: 0, y: 0, z: 1 } };
+      c.el = c.type === "video" ? makeVideo(c.src) : makeImage(c.src);
+      map[o.id] = c.id; L.push(c); made.push([c, o.b]);
+    });
+    made.forEach(function (p) {
+      var b = p[1]; if (!b || !b.src) return;
+      p[0].b = { type: b.type, src: b.src, in: b.in || 0, dur: b.dur, vol: b.vol, muted: b.muted, name: b.name, own: b.own, from: map[b.from] || 0, x: b.x || 0, y: b.y || 0, z: b.z || 1, kb: b.kb || 1,
+        el: b.type === "video" ? makeVideo(b.src) : makeImage(b.src) };
+    });
+    sel = 0;
+    changed();
+  }
+
   var api = (window.Clips = {
+    restore: restore,
     list: L, duration: total, time: time, play: play, pause: pause, seek: seek, sync: sync,
     frameAt: frameAt, paint: paint, elAt: elAt, connect: connect, setBase: setBase,
     startOf: startOf, isPlaying: function () { return playing; }, onEnd: null

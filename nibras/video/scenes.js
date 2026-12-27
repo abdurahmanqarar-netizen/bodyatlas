@@ -121,7 +121,8 @@
   function detect() {
     var my = ++token;
     S.scenes = []; ticks();
-    var src = vid.currentSrc || vid.src;
+    var c0 = window.Clips && Clips.list[0];
+    var src = vid.currentSrc || vid.src || (c0 && c0.type === "video" ? c0.src : "");
     if (!S.hasVideo || !src) { status(""); return; }
     $("redetect").disabled = true;
     status("صحنې پېژندل کېږي… ۰٪");

@@ -241,5 +241,23 @@
   }
   requestAnimationFrame(tick);
 
-  window.NibrasMusic = { play: play, pause: pause, seek: seek, connect: connect };
+  /* saved settings and projects (projects.js) */
+  function get() { return { track: sel, sfx: sfxSel }; }
+  function set(o) {
+    if (!o) return;
+    if (o.sfx && (o.sfx === "none" || SFX.indexOf(o.sfx) >= 0) && sfxBox) {
+      sfxSel = o.sfx;
+      sfxBox.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x.dataset.v === o.sfx); });
+    }
+    var t = o.track;
+    if (t && (t === "none" || TRACKS.indexOf(t) >= 0 || (t === "custom" && el("custom").getAttribute("src")))) choose(t);
+  }
+  function setCustom(blob, name) {
+    var a = el("custom"), old = a.getAttribute("src");
+    if (old && old.indexOf("blob:") === 0) URL.revokeObjectURL(old);
+    a.src = URL.createObjectURL(blob);
+    $("musName").textContent = name || "";
+    return a.src;
+  }
+  window.NibrasMusic = { play: play, pause: pause, seek: seek, connect: connect, get: get, set: set, setCustom: setCustom };
 })();

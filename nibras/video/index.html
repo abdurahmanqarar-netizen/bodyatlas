@@ -214,6 +214,26 @@
       .x-chips button.on { background: var(--wh); color: var(--d1); font-weight: 700; border-color: var(--wh); }
       .x-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--soft); margin-top: -2px; }
 
+      /* projects sheet */
+      .top h1 { flex: 1; min-width: 0; }
+      .x-pbtn { font: inherit; font-size: 14px; font-weight: 700; color: var(--wh); background: var(--fill); border: .5px solid var(--hair); border-radius: 999px; min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+      .x-sheet { position: fixed; inset: 0; z-index: 50; background: rgba(0,16,24,.55); display: flex; align-items: flex-end; justify-content: center; }
+      .x-sheet[hidden] { display: none; }
+      .x-sheet-box { width: 100%; max-width: 640px; max-height: 82dvh; overflow-y: auto; background: var(--glass); background-color: #0b4554; -webkit-backdrop-filter: var(--gblur); backdrop-filter: var(--gblur); border: .5px solid var(--hair); border-radius: 22px 22px 0 0; padding: 12px var(--sp) max(var(--sp), env(safe-area-inset-bottom)); box-shadow: 0 -12px 40px rgba(0,16,24,.45); }
+      .x-sheet-box h2 { margin: 0; font-size: 20px; font-weight: 700; }
+      .x-proj { list-style: none; margin: 12px 0 0; padding: 0; }
+      .x-proj li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; background: var(--fill); border: .5px solid var(--hair); border-radius: 12px; margin-bottom: 8px; }
+      .x-proj li.on { border-color: var(--or); }
+      .x-proj img, .x-proj .x-noimg { width: 80px; height: 45px; object-fit: cover; border-radius: 8px; background: var(--d2); flex: none; }
+      .x-proj .x-pt { flex: 1; min-width: 140px; display: flex; flex-direction: column; line-height: 1.45; }
+      .x-proj .x-pt b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .x-proj .x-pt small { font-size: 12px; color: var(--soft); }
+      .x-proj .x-pa { display: flex; gap: 6px; width: 100%; }
+      .x-proj .x-pa .btn { flex: 1; font-size: 13px; padding: 6px 8px; }
+      .x-proj .btn.x-pin-on { background: var(--te); color: var(--d1); border-color: var(--te); }
+      .x-proj .btn.x-sure { background: var(--or); color: var(--d1); border-color: var(--or); }
+      .x-link { font: inherit; font-size: 13px; color: #5CD3E0; background: none; border: 0; text-decoration: underline; min-height: 44px; padding: 0; cursor: pointer; }
+
       @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
         .top, .transport, .panel, nav.tabs, .sticky { background: #0b4554; }
       }
@@ -225,6 +245,7 @@
     <div class="app" id="app">
       <header class="top">
         <h1>النبراس <span>—</span> د وېډيو خبر جوړونکی</h1>
+        <button class="x-pbtn" id="projBtn" type="button" aria-haspopup="dialog"><i data-icon="folder" data-size="18"></i>پروژې</button>
         <a class="home" href="../"><i data-icon="arrow-left" data-size="18"></i>بېرته کور ته</a>
       </header>
 
@@ -563,6 +584,7 @@
             <a class="btn te wide" id="dlLink" download><i data-icon="download"></i>ښکته کول</a>
             <button class="btn wide" id="shareBtn" hidden><i data-icon="share"></i>شریکول</button>
           </div>
+          <p class="hint">ستاسو وروستي تنظیمات ساتل کېږي. <button class="x-link" id="resetSettings" type="button">تنظیمات بېرته اصلي ته</button></p>
         </section>
       </main>
 
@@ -577,6 +599,21 @@
         <button data-tab="music"><span data-icon="music" data-size="22"></span>میوزیک</button>
         <button data-tab="export"><span data-icon="download" data-size="22"></span>جوړول</button>
       </nav>
+    </div>
+
+    <div class="x-sheet" id="projSheet" hidden>
+      <div class="x-sheet-box" role="dialog" aria-modal="true" aria-labelledby="projTitle">
+        <div class="row sp">
+          <h2 id="projTitle">پروژې</h2>
+          <div class="row">
+            <button class="btn pri" id="projNew" type="button">نوې</button>
+            <button class="btn" id="projClose" type="button" aria-label="بندول" style="min-width:44px">✕</button>
+          </div>
+        </div>
+        <ul class="x-proj" id="projList"></ul>
+        <p class="hint" id="projEmpty" hidden>تر اوسه پروژه نشته. کار پیل کړئ، په خپله ساتل کېږي.</p>
+        <p class="note">پروژې یوازې په همدې مبایل/براوزر کې ساتل کېږي. هغه چې «تل لپاره وساته» نه وي، د وروستي بدلون نه ۲۴ ساعته وروسته ړنګېږي.</p>
+      </div>
     </div>
 
     <img id="logoImg" src="../logo-480.png" alt="" />
@@ -600,6 +637,8 @@
           video: ["M16 13l5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.75-.43L16 10.5", "M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"],
           type: ["M4 7V4h16v3", "M9 20h6", "M12 4v16"],
           captions: ["M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z", "M7 15h4", "M14 15h3", "M7 11h2", "M12 11h5"],
+          folder: ["M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"],
+          pin: ["M12 17v5", "M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"],
           timer: ["M10 2h4", "M12 14l3-3", circle(12, 14, 8)],
           palette: ["M12 22a10 10 0 1 1 10-10c0 2.2-1.8 3.5-4 3.5h-2a2 2 0 0 0-1.5 3.3c.4.5.5 1 .5 1.4 0 1-.8 1.8-3 1.8z", circle(13.5, 6.5, .5), circle(17.5, 10.5, .5), circle(8.5, 7.5, .5), circle(6.5, 12.5, .5)]
         };
@@ -668,6 +707,7 @@
         setInterval(fill, 150);
       })();
     </script>
+    <script src="projects.js"></script>
   <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){})})}</script>
 </body>
 </html>
