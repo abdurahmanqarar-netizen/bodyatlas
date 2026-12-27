@@ -1,5 +1,5 @@
 // Al-Nibras Studio offline cache
-var V = 'nibras-v24';
+var V = 'nibras-v25';
 var CORE = ['./', 'poster/', 'video/', 'rates/', 'hark.css', 'hark.js', 'logo-480.png', 'BahijJanna-Bold.woff2', 'BahijJanna-Regular.woff2'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(CORE).catch(function () {}); }));
@@ -27,7 +27,7 @@ self.addEventListener('fetch', function (e) {
   } else {
     // pages: network first (fresh updates), cache when offline/slow
     e.respondWith(caches.open(V).then(function (c) {
-      return fetch(r).then(function (res) { if (res.ok) c.put(r, res.clone()); return res; })
+      return fetch(r, { cache: 'no-cache' }).then(function (res) { if (res.ok) c.put(r, res.clone()); return res; })
         .catch(function () { return c.match(r); });
     }));
   }
