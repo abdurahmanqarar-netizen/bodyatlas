@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-27T05:47:42Z",
+"updated": "2026-12-27T05:48:31Z",
 "count": 198,
 "items": [
 {
@@ -13,7 +13,7 @@
 "url": "https://www.bbc.co.uk/persian/live/cq3990gl18lxt?at_medium=RSS&at_campaign=rss",
 "image": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/e742/live/14f809d0-0183-11f2-83aa-1be806eb3ef7.jpg",
 "video": "",
-"time": "2026-12-27T05:47:42Z",
+"time": "2026-12-27T05:48:31Z",
 "important": false
 },
 {
@@ -27,7 +27,7 @@
 "url": "https://www.bbc.co.uk/persian/live/cm5yydge172et?at_medium=RSS&at_campaign=rss",
 "image": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/9e7e/live/39213400-0177-11f2-b462-6bbda1ac84cb.jpg",
 "video": "",
-"time": "2026-12-27T05:47:42Z",
+"time": "2026-12-27T05:48:31Z",
 "important": false
 },
 {
@@ -795,7 +795,7 @@
 "title": "زخمی شدن ۶۷ نفر در اعتراضات اسراییل",
 "text": "معترضان با مسدودکردن مسیرهای اصلی، رفت‌وآمد موترها را مختل کردند و پولیس شماری از آنان را بازداشت کرد. بر بنیاد گزارش‌ها رسانه‌های اسراییل، این اعتراضات در مخالفت با دولت آیزنکوت برگزار شده است. پیش از این نیز، نتانیاهو وعده داده بود تا زمان سقوط دولت فعلی، اعتراضات را ادامه دهد.",
 "url": "https://www.rta.af/fa/news/zkhmy-shdn-nfr-dr-aaatradat-asrayyl",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/0248b430-6e69-4211-9bd2-fb5cbd69c2ca.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=286bf2a0a2003d5b7b0d8076410e0a40b6275d1538b2118be06ee3e38c1bf563",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/0248b430-6e69-4211-9bd2-fb5cbd69c2ca.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=743afaee4041cd29eb4c2ec4944db637bbcec648ae9ed8de7729f4c78c9c616e",
 "video": "",
 "time": "2026-12-27T02:56:03Z",
 "important": true
@@ -809,7 +809,7 @@
 "title": "د اسراییلو حکومت ضد لاریونونو پر مهال ۶۷ کسان ټپیان شوي",
 "text": "لاریونوالو لویې لارې تړلې او د موټرو تګ راتګ یې ګډوډ کړی دی. پولیسو هم یو شمېر لاریونوال نیولي دي. دغه لاریونونه د آیزنکوټ د حکومت پر ضد ترسره شوي دي. همداراز، نتانیاهو ژمنه کړې، چې د حکومت تر نسکورېدو پورې به خپلو لاریونونو ته دوام ورکړي.",
 "url": "https://www.rta.af/ps/news/ph-asrayylo-k-d-hkomt-dd-laryonono-k-ksan-pyan-shoy",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/dcec7349-1bb5-4915-890e-b5d9e2c342f9.jpeg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=a9913d216ed1958f57dab65eae9a29268efb5d9e66a9130b082100500cc84ca2",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/dcec7349-1bb5-4915-890e-b5d9e2c342f9.jpeg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=e0f84df6417ef47f36012a37da0e97781e1fa112a0f4016e5088a863de7227f4",
 "video": "",
 "time": "2026-12-27T02:56:03Z",
 "important": true
@@ -1187,7 +1187,7 @@
 "title": "عملیات پاک‌کاری اساسی بستر دریای کابل آغاز شد",
 "text": "مولوی شرف‌الدین ساجد، رئیس تنظیف شاروالی کابل، می‌گوید که بر اساس سروی تیم‌های تخنیکی، حدود ۲.۵ میلیون مترمکعب زباله و رسوبات در امتداد مسیر ۳۵ کیلومتری دریای کابل شناسایی شده است که در جریان این عملیات جمع‌آوری و به مکان‌های مناسب انتقال داده خواهد شد. وی افزود که در جریان این عملیات، زباله‌ها و رسوبات ناشی از بارندگی‌های موسمی و کندن‌کاری‌ها، جمع‌آوری و به محل‌های مناسب انتقال داده می‌شود. مقدار مجموعی این مواد حدود ۲.۵ میلیون مترمکعب تخمین شده است. ریاست تنظیف شاروالی کابل از باشندگان ساحات مسیر دریای کابل می‌خواهد تا از انداختن زباله و کثافات در بستر این دریا جداً خودداری کنند. مسوولان این ریاست تأکید می‌کنند که این عمل تخلف شهری محسوب شده و با متخلفان مطابق قانون برخورد جدی صورت خواهد گرفت. دریای کابل یکی از منابع طبیعی و ارزشمند شهر به‌شمار می‌رود که در سال‌های اخیر، در اثر بی‌توجهی و ریختن زباله از سوی برخی شهروندان، با انباشت گسترده کثافات و رسوبات مواجه شده است. انباشت زباله در بستر این دریا، افزون بر ایجاد آلودگی محیط‌زیستی و تهدید صحت باشندگان ساحات اطراف، باعث انتقال کثافات به بندهای ماهی‌پر و سروبی شده و مشکلاتی را برای تأسیسات آبی به‌وجود می‌آورد. پاک نگه‌داشتن دریای کابل، مسوولیت مشترک همه شهروندان است و همکاری مردم در جلوگیری از آلودگی آن، نقش مهمی در حفاظت از محیط‌زیست و منابع آبی شهر دارد.",
 "url": "https://www.rta.af/fa/news/aamlyat-pakkary-asasy-bstr-dryay-kabl-aghaz-shd",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/ec04481f-0f61-4a01-bda4-8b4cd43bf78d.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=0d708195c56329248bae1bd789e926e5795a79f5524cc1e1645a6837eb88b393",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/ec04481f-0f61-4a01-bda4-8b4cd43bf78d.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=40f8424e56ceb89dd5adc81a76ed9bc5e2d91f3204f856cbbf2fe513bc0c651d",
 "video": "",
 "time": "2026-12-26T18:32:55Z",
 "important": true
@@ -1201,7 +1201,7 @@
 "title": "د کابل سیند د اساسي پاکولو چارې پیل شوې",
 "text": "د کابل ښاروالۍ د تنظیف رییس مولوي شرف‌الدین ساجد ویلی؛ تر دې وړاندې په کابل سیند کې د شته کثافاتو او رسوباتو د اندازې معلومولو په موخه، د دې ریاست د تخنیکي ټیمونو او همکارو ادارو له خوا د کمپنۍ پله له سیمې څخه د مکروریانو تر څلورلارې او په پر دوام یې تر تنګي غارو پورې د شاوخوا ۳۵ کیلومتره سیمې سروې ترسره شوې ده. د نوموړي په وینا، د چمتووالي پړاوونو له بشپړېدو او د اړینو امکاناتو له برابرېدو وروسته به په څو برخو کې د یاد سیند د پاکولو چارې ترسره شي. ښاغلي ساجد زیاته کړې، چې د دغو عملیاتو په ترڅ کې به هغه کثافات او رسوبات راټول او مناسبو ځایونو ته ولېږدول شي، چې د موسمي ورښتونو او کېندنو له امله د سیند په منځ کې راټول شوي دي. د دغو موادو ټولیزه اندازه شاوخوا ۲.۵ میلیونه متر مکعب اټکل شوې ده. د کابل ښاروالۍ د تنظیف ریاست د کابل سیند په اوږدو کې له میشتو ښاریانو غواړي، چې په یاد سیند کې د کثافاتو او خځلو له اچولو ډډه وکړي. دغه راز د یاد ریاست مسولینو ټینګار کړی، چې دا کار ښاري سرغړونه ګڼل کېږي او له سرغړوونکو سره به د قانون له مخې جدي چلند وشي. کابل سیند چې، د ښار له ارزښتناکو طبیعي سرچینو څخه ګڼل کېږي، په وروستیو کلونو کې د نه پاملرنې او د ځینو ښاریانو له خوا د کثافاتو د اچولو له امله په پراخه کچه له خځلو او رسوباتو ډک شوی دی. په دې سیند کې د کثافاتو راټولېدل، د چاپېریال د ککړتیا او د شاوخوا سیمو د اوسېدونکو د روغتیا د ګواښلو ترڅنګ، د کثافاتو د لېږد لامل هم ګرځي او د ماهیپر او سروبي بندونو ته یې رسوي، چې له امله یې د اوبو د تأسیساتو لپاره ستونزې رامنځته کېږي. د کابل سیند پاک ساتل د ټولو ښاریانو ګډ مسولیت دی او د ککړتیا د مخنیوي په برخه کې یې د خلکو مرسته، د چاپېریال او د ښار د ا",
 "url": "https://www.rta.af/ps/news/d-kabl-synd-d-asasy-pakolo-char-pyl-sho",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/81d2bcb3-3120-451b-a54e-e4dc89a0f911.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=499be85632bafa79425f1f81730b7cccb2c24d096d5fc9c7321f36634e793417",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/81d2bcb3-3120-451b-a54e-e4dc89a0f911.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=3074d804cdee86565bf162ad251b7263cbb288e162f0f2f7b82fcb34cde437fd",
 "video": "",
 "time": "2026-12-26T18:32:55Z",
 "important": true
@@ -1789,7 +1789,7 @@
 "title": "وزیر تحصیلات عالی با رهبری و استادان پوهنتون بلخ دیدار کرد",
 "text": "وزیر تحصیلات عالی بر اهمیت دینی، تاریخی و فرهنگی این کنفرانس تأکید کرده و در زمینه محتوای علمی، انتخاب سخنرانان و برگزاری بهتر آن، رهنمودها و توصیه‌های لازم را ارائه کرد. به گفته وزارت تحصیلات عالی، قرار است این کنفرانس به هدف تحقیق درباره تاریخ، مذهب، عقیده و فرهنگ شهر «اُم‌البلاد»، به تاریخ نهم و دهم ماه جدی سال روان خورشیدی برگزار شود.",
 "url": "https://www.rta.af/fa/news/ozyr-thsylat-aaaly-ba-rhbry-o-astadan-pohnton-blkh-dydar-krd",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/40f5ace9-e411-403f-b66a-cd3a9c2ec2a2.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=f394160860c5cec77d6a3e601eaab397729c4730e740cdeb425e5cee170ef150",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/40f5ace9-e411-403f-b66a-cd3a9c2ec2a2.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=20a27f03139ce0eaebf3fb535c9a521b0874c2b4add0d719071c5fcbb4b33290",
 "video": "",
 "time": "2026-12-26T12:38:30Z",
 "important": true
@@ -1803,7 +1803,7 @@
 "title": "د لوړو زده کړو وزیر د بلخ پوهنتون له مشرتابه سره ليدنه کړې",
 "text": "د لوړو زده کړو وزیر د یاد کنفرانس پر دیني، تاریخي او کلتوري ارزښت د خبرو تر څنګ، د دغه کنفرانس د علمي محتوا، ویناوالو او غوره ترسره کېدو په تړاو سپارښتنې کړې دي. د یادونې وړ ده چې د دغه کنفرانس هدف د ‎«ام البلاد» ښار د تاریخ، مذهب، عقیدې او فرهنګ په اړه د څېړنو ترسره کول دي، چې د روانې مرغومې میاشتې په نهمه او لسمه نېټه به ترسره شي.",
 "url": "https://www.rta.af/ps/news/d-loo-zdh-ko-ozyr-d-blkh-pohnton-lh-mshrtabh-srh-lydnh-k",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/7a65920b-c275-4e37-b1e4-8cadb692570a.jpeg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=fb422516e3c610dd72b709a4f47af28705f35326301b25aa0d13b15981c911a0",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/7a65920b-c275-4e37-b1e4-8cadb692570a.jpeg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=a5d0602ef2133ca59258ba5d0fbb3994c7979c8d5c86ad17be37b6eed55777eb",
 "video": "",
 "time": "2026-12-26T12:38:30Z",
 "important": true
@@ -1817,7 +1817,7 @@
 "title": "وزارت مالیه ۱۹همین جدول زمانی پرداخت حقوق متقاعدین را اعلام کرد",
 "text": "بر اساس اعلامیه این وزارت، پرداخت حقوق متقاعدین به‌گونه منظم و بر اساس نوبت، از تاریخ ۷ جدی سال جاری آغاز و تا ۳۰ حوت همین سال ادامه خواهد یافت. در این جدول، متقاعدین وزارت دفاع، وزارت امور داخله، ریاست عمومی امنیت و مأمورین ملکی این ادارات و متقاعدین باقی‌مانده وزارت معارف شامل‌اند.",
 "url": "https://www.rta.af/fa/news/ozart-malyh-hmyn-gdol-zmany-prdakht-hkok-mtkaaadyn-ra-aaalam-krd",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/87b3686f-8fe1-4e16-b42c-cede56d39a79.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=4880ae35763a81bc3b153dfa7580a91c80f975924b45244ccab704191b62cce7",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/87b3686f-8fe1-4e16-b42c-cede56d39a79.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=1868145d649301e1112934efec14bc5f56117c5dd0ee98ac0906b0624abe4cd4",
 "video": "",
 "time": "2026-12-26T12:33:34Z",
 "important": true
@@ -1831,7 +1831,7 @@
 "title": "مالیې وزارت د متقاعدينو د حقونو ورکړې نولسم مهالویش اعلان کړ",
 "text": "د دغه وزارت د خبرپاڼې له مخې، د متقاعدینو د حقونو ورکړه به په منظم ډول د روان کال د مرغومي میاشتې له ۷مې نېټې پیل او د همدې کال د کب میاشتې تر ۳۰مې نېټې پورې به دوام وکړي. په دغه مهالوېش کې د دفاع وزارت، کورنیو چارو وزارت، د استخباراتو عمومي ریاست، د یادو ادارو ملکي کارکوونکي او د پوهنې وزارت پاتې متقاعدین شامل دي.",
 "url": "https://www.rta.af/ps/news/maly-ozart-d-mtkaaadyno-d-hkono-ork-nolsm-mhaloysh-aaalan-k",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/a9ff284d-d45f-4191-ad01-8ad0daf4a9ee.jpeg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=7061042cdb3f1e3bfa885cd726fcfb6f1c02a9ba64c0044eb2c1571ae589d1fc",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/a9ff284d-d45f-4191-ad01-8ad0daf4a9ee.jpeg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=d7ac1eb0ae6e8c850736b7f4b5865d62fc8691516db796e1fd0480f398ad0212",
 "video": "",
 "time": "2026-12-26T12:33:34Z",
 "important": true
@@ -2013,7 +2013,7 @@
 "title": "سفر وزیر اطلاعات و فرهنگ به ولایت جوزجان",
 "text": "در این دیدار، مسوولان ریاست اطلاعات و فرهنگ جوزجان، ضمن ارائه گزارش از فعالیت‌ها و کارکردهای بخش‌های مختلف این ریاست، شماری از مشکلات، چالش‌ها و نیازمندی‌های کاری خود را با آقای حقانی در میان گذاشته و خواهان توجه و همکاری بیشتر برای رفع آن‌ها شدند. شیخ شیر احمد حقانی در این دیدار بر بهبود روند جمع‌آوری آثار جهادی، تقویت هماهنگی میان بخش‌های مختلف، اجرای بهتر مسوولیت‌های محوله و ارائه خدمات مؤثر فرهنگی و اطلاعاتی تأکید کرده است. وی اطمینان داده است که مشکلات و نیازمندی‌های مطرح‌شده بررسی شده و در حد توان و امکانات به آن‌ها رسیدگی خواهد شد. وزیر اطلاعات و فرهنگ در ادامه، از شعبات و بخش‌های مختلف ریاست اطلاعات و فرهنگ جوزجان نیز بازدید کرده است. در جریان این بازدید، مسوولان بخش‌های مربوطه درباره فعالیت‌ها، مسوولیت‌ها و روند کاری هر بخش به وی معلومات ارائه کردند.",
 "url": "https://www.rta.af/fa/news/sfr-ozyr-atlaaaat-o-frhng-bh-olayt-gozgan",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/a6eb24b4-7cbe-4b62-aac5-d0222f7ece0c.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=69776c7a55ed7bb6ec476012d2e9e62ec2dd69fcbf767e5d6f11152c20b03635",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/a6eb24b4-7cbe-4b62-aac5-d0222f7ece0c.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=e382db1876298a70886f8e750f06bce43817fd2a29fde88bc8c552ee6b5cad8d",
 "video": "",
 "time": "2026-12-26T09:22:49Z",
 "important": true
@@ -2027,7 +2027,7 @@
 "title": "د اطلاعاتو او کلتور وزیر جوزجان ته سفر وکړ",
 "text": "په دې لیدنه کې د جوزجان د اطلاعاتو او کلتور ریاست مسولینو د یاد ریاست د بېلابېلو څانګو د فعالیتونو او کاري کړنو راپور وړاندې کړ او خپلې یو شمېر ستونزې، ننګونې او اړتیاوې یې له وزیر سره شریکې کړې.دغه‌راز دوی د یادو ستونزو د حل په برخه کې د لا زیاتې پاملرنې او همکارۍ غوښتنه وکړه. د اطلاعاتو او کلتور وزیر د کارکوونکو د راپورونو او وړاندیزونو تر اورېدو وروسته، د جهادي اثارو د راټولولو د بهیر پر ښه‌والي، د بېلابېلو څانګو ترمنځ د همغږۍ پر پیاوړتیا، د ورسپارل شویو دندو پر اغېزمن ترسره کولو او د معیاري کلتوري او اطلاعاتي خدمتونو پر وړاندې کولو ټینګار وکړ. نوموړي ډاډ څرګند کړ، چې یادې شوې ستونزې او اړتیاوې به وڅېړل شي او د شته امکاناتو او وړتیاوو په چوکاټ کې به ورته رسېدنه وشي. همداراز، د اطلاعاتو او کلتور وزیر د یاد ریاست له بېلابېلو څانګو څخه هم لیدنه وکړه او په هره څانګه کې اړوندو مسوولینو د خپلو فعالیتونو، دندو او کاري بهیر په اړه نوموړي ته معلومات وړاندې کړل.",
 "url": "https://www.rta.af/ps/news/d-atlaaaato-ao-kltor-ozyr-gozgan-th-sfr-ok",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/090187eb-b1d3-4cc0-ade8-9aec1087db9a.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=a85278c911bb6becd1627e7040e3ba8efe0a7f7f2a62d16f5e4b58bc79e5bc6a",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/090187eb-b1d3-4cc0-ade8-9aec1087db9a.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=c4f02062aa569e9c4d79c7fb768f7c043d3d6320a8d3933bb03234a6dee257ef",
 "video": "",
 "time": "2026-12-26T09:22:49Z",
 "important": true
@@ -2055,7 +2055,7 @@
 "title": "تکمیل ۹۰ درصد کار ساخت کارخانه تولیدی فارمسی ابن‌سینا",
 "text": "مولوی محمد نبی بهار، سخن‌گوی این شرکت، گفته که کارخانه یادشده با هدف افزایش ظرفیت تولید ادویه در کشور، تضمین دسترسی به ادویه باکیفیت و تقویت خودکفایی در بخش تولید ادویه ساخته می‌شود. به گفته وی، آغاز فعالیت این کارخانه گام مهمی در راستای توسعه سکتور فارمسی کشور خواهد بود و ظرفیت تولید داخلی ادویه را بیش از پیش افزایش خواهد داد.",
 "url": "https://www.rta.af/fa/news/tkmyl-drsd-kar-sakht-karkhanh-tolydy-farmsy-abnsyna",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/d43af3e1-18ea-48e0-a9c4-2c1797f55337.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=183343a47317880a25fd6525078600a22d369f72d79a710e75a38b0a7bcaebc0",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/d43af3e1-18ea-48e0-a9c4-2c1797f55337.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=0e952ee20abcd5fbd1497ff9bf3e49217860b9d399deb26af43ea39b783e7380",
 "video": "",
 "time": "2026-12-26T09:10:50Z",
 "important": true
@@ -2069,7 +2069,7 @@
 "title": "د ابن سينا فارمسي توليدي کارخوني د جوړېدو چارې ۹۰ سلنه بشپړې شوې دي",
 "text": "د امارتي شرکتونو عمومي ریاست ویاند مولوي محمد نبی بهار وايي، یاده کارخونه د درملو تولیدي ظرفیت لوړولو، د باکیفیته درملو برابرولو او د درملو تولیداتو په برخه کې د ځان‌بسیاینې پیاوړتیا په موخه جوړېږي.",
 "url": "https://www.rta.af/ps/news/d-abn-syna-farmsy-tolydy-karkhony-d-godo-char-slnh-bshp-sho-dy",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/ea703627-4eb5-44bd-ae0e-011806a107a5.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=6854acb5b0a2dbdc240fd2feeb3071bbca2c2b2ff5ae3eb9fe4861532b26a820",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/ea703627-4eb5-44bd-ae0e-011806a107a5.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=3d266e6f9a4a00475b096972804075b42f5e8524cc6623b2df1c5bf52496a953",
 "video": "",
 "time": "2026-12-26T09:10:50Z",
 "important": true
@@ -2111,7 +2111,7 @@
 "title": "شیخ محمد خالد حنفي د افغانستان او ازبکستان ترمنځ د اړیکو پر لا پراختیا ټینګار کړی",
 "text": "نوموړي ویلي، افغانستان او ازبکستان له هغو هېوادونو څخه دي چې ژور دیني، عقیدوي، تاریخي او کلتوري مشترکات لري او د تاریخ په اوږدو کې یې اړیکې د همکارۍ او متقابل نږدېوالي پر بنسټ ولاړې وې. د ښاغلي حنفي په وینا، ازبکستان د سیمې له هغو اسلامي هېوادونو څخه دی چې بډایه علمي میراث او ژور اسلامي تاریخي قدامت لري او د ستر اسلامي عالم امام بخاري رحمه‌الله ټاټوبی دی. هغه زیاته کړې، د هېوادونو وېش په جغرافیه کې شونی دی، خو د افکارو او فکري پیوندونو وېش ناشونی دی او د دواړو هېوادونو دیني او مذهبي اړیکې به تل ټینګې او پیاوړې پاتې وي. د امر بالمعروف، نهی عن المنکر او شکایتونو اورېدلو وزیر د اسلامي امارت د تېرو پنځو کلونو د فعالیتونو په اړه ویلي، چې په اقتصادي، انکشافي او د بیارغونې په برخو کې بېلابېلې لاسته راوړنې لري او په معنوي او دیني برخه کې یې هم د امر بالمعروف او نهی عن المنکر فریضه تطبیق کړې، چې د اسلامي نظام له اساسي مسوولیتونو څخه ده. نوموړي زیاته کړې، د اسلامي امارت د حاکمیت په پایله کې په افغانستان کې یو واحد مرکزي اسلامي نظام رامنځته شوی، ملوک‌الطوایفي او تنظیمي وېش له منځه تللی او د قومیت او عصبیت پر بنسټ هغه تبلیغات چې د خلکو ترمنځ یې اختلافات خپرول، له منځه وړل شوي دي. ښاغلي حنفي همدارنګه د کوکنارو د کښت او نشه‌يي توکو پر وړاندې د اسلامي امارت مبارزې ته په اشارې ويلي، چې د دغې مبارزې له لارې هغه عوامل له منځه وړل شوي چې افغانانو، د سیمې خلکو او په ټوله کې انسانانو ته یې زیانونه اړول. د نوموړي په خبره، په ټول هېواد کې سوالګر راټول او ثبت شوي، هر یوه ته بانکي حساب جوړ شوی او د بیت‌المال له لارې ورته هره میاشت په منظم ډول مالي مرستې ورکول کېږي. د امر بالمعروف، نهی عن المنکر او شک",
 "url": "https://www.rta.af/ps/news/shykh-mhmd-khald-hnfy-d-afghanstan-ao-azbkstan-trmn-d-ayko-pr-la-prakhtya-ynar-ky",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/9eec5b57-7e95-4f35-a65e-abd38b1469e3.jpeg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=ea90db3aa5c5ddf9e03a09cca08ef2eea02918ec2e2d8c94f69f9f7f3e6356ff",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/9eec5b57-7e95-4f35-a65e-abd38b1469e3.jpeg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=13bc6982d842322499b023e2b5f1a8f8cb79e728e1713d1da603f49a1948c8b8",
 "video": "",
 "time": "2026-12-26T08:31:14Z",
 "important": true
@@ -2265,7 +2265,7 @@
 "title": "تولید روزانه یک‌هزار تخته قالین در شهرک صنعتی هرات",
 "text": "دفتر مطبوعاتی مقام ولایت هرات امروز «شنبه، ۵ جدی» سال روان در صفحه ایکس خود نوشته که در این کارخانه‌ها حدود ۱۰۰ میلیون دالر سرمایه‌گذاری شده که در تأمین نیازمندی کشور از لحاظ قالین نقش مهمی را ایفا می‌کند. قابل ذکر است که شهرک صنعتی هرات دارای حدود یک‌هزار و ۵۰۰ کارخانه فعال داشته که زمینه کار را برای هزار نفر فراهم کرده است.",
 "url": "https://www.rta.af/fa/news/tolyd-rozanh-ykhzar-tkhth-kalyn-dr-shhrk-snaaty-hrat",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/3148210d-b116-4724-86dc-11b658129bf0.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=5addae9fc4927f5203a289eb26021da22ccf73652b3d74a093ca2b1f59b47f1e",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/3148210d-b116-4724-86dc-11b658129bf0.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=a4aa78d8b3ded935996bf19e2485e4d11a2a02a582e0f0ec851fa703d7fabd9b",
 "video": "",
 "time": "2026-12-26T07:00:25Z",
 "important": true
@@ -2279,7 +2279,7 @@
 "title": "د هرات په صنعتي ښارګوټي کې په ورځني توګه زر تخته غالی تولیدېږي",
 "text": "پر یادو کارخونو شاوخوا ۱۰۰ میلیونه ډالره پانګونه شوې ده. د هرات صنعتي ښارګوټی په ټولیزه توګه شاوخوا ۱۵۰۰ فعالې کارخونې لري، چې زرګونو کسانو ته یې د کار زمینه برابره کړې ده.",
 "url": "https://www.rta.af/ps/news/d-hrat-ph-snaaty-aroy-k-ph-orny-toh-zr-tkhth-ghaly-tolydy",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/ee4c95a9-28e5-42e2-9937-b25e76695eb7.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=9ecd601f81ff32294299676f3ba4b63ea24f7a360a263a2a965ef93827abc7e7",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/ee4c95a9-28e5-42e2-9937-b25e76695eb7.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=0b31872b00eaa32271d267d4ce30951bb1e757338c194e114ef79e082f86efe1",
 "video": "",
 "time": "2026-12-26T07:00:25Z",
 "important": true
@@ -2293,7 +2293,7 @@
 "title": "کار ساخت بند پلتونی در پکتیکا ۴۰ درصد تکمیل شده است",
 "text": "این معاونیت امروز «شنبه، ۵جدی» سال روان خورشیدی در صفحه ایکس‌ خود نوشته که هزینه مجموعی ساخت این بند ۸۵۱ میلیون افغانی است و کار آن مطابق جدول زمانی تعیین‌شده جریان دارد. بر اساس معلومات منتشرشده، بند پلتونی ظرفیت ذخیره ۲۵ میلیون متر مکعب آب را دارد و با بهره‌برداری از این بند، زمینه آبیاری دو هزار و ۵۰۰ هکتار زمین زراعتی فراهم خواهد شد. هم‌چنین، این بند ظرفیت تولید حدود یک میگاوات برق را خواهد داشت. ساخت این بند از جمله پروژه‌های زیربنایی در بخش مدیریت منابع آب، توسعه زراعت و تولید انرژی برق در کشور به شمار می‌رود.",
 "url": "https://www.rta.af/fa/news/kar-sakht-bnd-pltony-dr-pktyka-drsd-tkmyl-shdh-ast",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/8abb7630-6f1c-4490-8f7a-74c1fb6fab2e.png?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=05bfa79fbc2e5ab644fbe6f79469ef2d24f04f1bef2d4db2829b157cd9aaf314",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/8abb7630-6f1c-4490-8f7a-74c1fb6fab2e.png?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=b1ca394b1714129369811186463608bb471e80ac34edb424b60eefe570f8013b",
 "video": "",
 "time": "2026-12-26T06:45:48Z",
 "important": true
@@ -2307,7 +2307,7 @@
 "title": "په پکتیکا کې د پلتوني بند جوړولو چارې ۴۰ سلنه بشپړې شوي",
 "text": "یاد معاونیت نن (شنبه، د مرغومي ۵مه) پر خپله ایکس‌پاڼه لیکلي، چې د دغه بند د جوړولو ټول لګښت ۸۵۱ میلیونه افغانۍ دی او چارې یې د ټاکل شوي مهالوېش له مخې روانې دي. د خپرو شویو معلوماتو له مخې، د پلتوني بند د اوبو زېرمه کولو ظرفیت ۲۵ میلیونه متر مکعب دی او په بشپړېدو سره به یې د ۲۵۰۰ هکټاره کرنیزې ځمکې د خړوبولو زمینه برابره شي. دغه راز، یاد بند به د شاوخوا یوه مېګاواټه برېښنا د تولید ظرفیت هم ولري. د پلتوني بند جوړول په هېواد کې د اوبو سرچینو د مدیریت، کرنې د پراختیا او برېښنا د تولید په برخه کې له مهمو بنسټیزو پروژو څخه ګڼل کېږي.",
 "url": "https://www.rta.af/ps/news/ph-pktyka-k-d-pltony-bnd-goolo-char-slnh-bshp-shoy",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/a3bcb157-2604-41a8-bb12-40aa0ede8d3f.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=cad736f73462a1178d8287bc258cba3771cc8be5db2b8bc9c9568ac09dc3cf3b",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/a3bcb157-2604-41a8-bb12-40aa0ede8d3f.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=baab94e1ca0cf3ff3db7dee6129321ad136e820494e036c935291c5e30417247",
 "video": "",
 "time": "2026-12-26T06:45:48Z",
 "important": true
@@ -2321,7 +2321,7 @@
 "title": "وزیر ارشاد، حج و اوقاف: روابط افغانستان و ازبکستان فراتر از مرزهای جغرافیایی است",
 "text": "وی این مطلب را در مراسم افتتاح مدرسه «دارالعلوم خیرالمدارس و دارالحدیث امام بخاری رحمه‌الله» در شهر مزارشریف بیان کرده است. وزارت ارشاد، حج و اوقاف می‌گوید که این مدرسه از سوی کشور ازبکستان در شهر مزارشریف ساخته شده و به وسایل پیشرفته آموزشی و تدریسی مجهز است. وزیر ارشاد، حج و اوقاف در این مراسم، ساخت این مدرسه را نشانه‌ای از تقویت روابط تاریخی، دینی و فرهنگی میان افغانستان و ازبکستان دانسته و بر مشترکات علمی و مذهبی دو کشور تأکید کرده است. شیخ نورمحمد ثاقب با اشاره به جایگاه تاریخی بلخ و ماوراءالنهر در تمدن اسلامی، گفته که شهرهای بخارا، سمرقند و ترمذ در عرصه علوم اسلامی، به‌ویژه حدیث و فقه، خدمات علمی ارزشمندی انجام داده‌اند. وی همچنان از شخصیت‌های برجسته علمی و مذهبی منطقه، از جمله امام برهان‌الدین مرغینانی، امام ابو حفص کبیر و امام ابو منصور ماتریدی یاد کرده و مشترکات علمی و فقهی مذهب حنفی را از پیوندهای مهم میان افغانستان و ازبکستان خوانده است. وزیر ارشاد، حج و اوقاف با استناد به آیات قرآن‌کریم و احادیث نبوی، بر اهمیت برادری اسلامی، حمایت متقابل مسلمانان و رعایت حقوق همسایگان تأکید کرده و بیان داشته که کشورهای همسایه باید روابط خود را بر بنیاد احترام متقابل، همکاری و حسن همجواری تقویت کنند. در این مراسم، مظفر کاملوف، مشاور رییس‌جمهور ازبکستان در امور دولت، مفتی اعظم آن کشور، نماینده ازبکستان برای افغانستان، اعضای هیأت اعزامی آن کشور، نماینده دفتر عالیقدر امیرالمؤمنین، شماری از مقام‌های امارت اسلامی، علمای دینی و مسوولان محلی نیز حضور داشتند.",
 "url": "https://www.rta.af/fa/news/ozyr-arshad-hg-o-aokaf-roabt-afghanstan-o-azbkstan-fratr-az-mrzhay-gghrafyayy-ast",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/5ee81eb6-be83-44cf-8f03-9c44cb23405d.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=a7510e5effaf5a404bec1515a460a242f0923dd31cc99dd86cd826e21522be38",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/5ee81eb6-be83-44cf-8f03-9c44cb23405d.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=aa13c99a9d775db944f4742ab0f99e125a614e276026c72300e6a7b68836bfaa",
 "video": "",
 "time": "2026-12-26T06:32:20Z",
 "important": true
@@ -2335,7 +2335,7 @@
 "title": "د ارشاد، حج او اوقافو وزیر: د افغانستان او ازبکستان اړیکې پر ګډ دیني او تاریخي میراث ولاړې دي",
 "text": "نوموړي دغه څرګندونې د بلخ ولایت په مزارشریف ښار کې د «خیرالمدارس دارالعلوم او دارالحدیث امام بخاري رحمه‌الله» د پرانیستې په مراسمو کې کړې دي. د ارشاد، حج او اوقافو وزارت وایي، دغه دیني مدرسه د ازبکستان هېواد له لوري په مزارشریف ښار کې جوړه شوې او په پرمختللو ښوونیزو او تدریسي وسایلو سمبال ده. د ارشاد، حج او اوقافو وزیر د دغې مدرسې جوړول د افغانستان او ازبکستان ترمنځ د تاریخي، دیني او فرهنګي اړیکو د پیاوړتیا نښه بللې او د دواړو هېوادونو پر علمي او مذهبي مشترکاتو یې ټینګار کړی دی. شیخ نورمحمد ثاقب د اسلامي تمدن په تاریخ کې د بلخ او ماوراءالنهر سیمې تاریخي مقام ته په اشارې ویلي، چې د بخارا، سمرقند او ترمذ ښارونو د اسلامي علومو، په ځانګړي ډول حدیث او فقهې په برخه کې ارزښتناک علمي خدمتونه ترسره کړي دي. نوموړي همدارنګه د سیمې له مشهورو علمي او دیني شخصیتونو، لکه امام برهان‌الدین مرغیناني، امام ابوحفص کبیر او امام ابومنصور ماتریدي څخه یادونه کړې او د حنفي مذهب علمي او فقهي مشترکات یې د افغانستان او ازبکستان ترمنځ د اړیکو له مهمو پیوندونو څخه بللي دي. د ارشاد، حج او اوقافو وزیر د قرآن کریم د آیتونو او نبوي احادیثو په استناد د اسلامي ورورولۍ، د مسلمانانو ترمنځ د متقابل ملاتړ او د ګاونډیانو د حقونو پر رعایت ټینګار کړی او ویلي یې دي، چې ګاونډي هېوادونه باید خپلې اړیکې د متقابل درناوي، همکارۍ او ښه ګاونډیتوب پر بنسټ پیاوړې کړي. په دغو مراسمو کې د ازبکستان د ولسمشر د دولت په چارو کې سلاکار مظفر کاملوف، د دغه هېواد لوی مفتي، افغانستان لپاره د ازبکستان استازي، د یاد هېواد د پلاوي غړو، د عالیقدرامیرالمؤمنین د عالي مقام د دفتر استازي، د اسلامي امارت یو شمېر چارواکو، دیني عالمانو او سیمه‌ییزو ",
 "url": "https://www.rta.af/ps/news/d-arshad-hg-ao-aokafo-ozyr-d-afghanstan-ao-azbkstan-ayk-pr-dyny-ao-tarykhy-myrath-ola-dy",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/0441151e-10a1-46af-9d3f-0defb48d2048.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=a7a767e740908d9d31180cd04f3430d16af52325e1e27d9a08e91e3479473342",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/0441151e-10a1-46af-9d3f-0defb48d2048.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=e4fde3149f55abfd0e525c38fc6ef3aeb8777a577d465b5e109338b34128e7aa",
 "video": "",
 "time": "2026-12-26T06:32:20Z",
 "important": true
@@ -2475,7 +2475,7 @@
 "title": "افغانستان قرارداد خرید برق ازبکستان را برای سال ۲۰۲۷ تمدید کرد",
 "text": "ملا عبدالحق همکار، رییس اجرائیوی شرکت برشنا، در سفر به ازبکستان با رییس شرکت «اوزانرگو» دیدار و درباره میزان برق وارداتی افغانستان در سال آینده گفت‌وگو کرده است. شرکت برشنا در خبرنامه‌ای گفته که دو طرف در مراسم امضای قرارداد، درباره میزان انرژی برق وارداتی برای سال ۲۰۲۷ میلادی و موضوعات مرتبط با آن به‌گونه همه‌جانبه بحث کرده‌اند. بر بنیاد این قرارداد، روند واردات برق از ازبکستان به افغانستان در سال ۲۰۲۷ میلادی نیز ادامه خواهد یافت.",
 "url": "https://www.rta.af/fa/news/afghanstan-krardad-khryd-brk-azbkstan-ra-bray-sal-tmdyd-krd",
-"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/f8c3c08d-2541-463c-a9d6-5671af1b074d.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054744Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=6d73e0c9ef15fcfb73de2ff3460b6ec287780cb8b029d5e0d953c0653d7644f3",
+"image": "https://cis.rta.af/central-storage/tenants/1/cms/news/covers/f8c3c08d-2541-463c-a9d6-5671af1b074d.jpg?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=GK01ea07a34e1719d59da5a110%2F20261227%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261227T054833Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=cb128c14d797f6195396fe5a83ff99b4c1974b39019aa28a07a718987400d5ff",
 "video": "",
 "time": "2026-12-26T05:24:20Z",
 "important": true
@@ -2794,8 +2794,8 @@
 "bakhtar-ps": "ok",
 "bbc-fa": "ok",
 "bbc-ps": "ok",
-"hurriyat": "ProxyError: HTTPSConnectionPool(host='hurriyatradio.af', port=443): Max retries exceeded with url: /feed/ (Caused by ProxyError('Unable to connect to proxy', OSEr",
-"khaama": "ValueError: no entries",
+"hurriyat": "ConnectionError: HTTPSConnectionPool(host='hurriyatradio.af', port=443): Max retries exceeded with url: /feed/ (Caused by NameResolutionError(\"HTTPSConnection(host='hu",
+"khaama": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
 "pajhwok-en": "ok",
 "pajhwok-ps": "ok",
 "rta-fa": "ok",
@@ -2812,10 +2812,10 @@
 "tolo-ps": "HTTPError: 403 Client Error: Forbidden for url: https://tolonews.com/ps/rss.xml",
 "voa-fa": "ok (0 new in 48h)",
 "voa-ps": "ok",
-"x-balkhi": "ValueError: syndication HTTP 429; nitter.net HTTP 410; xcancel.com HTTP 451; nitter.privacydev.net ProxyError; nitter.poast.org ProxyError",
-"x-fitrat": "ValueError: syndication HTTP 429; nitter.net HTTP 410; xcancel.com HTTP 451; nitter.privacydev.net ProxyError; nitter.poast.org ProxyError",
-"x-moi": "ValueError: syndication HTTP 429; nitter.net HTTP 410; xcancel.com HTTP 451; nitter.privacydev.net ProxyError; nitter.poast.org ProxyError",
-"x-mujahid": "ValueError: syndication HTTP 429; nitter.net HTTP 410; xcancel.com HTTP 451; nitter.privacydev.net ProxyError; nitter.poast.org ProxyError",
-"x-shaheen": "ValueError: syndication HTTP 429; nitter.net HTTP 410; xcancel.com HTTP 451; nitter.privacydev.net ProxyError; nitter.poast.org ProxyError"
+"x-balkhi": "ok (0 new in 48h)",
+"x-fitrat": "ok (0 new in 48h)",
+"x-moi": "ok (0 new in 48h)",
+"x-mujahid": "ok (0 new in 48h)",
+"x-shaheen": "ok (0 new in 48h)"
 }
 }
