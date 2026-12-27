@@ -246,9 +246,11 @@
     ctx.textBaseline = "middle";
     var L = layout(it.words, maxW, maxW - B - gap, it.story.hs);
     var lh = L.size * 1.35;
-    var blockH = lh * L.lines.length;
+    /* first line is tall enough for the badge, so line 2 never touches it */
+    var lh1 = Math.max(lh, S + 22);
+    var blockH = lh1 + lh * (L.lines.length - 1);
     var top = H * 0.8 - blockH / 2;
-    var y1 = top + lh / 2;
+    var y1 = top + lh1 / 2;
 
     ctx.globalAlpha = alpha;
     /* full logo → icon badge */
@@ -302,7 +304,7 @@
     ctx.textAlign = "right";
     for (var li = 0; li < L.lines.length; li++) {
       var x = li === 0 ? right - B - gap : right;
-      var y = top + lh * li + lh / 2;
+      var y = li === 0 ? y1 : top + lh1 + lh * (li - 1) + lh / 2;
       var line = L.lines[li];
       for (var wi = 0; wi < line.length; wi++) {
         var wd = line[wi];

@@ -248,8 +248,14 @@
     zoom.value = 100; zoomOut.textContent = "100%";
     notify();
   });
+  var fitEdit = $("fit-edit"), editOn = false;
+  if (fitEdit) fitEdit.addEventListener("click", function () {
+    editOn = !editOn; stage.classList.toggle("is-edit", editOn);
+    fitEdit.setAttribute("aria-pressed", editOn ? "true" : "false");
+    fitEdit.textContent = editOn ? "کشول: فعال ✓" : "کشول: بند";
+  });
   canvas.addEventListener("pointerdown", function (e) {
-    if (playing) return;
+    if (playing || !editOn) return;
     var r = Reel.panRange(t);
     if (!r) return;
     var rect = canvas.getBoundingClientRect();
