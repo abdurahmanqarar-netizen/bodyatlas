@@ -360,7 +360,14 @@ private fun DatePane(vm: PosterVM) {
                         .clickable { DatePickerDialog(ctx, { _, y, m, dd -> vm.setDate(y, m + 1, dd) }, d[0], d[1] - 1, d[2]).show() }
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     contentAlignment = Alignment.CenterEnd
-                ) { Ltr { T(Dates.pad2(d[1]) + "/" + Dates.pad2(d[2]) + "/" + d[0], 17.sp, modifier = Modifier.fillMaxWidth()) } }
+                ) {
+                    Ltr {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            T(Dates.pad2(d[1]) + "/" + Dates.pad2(d[2]) + "/" + d[0], 17.sp, modifier = Modifier.weight(1f))
+                            Icon(NIcons.calendar, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                        }
+                    }
+                }
                 Ghost("نن", null, { vm.dateToday() })
             }
             XLabel("لاسي نېټه")

@@ -60,12 +60,10 @@ fun HomeScreen(open: (String) -> Unit) {
                     Spacer(Modifier.height(18.dp))
                     Ltr { T("@al_nibras", 16.sp, bold = true, color = NC.cyan) }
                     Spacer(Modifier.height(8.dp))
-                    Ltr {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf(NIcons.socialX, NIcons.socialFb, NIcons.socialTg, NIcons.socialYt).forEach { ic ->
-                                Box(Modifier.size(36.dp).glass(CircleShape), contentAlignment = Alignment.Center) {
-                                    Icon(ic, null, tint = Color.White, modifier = Modifier.size(17.dp))
-                                }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf(NIcons.socialX, NIcons.socialFb, NIcons.socialTg, NIcons.socialYt).forEach { ic ->
+                            Box(Modifier.size(36.dp).glass(CircleShape), contentAlignment = Alignment.Center) {
+                                Icon(ic, null, tint = Color.White, modifier = Modifier.size(17.dp))
                             }
                         }
                     }
@@ -94,16 +92,14 @@ private fun Card(teal: Boolean, icon: @Composable () -> Unit, name: String, sub:
     ) {
         icon()
         Column(Modifier.weight(1f)) {
-            androidx.compose.material3.Text(
-                buildAnnotatedString {
-                    append(name)
-                    if (badge != null) {
-                        append("  ")
-                        withStyle(SpanStyle(fontSize = 12.sp, background = NC.flame, color = Color(0xFF002530), fontWeight = FontWeight.Bold)) { append(" $badge ") }
-                    }
-                },
-                fontFamily = Bahij, fontWeight = FontWeight.Bold, fontSize = 21.sp, lineHeight = 28.sp, color = Color.White
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                T(name, 21.sp, bold = true, lineHeight = 28.sp)
+                if (badge != null) {
+                    Spacer(Modifier.width(8.dp))
+                    T(badge, 12.sp, bold = true, color = Color(0xFF002530), lineHeight = 19.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(NC.flame).padding(start = 9.dp, end = 9.dp, top = 1.dp, bottom = 2.dp))
+                }
+            }
             T(sub, 15.sp, color = Color.White.copy(alpha = .85f), lineHeight = 22.sp)
         }
         Icon(NIcons.arrow, null, tint = if (teal) NC.cyan else NC.flame, modifier = Modifier.size(22.dp))

@@ -317,7 +317,7 @@ private fun RBtn(text: String, icon: ImageVector?, modifier: Modifier = Modifier
     ) {
         val c = if (main) Color(0xFF001A24) else Color.White
         if (icon != null) Icon(icon, null, tint = c, modifier = Modifier.size(18.dp))
-        T(text, if (small) 13.sp else 15.sp, bold = !small, color = c, maxLines = 1)
+        T(text, if (small) 13.sp else 15.sp, bold = !small, color = c, maxLines = if (small) 1 else 2, align = TextAlign.Center, lineHeight = if (small) 16.sp else 19.sp)
     }
 }
 

@@ -50,27 +50,35 @@ fun NibrasTheme(content: @Composable () -> Unit) {
     }
 }
 
-/** editor background: orange glow top-right, cyan glow bottom-left over navy (poster .x-app) */
+/** editor background (.x-app): radial-gradient(55vmax at 100% 0%, orange .30 → 0 at 70%), (60vmax at 0% 100%, cyan .28 → 0 at 70%) over navy */
 fun Modifier.editorBackground(): Modifier = this.drawBehind {
     drawRect(NC.navy)
     val vmax = max(size.width, size.height)
-    drawRect(Brush.radialGradient(listOf(Color(0x4DF57220), Color(0x00F57220)), center = Offset(size.width, 0f), radius = vmax * .55f * .7f / .7f))
-    drawRect(Brush.radialGradient(listOf(Color(0x4720B0C0), Color(0x0020B0C0)), center = Offset(0f, size.height), radius = vmax * .60f))
+    drawRect(Brush.radialGradient(listOf(Color(0x4DF57220), Color(0x00F57220)), center = Offset(size.width, 0f), radius = vmax * .55f * .7f))
+    drawRect(Brush.radialGradient(listOf(Color(0x4720B0C0), Color(0x0020B0C0)), center = Offset(0f, size.height), radius = vmax * .60f * .7f))
 }
 
-/** home page background: navy gradient + blurred glow blobs */
+/** blurred glow: radial profile of the web blob (radial-gradient circle + filter: blur(70px)), computed once */
+private fun glow(c: Color, rmax: Float, a: FloatArray) = Pair(rmax, a.mapIndexed { i, v -> (i / (a.size - 1f)) to c.copy(alpha = v) }.toTypedArray())
+private val G1 = glow(NC.flame, 293f, floatArrayOf(.268f, .2518f, .207f, .1494f, .092f, .0479f, .0213f, .0076f, 0f))
+private val G2 = glow(NC.cyan, 311f, floatArrayOf(.2685f, .2529f, .2093f, .151f, .0935f, .0488f, .0209f, .0072f, 0f))
+private val G3 = glow(NC.cyan, 257f, floatArrayOf(.1272f, .1191f, .0979f, .0703f, .0439f, .0237f, .011f, .0043f, 0f))
+private val G4 = glow(NC.flame, 230f, floatArrayOf(.081f, .0763f, .0632f, .0459f, .0293f, .0167f, .0081f, .0034f, 0f))
+
+/** home page background (nibras/index.html): navy gradient + the four blurred glow blobs */
 fun Modifier.homeBackground(): Modifier = this
     .background(Brush.verticalGradient(listOf(NC.navy, NC.deep)))
     .drawBehind {
         val d = density
-        fun blob(cx: Float, cy: Float, r: Float, c: Color, a: Float) {
-            // radial blob + 70px blur ≈ a wider soft radial gradient
-            drawCircle(Brush.radialGradient(listOf(c.copy(alpha = a), c.copy(alpha = a * .55f), c.copy(alpha = 0f)), center = Offset(cx, cy), radius = r + 70 * d), radius = r + 70 * d, center = Offset(cx, cy))
+        fun blob(cx: Float, cy: Float, g: Pair<Float, Array<Pair<Float, Color>>>) {
+            val r = g.first * d
+            drawCircle(Brush.radialGradient(*g.second, center = Offset(cx, cy), radius = r), radius = r, center = Offset(cx, cy))
         }
-        blob(size.width + 110 * d - 170 * d, -90 * d + 170 * d, 170 * d * .7f, NC.flame, .55f)
-        blob(-130 * d + 190 * d, size.height + 120 * d - 190 * d, 190 * d * .7f, NC.cyan, .5f)
-        blob(size.width * .55f + 130 * d, size.height * .42f + 130 * d, 130 * d * .7f, NC.cyan, .35f)
-        blob(size.width * .08f + 100 * d, size.height * .70f + 100 * d, 100 * d * .7f, NC.flame, .32f)
+        val w = size.width; val h = size.height
+        blob(w - 60 * d, 80 * d, G1)
+        blob(60 * d, h - 70 * d, G2)
+        blob(w * .55f + 130 * d, h * .42f + 130 * d, G3)
+        blob(w * .08f + 100 * d, h * .70f + 100 * d, G4)
     }
 
 @Composable

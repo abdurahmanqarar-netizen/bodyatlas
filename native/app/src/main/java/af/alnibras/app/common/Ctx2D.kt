@@ -312,10 +312,12 @@ class Ctx2D(val canvas: Canvas, private val fonts: Fonts) {
         val xl = when (al) { "right" -> x.toFloat() - w; "center" -> x.toFloat() - w / 2f; else -> x.toFloat() }
         val fm = p.fontMetrics
         val asc = -fm.ascent; val desc = fm.descent
+        // Chrome measures top/middle/bottom on the em square: ascent and descent scaled to sum to 1em
+        val em = st.size / max(1e-3f, asc + desc)
         val by = y.toFloat() + when (st.textBaseline) {
-            "middle" -> (asc - desc) / 2f
-            "top", "hanging" -> asc
-            "bottom", "ideographic" -> -desc
+            "middle" -> (asc - desc) * em / 2f
+            "top", "hanging" -> asc * em
+            "bottom", "ideographic" -> -desc * em
             else -> 0f
         }
         setupPaint(paint, st.fill)
