@@ -194,6 +194,8 @@
       .x-trim-head { position: absolute; top: 0; bottom: 0; width: 2px; margin-right: -1px; background: var(--wh); }
       .x-num { width: 100%; font: inherit; font-size: 16px; color: var(--wh); background: var(--d2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 44px; outline: none; direction: ltr; text-align: center; }
       .x-num:focus { border-color: var(--te); }
+      .x-pick { direction: rtl; text-align: right; margin-top: 4px; appearance: none; -webkit-appearance: none; cursor: pointer; }
+      .x-pick option { background: var(--d2); color: var(--wh); }
       .x-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
       .x-mus { list-style: none; margin: 0; padding: 0; }
       .x-mus li { display: flex; align-items: center; gap: 8px; min-height: 48px; border-bottom: .5px solid var(--hair, var(--line)); }
@@ -298,13 +300,37 @@
               <input type="range" id="clipVol" min="0" max="100" value="100" style="width:100%" />
               <label class="sw">غږ بند <input type="checkbox" id="clipMute" /></label>
             </div>
+
+            <span class="lbl">دوه برخې (سپلټ سکرین)</span>
+            <div class="seg" id="layoutSeg">
+              <button data-v="full" class="on">بشپړ</button>
+              <button data-v="lr">ښي|کیڼ</button>
+              <button data-v="tb">پورته|ښکته</button>
+            </div>
+            <div id="halfWrap" hidden>
+              <label class="lbl" style="margin-top:12px">دویمه برخه
+                <select class="x-num x-pick" id="halfPick" aria-label="دویمه برخه"></select>
+              </label>
+              <input type="file" id="halfFile" accept="video/*,image/*" hidden />
+              <div id="halfInWrap">
+                <label class="lbl">د دویمې برخې پیل (ث)<input class="x-num" type="number" id="halfIn" min="0" step="0.1" value="0" inputmode="decimal" /></label>
+                <label class="sw">د دویمې برخې غږ بند <input type="checkbox" id="halfMute" checked /></label>
+              </div>
+              <div class="row sp" style="margin-top:12px"><span class="lbl" style="margin:0">لومړۍ برخه لویول</span><span class="lbl" style="margin:0" id="zoomALbl">۱۰۰٪</span></div>
+              <input type="range" id="zoomA" min="100" max="200" value="100" style="width:100%" aria-label="لومړۍ برخه لویول" />
+              <div class="row sp"><span class="lbl" style="margin:0">دویمه برخه لویول</span><span class="lbl" style="margin:0" id="zoomBLbl">۱۰۰٪</span></div>
+              <input type="range" id="zoomB" min="100" max="200" value="100" style="width:100%" aria-label="دویمه برخه لویول" />
+              <p class="hint">د هرې برخې ځای بدلولو لپاره، وېډيو ودروئ او هماغه برخه په مخکتنه کې کش کړئ.</p>
+            </div>
           </div>
 
           <div class="field">
-            <span class="lbl">د کلیپونو تر منځ لېږد</span>
+            <span class="lbl">د کلیپونو تر منځ لېږد (۰.۴ ث)</span>
             <div class="seg" id="xfadeSeg">
-              <button data-v="cross" class="on">نرم ګډون</button>
-              <button data-v="cut">مستقیم پرې</button>
+              <button data-v="cut">هېڅ</button>
+              <button data-v="cross" class="on">کراس فېډ</button>
+              <button data-v="slide">سلاید</button>
+              <button data-v="zoom">زوم</button>
             </div>
           </div>
         </section>
