@@ -252,12 +252,13 @@ def f_x(src):
             if mm:
                 d = json.loads(mm.group(1))
                 ents = d["props"]["pageProps"]["timeline"]["entries"]
-                out = []
+                out, newest = [], ""
                 for e in ents:
                     tw = e.get("content", {}).get("tweet")
                     if not tw:
                         continue
                     t = iso(dt.datetime.strptime(tw["created_at"], "%a %b %d %H:%M:%S %z %Y"))
+                    newest = max(newest, t or "")
                     if not age_ok(t):
                         continue
                     txt = re.sub(r"https://t\.co/\S+", "", tw.get("full_text") or tw.get("text", "")).strip()
@@ -271,8 +272,11 @@ def f_x(src):
                                     image=img, video=vid, time=t))
                     if len(out) >= PER_SOURCE:
                         break
-                return out
-            errs.append("syndication: no data")
+                if out:
+                    return out
+                errs.append(f"syndication stale ({len(ents)} entries, newest {newest or 'none'})")
+            else:
+                errs.append("syndication: no data")
         else:
             errs.append(f"syndication HTTP {r.status_code}")
     except Exception as ex:
