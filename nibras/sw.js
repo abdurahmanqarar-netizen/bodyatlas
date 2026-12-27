@@ -1,5 +1,5 @@
 // Al-Nibras Studio offline cache
-var V = 'nibras-v19';
+var V = 'nibras-v20';
 var CORE = ['./', 'poster/', 'video/', 'rates/', 'hark.css', 'hark.js', 'logo-480.png', 'BahijJanna-Bold.woff2', 'BahijJanna-Regular.woff2'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(CORE).catch(function () {}); }));
@@ -15,7 +15,7 @@ self.addEventListener('fetch', function (e) {
   if (r.method !== 'GET') return;
   var u = new URL(r.url);
   if (u.origin !== location.origin) return; // rates/weather APIs go straight to network
-  var isStatic = /\.(woff2|png|jpg|webp|css|js)$/.test(u.pathname);
+  var isStatic = /\.(woff2|png|jpg|webp|mp3)$/.test(u.pathname); // js/css/html/json: network first so updates show at once
   if (isStatic) {
     // cache first, refresh in background
     e.respondWith(caches.open(V).then(function (c) {
