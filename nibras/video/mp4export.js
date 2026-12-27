@@ -1,6 +1,10 @@
 /* Al-Nibras MP4 exporter: WebCodecs (H.264 + AAC) into a single, non-fragmented MP4 via mp4-muxer.
    Galleries on Android read this as one whole file, unlike MediaRecorder's fragmented MP4. */
 (function () {
+
+  /* Android encoders may give chunk.duration = null; mp4-muxer needs a number */
+  function nbAddV(mx, c, m, d) { var b = new Uint8Array(c.byteLength); c.copyTo(b); mx.addVideoChunkRaw(b, c.type, Math.max(0, c.timestamp), (c.duration != null && isFinite(c.duration) && c.duration >= 0) ? c.duration : d, m); }
+  function nbAddA(mx, c, m, d) { var b = new Uint8Array(c.byteLength); c.copyTo(b); mx.addAudioChunkRaw(b, c.type, Math.max(0, c.timestamp), (c.duration != null && isFinite(c.duration) && c.duration >= 0) ? c.duration : d, m); }
   var AVC = ["avc1.640028", "avc1.4D4028", "avc1.42E028"];
 
   function available() {
@@ -49,7 +53,7 @@
     var muxer = new M.Muxer(mcfg);
 
     var venc = new VideoEncoder({
-      output: function (chunk, meta) { if (!done) try { muxer.addVideoChunk(chunk, meta); } catch (e) { error = error || e; } },
+      output: function (chunk, meta) { if (!done) try { nbAddV(muxer, chunk, meta, 33333); } catch (e) { error = error || e; } },
       error: function (e) { error = error || e; }
     });
     venc.configure(vcfg);
@@ -57,7 +61,7 @@
     var aenc = null, live = false, samples = 0, aRate = 0;
     if (withAudio) {
       aenc = new AudioEncoder({
-        output: function (chunk, meta) { if (!done) try { muxer.addAudioChunk(chunk, meta); } catch (e) { error = error || e; } },
+        output: function (chunk, meta) { if (!done) try { nbAddA(muxer, chunk, meta, 21333); } catch (e) { error = error || e; } },
         error: function (e) { error = error || e; }
       });
       pump();

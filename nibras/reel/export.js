@@ -1,5 +1,9 @@
 /* export.js — records the timeline in real time into an MP4/WebM file. window.ReelExport */
 (function () {
+
+  /* Android encoders may give chunk.duration = null; mp4-muxer needs a number */
+  function nbAddV(mx, c, m, d) { var b = new Uint8Array(c.byteLength); c.copyTo(b); mx.addVideoChunkRaw(b, c.type, Math.max(0, c.timestamp), (c.duration != null && isFinite(c.duration) && c.duration >= 0) ? c.duration : d, m); }
+  function nbAddA(mx, c, m, d) { var b = new Uint8Array(c.byteLength); c.copyTo(b); mx.addAudioChunkRaw(b, c.type, Math.max(0, c.timestamp), (c.duration != null && isFinite(c.duration) && c.duration >= 0) ? c.duration : d, m); }
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var goBtn = $("e-go"), cancelBtn = $("e-cancel"), progress = $("e-progress"), label = $("e-label");
@@ -189,13 +193,13 @@
       if (track) opts.audio = { codec: "aac", numberOfChannels: acfg.numberOfChannels, sampleRate: acfg.sampleRate };
       j.muxer = new Mp4Muxer.Muxer(opts);
       j.ve = new VideoEncoder({
-        output: function (c, m) { if (!j.dead) j.muxer.addVideoChunk(c, m); },
+        output: function (c, m) { if (!j.dead) nbAddV(j.muxer, c, m, 33333); },
         error: function (e) { fail(j, e); }
       });
       j.ve.configure(vcfg);
       if (track) {
         j.ae = new AudioEncoder({
-          output: function (c, m) { if (!j.dead) j.muxer.addAudioChunk(c, m); },
+          output: function (c, m) { if (!j.dead) nbAddA(j.muxer, c, m, 21333); },
           error: function (e) { fail(j, e); }
         });
         j.ae.configure(acfg);
