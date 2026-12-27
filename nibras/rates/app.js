@@ -11,9 +11,9 @@
     { c: "GBP", n: "برتانوي پونډ", f: "🇬🇧", m: 1 },
     { c: "AED", n: "اماراتي درهم", f: "🇦🇪", m: 1 },
     { c: "SAR", n: "سعودي ریال", f: "🇸🇦", m: 1 },
-    { c: "PKR", n: "پاکستاني کلدار", f: "🇵🇰", m: 1000, u: "1000 کلدار" },
-    { c: "INR", n: "هندي کلدار", f: "🇮🇳", m: 1000, u: "1000 کلدار" },
-    { c: "IRR", n: "ایراني تومان", f: "🇮🇷", m: 10000, u: "1000 تومان" },
+    { c: "PKR", n: "پاکستاني کلدار", f: "🇵🇰", m: 1000, d: 1000, u: "1000 کلدار" },
+    { c: "INR", n: "هندي کلدار", f: "🇮🇳", m: 1000, d: 1000, u: "1000 کلدار" },
+    { c: "IRR", n: "ایراني تومان", f: "🇮🇷", m: 10000, d: 1000, u: "1000 تومان" },
     { c: "CNY", n: "چینایي یوان", f: "🇨🇳", m: 1 },
     { c: "TRY", n: "ترکي لیره", f: "🇹🇷", m: 1 }
   ];
@@ -50,6 +50,10 @@
     snow: wxIcon([{ d: cloud(-2, -7), f: SHADE2 }, { d: cloud(-2, -10), f: GREY }, { d: flake(22, 50) + flake(34, 57) + flake(46, 50), s: "#E6F6FF", w: 2.5 }]),
     storm: wxIcon([{ d: cloud(-2, -7), f: "#6F8791" }, { d: cloud(-2, -10), f: "#B7C6CD" }, { d: "M35 40L25 53h8l-4 10 13-15h-8l4-8z", f: "#FF9A1F" }])
   };
+  WXI.mix = WXI.rain;
+  // small chance-of-precipitation icons for the % line
+  var UMBI = { vb: [16, 16], items: [{ d: "M1.5 8.5A6.5 6.5 0 0 1 14.5 8.5Z", f: "#3FA9F5" }, { d: "M8 2V1.2M8 8.5v4.3a1.6 1.6 0 0 1-3.2 0", s: "#3FA9F5", w: 1.6 }] };
+  var FLAKEI = { vb: [16, 16], items: [{ d: flake(8, 8), s: "#E6F6FF", w: 1.8 }] };
   var FCLIP = "M6 0h48a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6z";
   function flag(items) { items.push({ d: FCLIP, s: "rgba(255,255,255,0.4)", w: 2 }); return { vb: [60, 40], clip: FCLIP, items: items }; }
   function tri(h, a, b, c, mid) { return [{ d: R(0, 0, 60, h), f: a }, { d: R(0, h, 60, 40 - 2 * h), f: mid || b }, { d: R(0, 40 - h, 60, h), f: c }]; }
@@ -108,7 +112,7 @@
     ["جلال‌آباد", 34.43, 70.45], ["کندز", 36.73, 68.86], ["غزني", 33.55, 68.42], ["خوست", 33.34, 69.92],
     ["بامیان", 34.82, 67.83], ["فراه", 32.37, 62.12], ["بدخشان", 37.12, 70.58], ["هلمند", 31.59, 64.37]
   ];
-  var COND = { clear: ["☀️", "صاف"], part: ["⛅", "نیمه وریځ"], cloud: ["☁️", "وریځ"], fog: ["🌫️", "لړه"], rain: ["🌧️", "باران"], snow: ["🌨️", "واوره"], storm: ["⛈️", "تندر"] };
+  var COND = { clear: ["☀️", "صاف"], part: ["⛅", "نیمه وریځ"], cloud: ["☁️", "وریځ"], fog: ["🌫️", "لړه"], rain: ["🌧️", "باران"], mix: ["🌧️", "باران او واوره"], snow: ["🌨️", "واوره"], storm: ["⛈️", "تندر"] };
   function wmo(code) {
     if (code <= 1) return "clear"; if (code === 2) return "part"; if (code === 3) return "cloud";
     if (code === 45 || code === 48) return "fog"; if (code >= 95) return "storm";
@@ -120,13 +124,18 @@
 
   var S = {
     type: "both", size: "sq", titles: Object.assign({}, TITLES), digits: "east", solar: true, greg: true,
-    logoOn: true, spread: 0.5, source: "سرچینه: د نړیوال بازار نرخ", day: 0,
-    rates: null, ratesAt: 0, ov: {}, fxOn: {}, wx: null, wxAt: 0, wov: {}, cityOn: {},
+    logoOn: true, spread: 0.5, source: "", srcAuto: true, day: 0,
+    rates: null, ratesAt: 0, sarai: null, saraiAt: 0, ov: {}, fxOn: {}, wx: null, wxAt: 0, wov: {}, cityOn: {},
     dDate: "", dWd: "", dSub: "د النبراس خبري اداره", hAdj: -1, dSize: "sq"
   };
+  var OLD_SRC = "سرچینه: د نړیوال بازار نرخ", WX_SRC = "سرچینه: ECMWF، DWD او NOAA اټکل";
   CUR.forEach(function (x) { S.fxOn[x.c] = ["INR", "TRY"].indexOf(x.c) < 0; });
   CITY.forEach(function (x, i) { S.cityOn[i] = i < 8; });
-  try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+  try {
+    var stored = JSON.parse(localStorage.getItem(KEY) || "{}");
+    if (stored.srcAuto == null) stored.srcAuto = !stored.source || stored.source === OLD_SRC;
+    Object.assign(S, stored);
+  } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
   // ---------- digits & numbers ----------
@@ -146,15 +155,27 @@
 
   // ---------- values ----------
   function fxVal(c) {
-    var o = S.ov[c] || {}, base = S.rates && S.rates[c] != null ? S.rates[c] : null;
+    var o = S.ov[c] || {}, sr = S.sarai && S.sarai[c] && S.sarai[c].buy != null ? S.sarai[c] : null;
+    var base = sr ? sr.buy : (S.rates && S.rates[c] != null ? S.rates[c] : null);
     var buy = o.buy != null ? o.buy : base;
-    var sell = o.sell != null ? o.sell : (buy != null ? buy * (1 + (S.spread || 0) / 100) : null);
+    var sell = o.sell != null ? o.sell : (sr && sr.sell != null ? sr.sell : (buy != null ? buy * (1 + (S.spread || 0) / 100) : null));
     return { buy: buy, sell: sell };
   }
   function wxVal(i) {
     var d = S.wx && S.wx[i] && S.wx[i][S.day] || {}, o = S.wov[i + "_" + S.day] || {};
-    return { k: o.k || d.k || null, max: o.max != null ? o.max : (d.max != null ? d.max : null), min: o.min != null ? o.min : (d.min != null ? d.min : null) };
+    function pick(k) { return o[k] != null ? o[k] : (d[k] != null ? d[k] : null); }
+    return { k: o.k || d.k || null, max: pick("max"), min: pick("min"), p: pick("p") };
   }
+  function kabulTime(ms) {
+    try { return new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kabul" }); } catch (e) { return ""; }
+  }
+  function autoSource() {
+    if (!S.sarai || !S.saraiAt) return OLD_SRC;
+    return "سرچینه: سرای شهزاده کابل (sarafi.af) · " + dg(kabulTime(S.saraiAt));
+  }
+  function fxSource() { return S.srcAuto ? autoSource() : S.source; }
+  function ratesStale() { return !!(S.sarai && S.saraiAt && Date.now() - S.saraiAt > 864e5); }
+  function pct(p) { var r = Math.round(p); return S.digits === "east" ? dg(r) + "٪" : r + "%"; }
 
   // ---------- dates ----------
   var WD = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
@@ -429,8 +450,12 @@
     var showFx = S.type !== "wx", showWx = S.type !== "fx";
     var fx = showFx ? CUR.filter(function (x) { return S.fxOn[x.c]; }) : [];
     var cities = showWx ? CITY.map(function (c, i) { return i; }).filter(function (i) { return S.cityOn[i]; }) : [];
-    if (showFx && S.source) {
-      font("400", 24); text(S.source, W / 2, bottom + 8, "center", "rgba(255,255,255,0.6)");
+    var srcs = [];
+    if (fx.length && fxSource()) srcs.push(fxSource());
+    if (cities.length) srcs.push(WX_SRC);
+    if (srcs.length) {
+      var sl = srcs.join("  •  ");
+      fitFont(sl, "400", 24, W - 2 * P); text(sl, W / 2, bottom + 8, "center", "rgba(255,255,255,0.6)");
       bottom -= 34;
     }
     if (!fx.length && !cities.length) { font("400", 36); text("هېڅ توکی نه دی ټاکل شوی", W / 2, (top + bottom) / 2, "center", "rgba(255,255,255,0.7)"); return; }
@@ -491,11 +516,17 @@
         // temps
         font("700", npx * 0.95);
         var mx = v.max == null ? "—" : dg(Math.round(v.max)) + "°", mn = v.min == null ? "—" : dg(Math.round(v.min)) + "°";
-        var mnW = ctx.measureText(mn).width, maxTempW;
-        text(mn, left + 18, cy, "left", TEAL, "ltr");
-        font("400", npx * 0.6); text("/", left + 18 + mnW + 10, cy, "left", "rgba(255,255,255,0.5)", "ltr");
+        var mnW = ctx.measureText(mn).width, maxTempW, hasP = v.p != null, ty = hasP ? cy - ch * 0.13 : cy;
+        text(mn, left + 18, ty, "left", TEAL, "ltr");
+        font("400", npx * 0.6); text("/", left + 18 + mnW + 10, ty, "left", "rgba(255,255,255,0.5)", "ltr");
         var sw = ctx.measureText("/").width; font("700", npx * 0.95);
-        text(mx, left + 18 + mnW + 20 + sw, cy, "left", "#fff", "ltr");
+        text(mx, left + 18 + mnW + 20 + sw, ty, "left", "#fff", "ltr");
+        if (hasP) {
+          var ppx = Math.max(13, Math.min(24, ch * 0.24)), py = cy + ch * 0.27;
+          paintIcon(ctx, v.k === "snow" ? FLAKEI : UMBI, left + 18, py - ppx * 0.55, ppx);
+          font("400", ppx); text(pct(v.p), left + 24 + ppx, py, "left", "rgba(255,255,255,0.82)", "ltr");
+          font("700", npx * 0.95);
+        }
         maxTempW = mnW + 20 + sw + ctx.measureText(mx).width + 30;
         var room = tx - (left + 18 + maxTempW);
         if (rowH >= 92) {
@@ -547,7 +578,7 @@
   }
   function buildWx() {
     var L = $("wxList"); L.innerHTML = "";
-    L.appendChild(head(["", "ښار", "حالت", "لوړه", "ټیټه", ""]));
+    L.appendChild(head(["", "ښار", "حالت", "لوړه", "ټیټه", "٪", ""]));
     CITY.forEach(function (c, i) {
       var v = wxVal(i), key = i + "_" + S.day, o = S.wov[key] || {}, r = el("div", "x-item x-item--wx");
       r.appendChild(check(S.cityOn[i], c[0], function (on) { S.cityOn[i] = on; commit(); }));
@@ -562,8 +593,11 @@
       function set(field) { return function (n) { S.wov[key] = S.wov[key] || {}; if (n == null) delete S.wov[key][field]; else S.wov[key][field] = n; commit(true); }; }
       r.appendChild(numInput("wx-" + i + "-max", v.max == null ? "" : Math.round(v.max), o.max != null, c[0] + " لوړه", set("max")));
       r.appendChild(numInput("wx-" + i + "-min", v.min == null ? "" : Math.round(v.min), o.min != null, c[0] + " ټیټه", set("min")));
+      r.appendChild(numInput("wx-" + i + "-p", v.p == null ? "" : Math.round(v.p), o.p != null, c[0] + " د باران/واورې چانس ٪", function (n) {
+        set("p")(n == null ? null : Math.max(0, Math.min(100, n)));
+      }));
       var b = el("button", "x-btn x-btn--sm", "اصلي"); b.type = "button";
-      b.disabled = !o.k && o.max == null && o.min == null;
+      b.disabled = !o.k && o.max == null && o.min == null && o.p == null;
       b.addEventListener("click", function () { delete S.wov[key]; commit(true); });
       r.appendChild(b); L.appendChild(r);
     });
@@ -592,13 +626,16 @@
     segs("daySeg", S.day, function (v) { S.day = +v; commit(true); });
     $("titleIn").value = S.titles[S.type] || "";
     $("solarCk").checked = S.solar; $("gregCk").checked = S.greg; $("logoCk").checked = S.logoOn;
-    $("spreadIn").value = S.spread; $("sourceIn").value = S.source;
+    $("spreadIn").value = S.spread;
+    if (document.activeElement !== $("sourceIn")) $("sourceIn").value = fxSource();
+    $("staleNote").hidden = !ratesStale();
     $("fxGroup").hidden = S.type === "wx" || isDate; $("wxGroup").hidden = S.type === "fx" || isDate;
   }
   function commit(rebuild) { save(); syncUI(); if (rebuild) { buildFx(); buildWx(); } draw(); }
 
   $("titleIn").addEventListener("input", function () { S.titles[S.type] = this.value; save(); draw(); });
-  $("sourceIn").addEventListener("input", function () { S.source = this.value; save(); draw(); });
+  $("sourceIn").addEventListener("input", function () { S.source = this.value; S.srcAuto = !this.value.trim(); save(); draw(); });
+  $("sourceIn").addEventListener("change", function () { if (S.srcAuto) this.value = autoSource(); });
   $("spreadIn").addEventListener("change", function () { var n = toNum(this.value); S.spread = n == null ? 0 : n; commit(true); });
   $("solarCk").addEventListener("change", function () { S.solar = this.checked; commit(); });
   $("gregCk").addEventListener("change", function () { S.greg = this.checked; commit(); });
@@ -669,7 +706,35 @@
     CUR.forEach(function (x) { var v = get(x.c); if (v) out[x.c] = afn / v * x.m; });
     return out;
   }
+  // Kabul Sarai Shahzada (sarafi.af), refreshed on the site every 30 min
+  function perOf(per, x) {
+    var n = typeof per === "number" ? per : parseFloat(String(per == null ? "" : per).replace(/[^0-9.]/g, ""));
+    return n > 0 ? n : (x.d || 1);
+  }
+  // rates.json lives beside the published site; static artifact/preview hosts (S3) don't carry it
+  var HAS_DATA = !/amazonaws\.com$/i.test(location.hostname) && location.protocol !== "file:";
+  function fetchSarai() {
+    if (!HAS_DATA) return Promise.reject(new Error("no data folder on this host"));
+    return getJSON("../data/rates.json").then(function (j) {
+      var s = (j && j.sarai) || {}, out = {}, n = 0;
+      CUR.forEach(function (x) {
+        var r = s[x.c]; if (!r) return;
+        var b = toNum(r.buy == null ? "" : r.buy), se = toNum(r.sell == null ? "" : r.sell);
+        if (b == null || b <= 0) return;
+        var k = (x.d || 1) / perOf(r.per, x);
+        out[x.c] = { buy: b * k, sell: se != null && se > 0 ? se * k : null };
+        n++;
+      });
+      if (!n) throw new Error("no sarai rates");
+      S.sarai = out; S.saraiAt = Date.parse(j.updated) || Date.now();
+      return true;
+    });
+  }
   function fetchRates() {
+    return Promise.all([fetchSarai().catch(function () { return false; }), fetchCalc().catch(function () { return false; })])
+      .then(function (r) { if (!r[0] && !r[1]) throw new Error("no rates"); return true; });
+  }
+  function fetchCalc() {
     return getJSON("https://open.er-api.com/v6/latest/USD")
       .then(function (j) { return fromRates(function (c) { return j.rates && j.rates[c]; }); })
       .catch(function () {
@@ -679,17 +744,49 @@
       })
       .then(function (r) { S.rates = r; S.ratesAt = Date.now(); return true; });
   }
+  // multi-model ensemble: median temps/precip/snow, mean chance, rule-based icon
+  var MODELS = ["ecmwf_ifs025", "icon_seamless", "gfs_seamless"];
+  function vals(a) { return a.filter(function (v) { return v != null && isFinite(v); }); }
+  function median(a) {
+    a = vals(a).sort(function (x, y) { return x - y; }); var n = a.length;
+    return !n ? null : n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
+  }
+  function mean(a) { a = vals(a); return a.length ? a.reduce(function (s, v) { return s + v; }, 0) / a.length : null; }
+  function series(d, v, k) {
+    var out = MODELS.map(function (m) { var a = d[v + "_" + m]; return a ? a[k] : null; });
+    if (!vals(out).length && d[v]) out = [d[v][k]];
+    return out;
+  }
+  function cover(c) {
+    if (c == null) return "cloud";
+    if (c <= 1) return "clear"; if (c === 2) return "part"; if (c === 45 || c === 48) return "fog";
+    return "cloud";
+  }
+  function decide(d, k) {
+    var mx = median(series(d, "temperature_2m_max", k)), mn = median(series(d, "temperature_2m_min", k));
+    var pr = median(series(d, "precipitation_sum", k)), sn = median(series(d, "snowfall_sum", k));
+    var pp = mean(series(d, "precipitation_probability_max", k));
+    var codes = vals(series(d, "weather_code", k)).sort(function (x, y) { return x - y; });
+    var mid = codes.length ? codes[Math.floor((codes.length - 1) / 2)] : null, kk;
+    if (pr == null && pp == null) kk = mid == null ? null : wmo(mid);
+    else if ((pp != null && pp < 30) || (pr != null && pr < 0.5)) kk = cover(mid);
+    else if (codes.filter(function (c) { return c >= 95; }).length >= 2) kk = "storm";
+    else if (sn != null && sn >= 0.5 && mx != null && mx <= 6) kk = "snow";
+    else if (sn != null && sn > 0 && mx != null && mx <= 9) kk = "mix";
+    else kk = "rain";
+    return { k: kk, max: mx, min: mn, p: pp == null ? null : Math.round(pp) };
+  }
   function fetchWx() {
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + CITY.map(function (c) { return c[1]; }).join(",") +
       "&longitude=" + CITY.map(function (c) { return c[2]; }).join(",") +
-      "&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FKabul&forecast_days=2";
+      "&models=" + MODELS.join(",") +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,snowfall_sum,rain_sum" +
+      "&timezone=Asia%2FKabul&forecast_days=2";
     return getJSON(url).then(function (j) {
       var arr = Array.isArray(j) ? j : [j];
       S.wx = arr.map(function (loc) {
         var d = loc.daily || {};
-        return [0, 1].map(function (k) {
-          return { k: d.weather_code ? wmo(d.weather_code[k]) : null, max: d.temperature_2m_max ? d.temperature_2m_max[k] : null, min: d.temperature_2m_min ? d.temperature_2m_min[k] : null };
-        });
+        return [0, 1].map(function (k) { return decide(d, k); });
       });
       S.wxAt = Date.now(); return true;
     });
@@ -698,7 +795,7 @@
     var btn = $("refreshBtn"); btn.disabled = true;
     status("د نرخونو او هوا د راوړلو په حال کې…");
     Promise.all([fetchRates().catch(function () { return false; }), fetchWx().catch(function () { return false; })]).then(function (r) {
-      btn.disabled = false; save(); buildFx(); buildWx(); draw();
+      btn.disabled = false; save(); syncUI(); buildFx(); buildWx(); draw();
       var t = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kabul" });
       if (r[0] && r[1]) status("نرخونه او هوا تازه شول · " + dg(t));
       else if (!r[0] && !r[1]) status("انټرنېټ نشته — نرخونه لاسي ولیکئ", true);

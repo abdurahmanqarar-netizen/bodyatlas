@@ -119,7 +119,9 @@
       /* rate and weather rows */
       .x-list { display: grid; }
       .x-item { position: relative; display: grid; grid-template-columns: auto 1fr 78px 78px auto; gap: 8px; align-items: center; padding: 8px 16px; min-height: var(--tap); box-sizing: border-box; }
-      .x-item--wx { grid-template-columns: auto 1fr 100px 52px 52px auto; }
+      .x-item--wx { grid-template-columns: auto 1fr 92px 48px 48px 48px auto; }
+      .x-warn { color: var(--x-or); font-weight: 700; }
+      .x-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .x-item .x-in { padding: 4px 6px; text-align: center; direction: ltr; min-height: 34px; background: rgb(118 118 128 / 0.24); }
       .x-item .x-in.is-edited { box-shadow: inset 0 0 0 1px var(--x-or); }
       .x-item select.x-in { direction: rtl; text-align: right; font-size: 13px; }
@@ -141,7 +143,7 @@
         .x-head-bar { background: #003040; }
       }
       @media (prefers-reduced-motion: reduce) { .x-app *, .x-app *::before { transition: none !important; } }
-      @media (max-width: 380px) { .x-item { grid-template-columns: auto 1fr 66px 66px auto; padding-inline: 12px; gap: 6px; } .x-item--wx { grid-template-columns: auto 1fr 84px 44px 44px auto; } }
+      @media (max-width: 380px) { .x-item { grid-template-columns: auto 1fr 66px 66px auto; padding-inline: 12px; gap: 6px; } .x-item--wx { grid-template-columns: auto 1fr 64px 38px 38px 38px auto; gap: 4px; padding-inline: 10px; } .x-item--wx .x-name svg, .x-item--wx .x-ico-blank { display: none; } }
     </style>
   </head>
   <body>
@@ -216,6 +218,7 @@
               <label class="x-row x-field"><span>د پلور توپیر ٪</span><input class="x-in" id="spreadIn" type="text" inputmode="decimal" /></label>
               <label class="x-row x-field"><span>سرچینه</span><input class="x-in" id="sourceIn" type="text" /></label>
             </div>
+            <p class="x-note x-warn" id="staleNote" role="alert" hidden>نرخونه زاړه دي — لاسي یې وګورئ</p>
             <div class="x-card x-list" id="fxList"></div>
             <p class="x-note">هر عدد ته ټک ورکړئ او بدل یې کړئ. «اصلي» بېرته د بازار نرخ راولي. په پوسټر ټک هم تاسو همدې ځای ته راولي.</p>
           </section>
