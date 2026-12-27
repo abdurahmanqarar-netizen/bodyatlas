@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="ps" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>النبراس — د خبرونو مېز</title>
+    <link rel="stylesheet" href="../hark.css?v=1798351194" />
+    <style>
+      :root {
+        --x-deep: #003040;
+        --x-deep-2: #004050;
+        --x-teal: #208090;
+        --x-cyan: #20b0c0;
+        --x-orange: #f57220;
+        --x-white: #ffffff;
+        --x-ink: #eaf6f8;
+        --x-ink-2: #a8c8d0;
+        --x-glass: rgba(0, 64, 80, 0.62);
+        --x-glass-2: rgba(0, 38, 48, 0.55);
+        --x-teal-btn: #1a6c79;
+        --x-cyan-text: #6fdbe7;
+        --x-stroke: rgba(32, 176, 192, 0.3);
+        --x-stroke-2: rgba(234, 246, 248, 0.12);
+        --x-font: "Bahij Janna", "Geist", system-ui, sans-serif;
+      }
+      html,
+      body {
+        background: var(--x-deep);
+        color: var(--x-ink);
+        font-family: var(--x-font);
+        font-size: 15px;
+      }
+      body {
+        margin: 0;
+        padding-bottom: calc(76px + env(safe-area-inset-bottom));
+        overflow-x: hidden;
+        background-image: radial-gradient(900px 500px at 80% -10%, rgba(32, 176, 192, 0.18), transparent 70%);
+        background-attachment: fixed;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+        font-size: 15px;
+        color: inherit;
+      }
+      .x-wrap {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 0 14px;
+      }
+      /* header */
+      .x-head {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--x-glass);
+        -webkit-backdrop-filter: blur(22px) saturate(1.5);
+        backdrop-filter: blur(22px) saturate(1.5);
+        border-bottom: 1px solid var(--x-stroke);
+      }
+      .x-head__in {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .x-head img {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        flex: none;
+      }
+      .x-head h1 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      .x-head p {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--x-ink-2);
+      }
+      .x-home {
+        margin-inline-start: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 100px;
+        border: 1px solid var(--x-stroke);
+        background: var(--x-glass-2);
+        color: var(--x-ink);
+        text-decoration: none;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      /* panels */
+      .x-panel {
+        background: var(--x-glass);
+        border: 1px solid var(--x-stroke);
+        border-radius: 18px;
+        padding: 14px;
+        margin: 12px 0;
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+      }
+      .x-panel h2 {
+        margin: 0 0 8px;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .x-muted {
+        color: var(--x-ink-2);
+        font-size: 13px;
+      }
+      /* controls */
+      .x-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .x-seg {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .x-seg::-webkit-scrollbar {
+        display: none;
+      }
+      .x-chip {
+        flex: none;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 100px;
+        border: 1px solid var(--x-stroke);
+        background: transparent;
+        color: var(--x-ink-2);
+        font-size: 13px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .x-chip[aria-pressed="true"] {
+        background: var(--x-cyan);
+        border-color: var(--x-cyan);
+        color: #002630;
+        font-weight: 700;
+      }
+      .x-field {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--x-stroke);
+        background: rgba(0, 38, 48, 0.6);
+        color: var(--x-ink);
+      }
+      textarea.x-field {
+        min-height: 110px;
+        line-height: 1.7;
+        resize: vertical;
+      }
+      .x-field::placeholder {
+        color: rgba(168, 200, 208, 0.7);
+      }
+      label.x-lab {
+        display: block;
+        font-size: 12px;
+        color: var(--x-ink-2);
+        margin: 10px 0 4px;
+      }
+      .x-btn {
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 12px;
+        border: 1px solid var(--x-stroke);
+        background: var(--x-glass-2);
+        color: var(--x-ink);
+        font-size: 14px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+      }
+      .x-btn:active {
+        transform: scale(0.98);
+      }
+      .x-btn--main {
+        background: var(--x-orange);
+        border-color: var(--x-orange);
+        color: #2a1000;
+        font-weight: 700;
+      }
+      .x-btn--teal {
+        background: var(--x-teal-btn);
+        border-color: var(--x-teal-btn);
+        color: var(--x-white);
+        font-weight: 700;
+      }
+      .x-btn[disabled] {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .x-icon {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      /* feed cards */
+      .x-cards {
+        display: grid;
+        gap: 10px;
+      }
+      .x-card {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+        text-align: start;
+        padding: 10px;
+        border-radius: 16px;
+        border: 1px solid var(--x-stroke-2);
+        background: rgba(0, 64, 80, 0.5);
+        color: inherit;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .x-card__thumb {
+        width: 86px;
+        height: 86px;
+        flex: none;
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--x-glass-2);
+        position: relative;
+        display: grid;
+        place-items: center;
+      }
+      .x-card__thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .x-card__play {
+        position: absolute;
+        inset-block-end: 4px;
+        inset-inline-start: 4px;
+        background: rgba(0, 38, 48, 0.78);
+        border-radius: 100px;
+        padding: 2px 6px;
+        display: flex;
+      }
+      .x-card__body {
+        min-width: 0;
+        flex: 1;
+      }
+      .x-card__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        font-size: 12px;
+        color: var(--x-ink-2);
+        margin-bottom: 4px;
+      }
+      .x-tag {
+        padding: 1px 8px;
+        border-radius: 100px;
+        background: var(--x-glass-2);
+        border: 1px solid var(--x-stroke-2);
+        font-size: 12px;
+      }
+      .x-tag--star {
+        background: rgba(245, 114, 32, 0.2);
+        border-color: rgba(245, 114, 32, 0.5);
+        color: #ffcda6;
+      }
+      .x-tag--on {
+        background: rgba(32, 176, 192, 0.22);
+        border-color: var(--x-stroke);
+        color: #bdf0f6;
+      }
+      .x-card h3 {
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.5;
+      }
+      .x-clamp2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        font-size: 13px;
+        color: var(--x-ink-2);
+        line-height: 1.6;
+      }
+      /* sheet */
+      .x-sheet {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(0, 24, 32, 0.6);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+      .x-sheet[hidden] {
+        display: none;
+      }
+      .x-sheet__in {
+        width: 100%;
+        max-width: 760px;
+        max-height: 92vh;
+        overflow-y: auto;
+        background: #00343f;
+        border: 1px solid var(--x-stroke);
+        border-radius: 22px 22px 0 0;
+        padding: 12px 14px calc(28px + env(safe-area-inset-bottom));
+      }
+      .x-sheet__bar {
+        position: sticky;
+        top: -12px;
+        background: #00343f;
+        padding: 6px 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-bottom: 1px solid var(--x-stroke-2);
+        margin-bottom: 10px;
+      }
+      .x-sheet__bar strong {
+        font-size: 15px;
+      }
+      .x-x {
+        margin-inline-start: auto;
+        width: 40px;
+        height: 40px;
+        border-radius: 100px;
+        border: 1px solid var(--x-stroke);
+        background: var(--x-glass-2);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+      details.x-src {
+        border: 1px solid var(--x-stroke-2);
+        border-radius: 14px;
+        padding: 10px 12px;
+        background: rgba(0, 38, 48, 0.5);
+        margin-bottom: 10px;
+      }
+      details.x-src summary {
+        cursor: pointer;
+        font-size: 13px;
+        color: var(--x-ink-2);
+        list-style: none;
+      }
+      details.x-src p {
+        margin: 8px 0 0;
+        line-height: 1.8;
+        font-size: 14px;
+      }
+      .x-media img,
+      .x-media video {
+        width: 100%;
+        border-radius: 14px;
+        margin-bottom: 10px;
+        background: #002630;
+      }
+      .x-grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      @media (max-width: 420px) {
+        .x-grid2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      /* source rows */
+      .x-list {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .x-item {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 1px solid var(--x-stroke-2);
+        background: rgba(0, 64, 80, 0.5);
+      }
+      .x-item__b {
+        min-width: 0;
+        flex: 1;
+      }
+      .x-item__b b {
+        font-size: 14px;
+        display: block;
+      }
+      .x-item__b span {
+        font-size: 12px;
+        color: var(--x-ink-2);
+        overflow-wrap: anywhere;
+      }
+      .x-sw {
+        width: 52px;
+        height: 44px;
+        flex: none;
+        border: 0;
+        background: transparent;
+        position: relative;
+        cursor: pointer;
+        padding: 0;
+      }
+      .x-sw::before {
+        content: "";
+        position: absolute;
+        top: 7px;
+        inset-inline: 1px;
+        height: 30px;
+        border-radius: 100px;
+        border: 1px solid var(--x-stroke);
+        background: rgba(0, 38, 48, 0.7);
+        box-sizing: border-box;
+      }
+      .x-sw::after {
+        content: "";
+        position: absolute;
+        top: 11px;
+        inset-inline-end: 5px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--x-ink-2);
+        transition: transform 160ms ease;
+      }
+      .x-sw[aria-checked="true"]::before {
+        background: var(--x-teal);
+        border-color: var(--x-cyan);
+      }
+      .x-sw[aria-checked="true"]::after {
+        background: var(--x-white);
+        transform: translateX(20px);
+      }
+      .x-err {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #ffb59a;
+      }
+      .x-empty {
+        text-align: center;
+        padding: 36px 16px;
+        color: var(--x-ink-2);
+        font-size: 14px;
+        line-height: 1.8;
+      }
+      .x-empty svg {
+        width: 42px;
+        height: 42px;
+        stroke: var(--x-cyan);
+        fill: none;
+        stroke-width: 1.5;
+        margin-bottom: 8px;
+      }
+      /* tabs */
+      .x-tabs {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        z-index: 50;
+        background: var(--x-glass);
+        -webkit-backdrop-filter: blur(22px) saturate(1.5);
+        backdrop-filter: blur(22px) saturate(1.5);
+        border-top: 1px solid var(--x-stroke);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .x-tabs__in {
+        max-width: 760px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .x-tab {
+        min-height: 62px;
+        border: 0;
+        background: transparent;
+        color: var(--x-ink-2);
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        gap: 3px;
+        font-size: 12px;
+        cursor: pointer;
+        padding: 6px 2px;
+      }
+      .x-tab svg {
+        width: 22px;
+        height: 22px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .x-tab[aria-selected="true"] {
+        color: var(--x-cyan-text);
+        font-weight: 700;
+      }
+      .x-toast {
+        position: fixed;
+        inset-inline: 0;
+        bottom: calc(86px + env(safe-area-inset-bottom));
+        z-index: 70;
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+      }
+      .x-toast span {
+        background: var(--x-deep-2);
+        border: 1px solid var(--x-cyan);
+        color: var(--x-ink);
+        border-radius: 100px;
+        padding: 10px 18px;
+        font-size: 13px;
+      }
+      .x-toast[hidden] {
+        display: none;
+      }
+      .x-foot {
+        text-align: center;
+        font-size: 12px;
+        color: var(--x-ink-2);
+        padding: 10px 0 4px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="x-head">
+      <div class="x-head__in">
+        <img id="logo" data-src="../logo-480.png" alt="النبراس" hidden />
+        <div>
+          <h1>النبراس — د خبرونو مېز</h1>
+          <p id="updated">تازه شوی: —</p>
+        </div>
+        <a class="x-home" href="../">
+          <svg class="x-icon" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10V20h13V10" /></svg>
+          بېرته کور ته
+        </a>
+      </div>
+    </header>
+
+    <main class="x-wrap">
+      <!-- خبرونه -->
+      <section id="view-news">
+        <div class="x-panel">
+          <div class="x-seg" id="f-group">
+            <button class="x-chip" type="button" data-g="all" aria-pressed="true">ټول</button>
+            <button class="x-chip" type="button" data-g="important">مهم</button>
+            <button class="x-chip" type="button" data-g="emirate">امارت</button>
+            <button class="x-chip" type="button" data-g="media">رسنۍ</button>
+          </div>
+          <div class="x-seg" id="f-lang" style="margin-top: 8px">
+            <button class="x-chip" type="button" data-l="ps">پښتو</button>
+            <button class="x-chip" type="button" data-l="fa">دري</button>
+            <button class="x-chip" type="button" data-l="en">English</button>
+            <button class="x-chip" type="button" data-l="ar">عربي</button>
+          </div>
+          <label class="x-lab" for="f-q">لټون</label>
+          <input class="x-field" id="f-q" type="search" placeholder="د سرلیک یا متن لټون…" />
+          <label class="x-lab" for="f-src">سرچینه</label>
+          <select class="x-field" id="f-src"><option value="">ټولې سرچینې</option></select>
+          <div class="x-row" style="margin-top: 10px">
+            <button class="x-btn x-btn--teal" type="button" id="btn-refresh">
+              <svg class="x-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v4h-4" /></svg>
+              تازه کړه
+            </button>
+            <span class="x-muted" id="feed-count"></span>
+          </div>
+        </div>
+        <div class="x-cards" id="feed"></div>
+        <div class="x-empty" id="feed-empty">
+          <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z" /><path d="M8 9h8M8 13h8M8 17h5" /></svg>
+          <div>لا تر اوسه هېڅ خبر نشته.</div>
+          <div class="x-muted">کله چې <b>data/news.json</b> برابر شي، خبرونه به دلته راښکاره شي. «تازه کړه» ووهئ.</div>
+        </div>
+      </section>
+
+      <!-- سرچینې -->
+      <section id="view-sources" hidden>
+        <div class="x-panel">
+          <h2>سرچینې</h2>
+          <p class="x-muted">بند شوې سرچینې په فیډ کې نه ښکاري. تنظیم یوازې په دې مبایل کې ساتل کېږي.</p>
+          <div class="x-row" style="margin-top: 10px">
+            <button class="x-btn x-btn--teal" type="button" id="btn-src-refresh">
+              <svg class="x-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v4h-4" /></svg>
+              تازه کړه
+            </button>
+            <span class="x-muted" id="src-status"></span>
+          </div>
+        </div>
+        <div id="src-groups"></div>
+        <div class="x-panel">
+          <h2>سرچینه زیاته کړه</h2>
+          <label class="x-lab" for="s-name">نوم</label>
+          <input class="x-field" id="s-name" placeholder="د سرچینې نوم" />
+          <label class="x-lab" for="s-url">لینک (ویبپاڼه، RSS یا t.me چینل)</label>
+          <input class="x-field" id="s-url" type="url" dir="ltr" placeholder="https://t.me/example" />
+          <label class="x-lab" for="s-lang">ژبه</label>
+          <select class="x-field" id="s-lang">
+            <option value="ps">پښتو</option>
+            <option value="fa">دري</option>
+            <option value="en">English</option>
+            <option value="ar">عربي</option>
+          </select>
+          <div class="x-row" style="margin-top: 10px">
+            <button class="x-btn x-btn--main" type="button" id="btn-src-add">
+              <svg class="x-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+              زیاته یې کړه
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- زما خبرونه -->
+      <section id="view-mine" hidden>
+        <div class="x-panel">
+          <h2>زما خبرونه</h2>
+          <p class="x-muted">هغه خبرونه چې تاسو لیکلي او خوندي کړي دي.</p>
+        </div>
+        <div class="x-cards" id="mine"></div>
+        <div class="x-empty" id="mine-empty">
+          <svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z" /><path d="M9 11h6M9 15h4" /></svg>
+          <div>لا مو هېڅ خبر نه دی خوندي کړی.</div>
+          <div class="x-muted">یو خبر پرانیزئ، بیا یې ولیکئ او «خوندي کړه» ووهئ.</div>
+        </div>
+      </section>
+
+      <!-- تنظیمات -->
+      <section id="view-settings" hidden>
+        <div class="x-panel">
+          <h2>تنظیمات</h2>
+          <label class="x-lab" for="set-key">د Gemini API کیلي</label>
+          <input class="x-field" id="set-key" type="password" dir="ltr" autocomplete="off" placeholder="AIza…" />
+          <p class="x-muted" style="margin-top: 6px">کیلي یوازې ستاسو په مبایل کې ساتل کېږي.</p>
+          <div class="x-row" style="margin-top: 10px">
+            <button class="x-btn x-btn--main" type="button" id="btn-key-save">
+              <svg class="x-icon" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-9" /></svg>
+              کیلي خوندي کړه
+            </button>
+            <a class="x-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">
+              <svg class="x-icon" viewBox="0 0 24 24"><circle cx="9" cy="12" r="4" /><path d="M13 12h8M18 12v3" /></svg>
+              وړیا کیلي واخلئ
+            </a>
+          </div>
+          <label class="x-lab" for="set-lang">د پایلې ژبه</label>
+          <select class="x-field" id="set-lang">
+            <option value="ps">پښتو</option>
+            <option value="fa">دري</option>
+            <option value="en">English</option>
+          </select>
+          <div class="x-item" style="margin-top: 12px">
+            <div class="x-item__b">
+              <b>مهم خبرونه په اتومات ډول بیا ولیکه</b>
+              <span>په ډیفالټ کې بند دی.</span>
+            </div>
+            <button class="x-sw" type="button" id="set-auto" role="switch" aria-checked="false" aria-label="اتومات بیا لیکل"></button>
+          </div>
+        </div>
+        <div class="x-panel">
+          <h2>نورې وسیلې</h2>
+          <div class="x-row">
+            <a class="x-btn" href="../poster/">پوسټر</a>
+            <a class="x-btn" href="../reel/">ریل</a>
+            <a class="x-btn" href="../video/">وېډيو</a>
+            <a class="x-btn" href="../rates/">نرخونه</a>
+          </div>
+        </div>
+        <p class="x-foot">النبراس — د خبرونو مېز · ټول کار په همدې مبایل کې ترسره کېږي.</p>
+      </section>
+    </main>
+
+    <!-- detail sheet -->
+    <div class="x-sheet" id="sheet" hidden>
+      <div class="x-sheet__in" role="dialog" aria-modal="true" aria-label="د خبر سمون">
+        <div class="x-sheet__bar">
+          <strong id="sheet-src">خبر</strong>
+          <button class="x-x" type="button" id="sheet-close" aria-label="بندول">
+            <svg class="x-icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div id="sheet-body"></div>
+      </div>
+    </div>
+
+    <nav class="x-tabs" aria-label="برخې">
+      <div class="x-tabs__in" id="tabs">
+        <button class="x-tab" type="button" data-view="news" aria-selected="true">
+          <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z" /><path d="M8 9h8M8 13h8M8 17h5" /></svg>
+          خبرونه
+        </button>
+        <button class="x-tab" type="button" data-view="sources" aria-selected="false">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M4 12h16M12 4c2.5 2.5 2.5 13 0 16M12 4c-2.5 2.5-2.5 13 0 16" /></svg>
+          سرچینې
+        </button>
+        <button class="x-tab" type="button" data-view="mine" aria-selected="false">
+          <svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z" /><path d="M9 11h6M9 15h4" /></svg>
+          زما خبرونه
+        </button>
+        <button class="x-tab" type="button" data-view="settings" aria-selected="false">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.5 1.5M16.5 16.5 18 18M18 6l-1.5 1.5M7.5 16.5 6 18" /></svg>
+          تنظیمات
+        </button>
+      </div>
+    </nav>
+
+    <div class="x-toast" id="toast" hidden><span></span></div>
+
+    <script src="../hark.js?v=1798351194"></script>
+    <script src="app.js?v=1798351194"></script>
+  <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){})})}</script>
+</body>
+</html>
