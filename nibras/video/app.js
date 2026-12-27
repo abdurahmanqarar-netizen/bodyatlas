@@ -10,12 +10,21 @@
   var sel = 0, lastLive = -2;
 
   function redraw() { dirty = true; }
-  function vidOK() { return S.hasVideo && isFinite(vid.duration) && vid.duration > 0; }
+  /* the clip sequence (clips.js), when loaded and holding clips; else the single <video> */
+  function CL() { var c = window.Clips; return c && c.list.length ? c : null; }
+  function vidOK() { if (CL()) return S.hasVideo && CL().duration() > 0; return S.hasVideo && isFinite(vid.duration) && vid.duration > 0; }
+  function vdur() { return CL() ? CL().duration() : vid.duration; }
   function dur() {
     if (S.hasAudio && isFinite(aud.duration) && aud.duration > 0) return aud.duration;
-    return vidOK() ? vid.duration : 0;
+    return vidOK() ? vdur() : 0;
   }
-  function now() { return S.hasAudio ? aud.currentTime : vidOK() ? vid.currentTime : 0; }
+  function now() { return S.hasAudio ? aud.currentTime : vidOK() ? (CL() ? CL().time() : vid.currentTime) : 0; }
+  function seqEnd() {
+    if (playing && O && O.enabled() && oT() < 0) return O.start(0);
+    playing = false; setPlayIcon(); if (window.NibrasMusic) NibrasMusic.pause();
+  }
+  function vPlay() { if (CL()) { CL().onEnd = S.hasAudio ? null : seqEnd; return CL().play(); } return vid.play(); }
+  function vPause() { if (window.Clips) Clips.pause(); vid.pause(); }
   var O = window.NibrasOutro;
   function oT() { return O ? O.time() : -1; }
   function tdur() { var D = dur(); return D && O && O.enabled() ? D + O.duration : D; }
@@ -41,7 +50,7 @@
         dest = AC.createMediaStreamDestination ? AC.createMediaStreamDestination() : null;
         vGain = AC.createGain(); aGain = AC.createGain();
         [vGain, aGain].forEach(function (g) { g.connect(AC.destination); if (dest) g.connect(dest); });
-        AC.createMediaElementSource(vid).connect(vGain);
+        if (window.Clips) Clips.connect(AC, vGain); else AC.createMediaElementSource(vid).connect(vGain);
         AC.createMediaElementSource(aud).connect(aGain);
       } catch (e) { console.warn(e); }
     }
@@ -52,6 +61,13 @@
   }
   function applyGains() {
     var vg = S.hasAudio ? (S.mixOrig ? 0.15 : 0) : 1;
+    if (window.Clips) {
+      /* clips.js sets each clip's own level; the bus (or base) carries the mix */
+      if (vGain) { vGain.gain.value = vg; aGain.gain.value = 1; }
+      Clips.setBase(vGain ? 1 : vg);
+      vid.loop = false;
+      return;
+    }
     if (vGain) { vid.muted = false; vid.volume = 1; vGain.gain.value = vg; aGain.gain.value = 1; }
     else { vid.muted = vg === 0; vid.volume = vg || 1; }
     vid.loop = S.hasAudio;
@@ -66,22 +82,27 @@
     if (tnow() >= tdur() - 0.05) seek(0);
     var ps = [];
     if (oT() >= 0) O.resume();
-    else if (S.hasAudio) { ps.push(aud.play()); if (vidOK()) ps.push(vid.play()); }
-    else ps.push(vid.play());
+    else if (S.hasAudio) { ps.push(aud.play()); if (vidOK()) ps.push(vPlay()); }
+    else ps.push(vPlay());
     playing = true; setPlayIcon();
     if (window.NibrasMusic) NibrasMusic.play(tnow());
     return Promise.all(ps.map(function (p) { return p && p.catch ? p.catch(function () {}) : p; }));
   }
-  function pause() { aud.pause(); vid.pause(); if (O) O.pause(); playing = false; if (window.NibrasMusic) NibrasMusic.pause(); setPlayIcon(); redraw(); }
+  function pause() { aud.pause(); vPause(); if (O) O.pause(); playing = false; if (window.NibrasMusic) NibrasMusic.pause(); setPlayIcon(); redraw(); }
   function seek(t) {
     t = Math.max(0, Math.min(t, tdur()));
     var wasO = oT() >= 0;
-    if (O && O.enabled() && t > dur()) { aud.pause(); vid.pause(); O.seek(t - dur(), playing); }
+    if (O && O.enabled() && t > dur()) { aud.pause(); vPause(); O.seek(t - dur(), playing); }
     else {
       if (O) O.stop();
-      if (S.hasAudio) { aud.currentTime = t; if (vidOK()) vid.currentTime = t % vid.duration; }
+      if (S.hasAudio) aud.currentTime = t;
+      if (CL()) CL().seek(t);
+      else if (S.hasAudio) { if (vidOK()) vid.currentTime = t % vid.duration; }
       else if (vidOK()) vid.currentTime = t;
-      if (wasO && playing) [S.hasAudio ? aud : null, vidOK() ? vid : null].forEach(function (m) { if (m) { var p = m.play(); if (p && p.catch) p.catch(function () {}); } });
+      if (wasO && playing) {
+        if (S.hasAudio) { var pa = aud.play(); if (pa && pa.catch) pa.catch(function () {}); }
+        if (vidOK()) { var pv = vPlay(); if (pv && pv.catch) pv.catch(function () {}); }
+      }
     }
     if (window.NibrasMusic) NibrasMusic.seek(t);
     S.scroll = -9;
@@ -89,9 +110,10 @@
   }
   function seekAsync(t) {
     return new Promise(function (res) {
-      var el = S.hasAudio ? aud : vid, done = false;
-      function fin() { if (done) return; done = true; el.removeEventListener("seeked", fin); setTimeout(res, 120); }
-      el.addEventListener("seeked", fin);
+      var el = S.hasAudio ? aud : CL() ? CL().elAt(t) : vid, done = false;
+      if (el && el.tagName !== "VIDEO" && el.tagName !== "AUDIO") el = null;
+      function fin() { if (done) return; done = true; if (el) el.removeEventListener("seeked", fin); setTimeout(res, 120); }
+      if (el) el.addEventListener("seeked", fin); else setTimeout(fin, 60);
       setTimeout(fin, 1500);
       seek(t);
     });
@@ -113,8 +135,9 @@
   scrub.addEventListener("input", function () { scrubbing = true; seek((scrub.value / 1000) * tdur()); });
   scrub.addEventListener("change", function () { scrubbing = false; });
 
-  aud.addEventListener("ended", function () { vid.pause(); if (playing && O && O.enabled() && oT() < 0) return O.start(0); playing = false; setPlayIcon(); if (window.NibrasMusic) NibrasMusic.pause(); });
-  vid.addEventListener("ended", function () { if (!S.hasAudio) { if (playing && O && O.enabled() && oT() < 0) return O.start(0); playing = false; setPlayIcon(); if (window.NibrasMusic) NibrasMusic.pause(); } });
+  aud.addEventListener("ended", function () { vPause(); seqEnd(); });
+  /* with clips.js the sequence reports its own end (onEnd); clip 1 ending is not the end */
+  vid.addEventListener("ended", function () { if (!S.hasAudio && !CL()) seqEnd(); });
   ["seeked", "loadeddata"].forEach(function (ev) { vid.addEventListener(ev, redraw); aud.addEventListener(ev, redraw); });
 
   /* ---------- tabs and segmented controls ---------- */
@@ -365,6 +388,7 @@
   function loop() {
     if (playing || exporting || dirty) {
       var D = tdur(), t = tnow(), o = oT();
+      if (o < 0 && CL()) CL().sync(t);
       if (o >= 0) O.draw(ctx, o, cv.width, cv.height); else NB.draw(ctx, cv.width, cv.height, t, dur(), vid);
       dirty = false;
       if (!scrubbing) scrub.value = D ? Math.round((t / D) * 1000) : 0;
@@ -385,7 +409,7 @@
   if (document.fonts && document.fonts.load) {
     Promise.all([document.fonts.load('700 40px "Bahij Janna"'), document.fonts.load('400 40px "Bahij Janna"')]).then(redraw, redraw);
   }
-  NB.app = { dur: dur, now: now, tdur: tdur, tnow: tnow, seek: seek, redraw: redraw, renderChunks: renderChunks };
+  NB.app = { dur: dur, now: now, tdur: tdur, tnow: tnow, seek: seek, redraw: redraw, renderChunks: renderChunks, resize: resize };
   resize(); audioUI();
   requestAnimationFrame(loop);
 })();

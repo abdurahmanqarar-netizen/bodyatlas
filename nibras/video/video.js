@@ -240,7 +240,11 @@
     g.addColorStop(0, "#004050"); g.addColorStop(1, D1);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-    if (vid && S.hasVideo && vid.readyState >= 2 && vid.videoWidth) {
+    var CL = window.Clips, fr = CL && CL.list.length ? CL.frameAt(t) : null;
+    if (fr) {
+      CL.paint(ctx, W, H, fr.clip, fr.t, true);
+      if (fr.next && fr.mix > 0) { ctx.globalAlpha = fr.mix; CL.paint(ctx, W, H, fr.next.clip, fr.next.t, false); ctx.globalAlpha = 1; }
+    } else if (vid && S.hasVideo && vid.readyState >= 2 && vid.videoWidth) {
       var vw = vid.videoWidth, vh = vid.videoHeight, sc = Math.max(W / vw, H / vh) * S.zoom;
       var dw = vw * sc, dh = vh * sc, ex = dw - W, ey = dh - H;
       S._ex = ex; S._ey = ey;

@@ -179,7 +179,22 @@
       nav.tabs button { min-height: 52px; padding-top: 6px; gap: 3px; font-size: 12px; font-weight: 400; color: rgba(255,255,255,.6); border-top: 0; justify-content: flex-start; transition: color var(--ease), transform var(--ease); }
       nav.tabs button span { font-size: 0; }
       nav.tabs button.on { color: var(--or-text); font-weight: 700; border-top-color: transparent; }
-      nav.tabs { grid-template-columns: repeat(8, 1fr); }
+      nav.tabs { grid-template-columns: repeat(9, minmax(48px, 1fr)); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+      nav.tabs::-webkit-scrollbar { display: none; }
+      nav.tabs button { min-width: 48px; }
+      /* clips tab */
+      .x-clip-n { font-size: 13px; color: var(--te); min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
+      .x-clip-x { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.4; }
+      .x-clip-x b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .x-clip-x small { font-size: 12px; color: var(--soft); }
+      .x-clip-b:disabled { opacity: .35; cursor: default; }
+      .x-trim { position: relative; height: 44px; background: var(--d2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; cursor: ew-resize; touch-action: none; outline: none; }
+      .x-trim:focus-visible { border-color: var(--te); }
+      .x-trim-sel { position: absolute; top: 0; bottom: 0; right: 0; width: 100%; background: rgba(245,114,32,.28); border-left: 4px solid var(--or); border-right: 4px solid var(--or); box-sizing: border-box; }
+      .x-trim-head { position: absolute; top: 0; bottom: 0; width: 2px; margin-right: -1px; background: var(--wh); }
+      .x-num { width: 100%; font: inherit; font-size: 16px; color: var(--wh); background: var(--d2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 44px; outline: none; direction: ltr; text-align: center; }
+      .x-num:focus { border-color: var(--te); }
+      .x-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
       .x-mus { list-style: none; margin: 0; padding: 0; }
       .x-mus li { display: flex; align-items: center; gap: 8px; min-height: 48px; border-bottom: .5px solid var(--hair, var(--line)); }
       .x-mus label { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: 15px; }
@@ -246,6 +261,50 @@
             <div class="row sp">
               <p class="hint">د ځای بدلولو لپاره وېډيو په مخکتنه کې کش کړئ.</p>
               <button class="btn" id="resetPan">بیا برابر</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- CLIPS -->
+        <section class="tab" id="tab-clips">
+          <h2>کلیپونه</h2>
+          <div class="field">
+            <label class="btn pri wide" for="clipFile"><i data-icon="video"></i>وېډيو یا انځور زیات کړئ</label>
+            <input type="file" id="clipFile" accept="video/*,image/*" multiple />
+            <p class="hint file" id="clipMsg" aria-live="polite"></p>
+          </div>
+          <p class="hint" id="clipEmpty">تر اوسه کلیپ نشته. د وېډيو په برخه کې وېډيو انتخاب کړئ، یا دلته وېډيوګانې او انځورونه زیات کړئ.</p>
+          <ul class="chunks" id="clipList"></ul>
+
+          <div class="card" id="clipEdit" hidden style="margin-top:12px">
+            <span class="lbl" id="clipEditTitle"></span>
+            <div id="trimWrap">
+              <div class="row sp"><span class="lbl" style="margin:0">پرې کول (پیل او پای)</span><span class="lbl" style="margin:0" id="trimDur"></span></div>
+              <div class="x-trim" id="trimBar" tabindex="0" role="group" aria-label="د کلیپ پیل او پای. ښي او کیڼ تڼۍ پیل بدلوي، د Shift سره پای.">
+                <i class="x-trim-sel" id="trimSel"></i>
+                <i class="x-trim-head" id="trimHead" hidden></i>
+              </div>
+              <div class="x-grid2" style="margin-top:8px">
+                <label class="lbl">پیل (ث)<input class="x-num" type="number" id="clipIn" min="0" step="0.1" value="0" inputmode="decimal" /></label>
+                <label class="lbl">پای (ث)<input class="x-num" type="number" id="clipOut" min="0" step="0.1" value="0" inputmode="decimal" /></label>
+              </div>
+            </div>
+            <div id="imgLenWrap" hidden>
+              <label class="lbl">د انځور موده (ث)<input class="x-num" type="number" id="clipLen" min="0.5" max="60" step="0.5" value="4" inputmode="decimal" /></label>
+            </div>
+            <button class="btn wide" id="splitBtn" style="margin-top:8px"><i data-icon="scissors" data-size="18"></i>دلته پرې کړه</button>
+            <div id="clipAudio" style="margin-top:12px">
+              <div class="row sp"><span class="lbl" style="margin:0">د کلیپ غږ</span><span class="lbl" style="margin:0" id="clipVolLbl">۱۰۰٪</span></div>
+              <input type="range" id="clipVol" min="0" max="100" value="100" style="width:100%" />
+              <label class="sw">غږ بند <input type="checkbox" id="clipMute" /></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="lbl">د کلیپونو تر منځ لېږد</span>
+            <div class="seg" id="xfadeSeg">
+              <button data-v="cross" class="on">نرم ګډون</button>
+              <button data-v="cut">مستقیم پرې</button>
             </div>
           </div>
         </section>
@@ -483,6 +542,7 @@
 
       <nav class="tabs" aria-label="اوزار">
         <button data-tab="video" class="on"><span data-icon="video" data-size="22"></span>وېډيو</button>
+        <button data-tab="clips"><span data-icon="scissors" data-size="22"></span>کلیپونه</button>
         <button data-tab="text"><span data-icon="type" data-size="22"></span>متن</button>
         <button data-tab="audio"><span data-icon="mic" data-size="22"></span>اوډيو</button>
         <button data-tab="sync"><span data-icon="timer" data-size="22"></span>وخت</button>
@@ -541,6 +601,7 @@
     <script src="video.js"></script>
     <script src="outro.js"></script>
     <script src="app.js"></script>
+    <script src="clips.js"></script>
     <script src="scenes.js"></script>
     <script src="subs.js"></script>
     <script src="music.js"></script>
