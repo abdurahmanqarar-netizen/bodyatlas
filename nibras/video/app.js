@@ -332,56 +332,138 @@
     $("progLbl").textContent = "جوړېږي… " + NB.fa(pc) + "٪";
   }
 
-  $("exportBtn").onclick = function () {
-    var D = dur();
-    msg("");
-    if (!D) { msg("لومړی وېډيو یا اوډيو انتخاب کړئ."); return; }
-    if (!window.MediaRecorder || !cv.captureStream) { msg("دا براوزر وېډيو نه شي ثبتولی. Chrome یا نوی Safari وکاروئ."); return; }
-    ensureAudio(); pause();
-    if (window.NibrasMusic && dest) NibrasMusic.connect(dest);
-    $("outBox").classList.remove("on");
-    if (outURL) { URL.revokeObjectURL(outURL); outURL = null; }
+  /* the export runs while `live`; `enc` is the WebCodecs session (mp4export.js), else `rec` is MediaRecorder */
+  var enc = null, live = false, finishing = false, lastT = 0, lastMove = 0, lastResume = 0;
+
+  function deliver(blob, type, note) {
+    var ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
+    var name = fileName(ext);
+    outFile = null;
+    try { outFile = new File([blob], name, { type: type }); } catch (e) {}
+    outURL = URL.createObjectURL(blob);
+    var a = $("dlLink"); a.href = outURL; a.download = name;
+    var canShare = outFile && navigator.canShare && navigator.canShare({ files: [outFile] });
+    $("shareBtn").hidden = !canShare;
+    $("outBox").classList.add("on");
+    msg("وېډيو چمتو ده (" + (ext === "mp4" ? "MP4 ✓" : "WEBM") + " · " + note + ").");
+  }
+  function endExport() { live = false; finishing = false; enc = null; pause(); setBusy(false); }
+
+  function startRecorder() {
+    if (!window.MediaRecorder || !cv.captureStream) { msg("دا براوزر وېډيو نه شي ثبتولی. Chrome یا نوی Safari وکاروئ."); return false; }
     mime = pickMime();
     var stream = cv.captureStream(30);
     if (dest) dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
     var opts = { videoBitsPerSecond: S.quality === 1080 ? 8000000 : 5000000, audioBitsPerSecond: 128000 };
     if (mime) opts.mimeType = mime;
-    try { rec = new MediaRecorder(stream, opts); } catch (e) { msg("ثبت پیل نه شو: " + e.message); return; }
-    parts = []; cancelled = false;
+    try { rec = new MediaRecorder(stream, opts); } catch (e) { msg("ثبت پیل نه شو: " + e.message); return false; }
+    parts = [];
     rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
     rec.onstop = function () {
       stream.getVideoTracks().forEach(function (t) { t.stop(); });
-      pause(); setBusy(false);
+      endExport();
       if (cancelled) { msg("لغوه شو."); return; }
       var type = (rec.mimeType || mime || "video/webm").split(";")[0];
-      var ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
-      var blob = new Blob(parts, { type: type });
-      outFile = null;
-      try { outFile = new File([blob], fileName(ext), { type: type }); } catch (e) {}
-      outURL = URL.createObjectURL(blob);
-      var a = $("dlLink"); a.href = outURL; a.download = fileName(ext);
-      var canShare = outFile && navigator.canShare && navigator.canShare({ files: [outFile] });
-      $("shareBtn").hidden = !canShare;
-      $("outBox").classList.add("on");
-      msg("وېډيو چمتو ده (" + ext.toUpperCase() + ").");
+      deliver(new Blob(parts, { type: type }), type, "MediaRecorder");
     };
+    return true;
+  }
+
+  function begin() {
     setBusy(true); progress(0);
     seekAsync(0).then(function () {
-      if (cancelled) return;
-      rec.start(1000);
+      if (cancelled) { endExport(); return; }
+      if (enc) enc.begin(); else rec.start();   /* no timeslice: one whole file, not fragments */
+      live = true; lastT = 0; lastMove = lastResume = performance.now();
       play();
     });
+  }
+
+  $("exportBtn").onclick = function () {
+    var D = dur();
+    msg("");
+    if (!D) { msg("لومړی وېډيو یا اوډيو انتخاب کړئ."); return; }
+    ensureAudio(); pause();
+    if (window.NibrasMusic && dest) NibrasMusic.connect(dest);
+    $("outBox").classList.remove("on");
+    if (outURL) { URL.revokeObjectURL(outURL); outURL = null; }
+    cancelled = false; enc = null; rec = null; live = false; finishing = false;
+    var M = window.NibrasMP4;
+    if (!M || !M.available()) { if (startRecorder()) begin(); return; }
+    var track = dest ? dest.stream.getAudioTracks()[0] || null : null;
+    var set = track && track.getSettings ? track.getSettings() : {};
+    setBusy(true); progress(0);
+    M.prepare({
+      canvas: cv,
+      bitrate: S.quality === 1080 ? 8000000 : 5000000,
+      audioTrack: track,
+      sampleRate: (AC && AC.sampleRate) || set.sampleRate || 48000,
+      channels: (dest && dest.channelCount) || set.channelCount || 2
+    }).then(function (s) { return s; }, function () { return null; }).then(function (s) {
+      if (cancelled) { if (s) s.cancel(); endExport(); return; }
+      if (s) { enc = s; begin(); return; }
+      setBusy(false);
+      if (startRecorder()) begin();
+    });
   };
-  $("cancelBtn").onclick = function () { cancelled = true; if (rec && rec.state !== "inactive") rec.stop(); else { pause(); setBusy(false); } };
+
+  function finishExport() {
+    if (finishing) return;
+    finishing = true; live = false;
+    progress(1);
+    if (enc) {
+      var s = enc, hasAudio = s.audio;
+      pause();
+      s.finish().then(function (blob) {
+        endExport();
+        if (cancelled) { msg("لغوه شو."); return; }
+        deliver(blob, "video/mp4", "WebCodecs" + (hasAudio ? "" : " · غږ نه لري: دا براوزر غږ نه شي اخیستی"));
+      }, function (e) {
+        endExport();
+        msg("وېډيو جوړه نه شوه: " + (e && e.message ? e.message : e));
+      });
+    } else if (rec && rec.state !== "inactive") {
+      try { rec.requestData(); } catch (e) {}
+      rec.stop();
+    } else endExport();
+  }
+
+  $("cancelBtn").onclick = function () {
+    cancelled = true;
+    if (enc) { enc.cancel(); endExport(); msg("لغوه شو."); }
+    else if (rec && rec.state !== "inactive") { live = false; rec.stop(); }
+    else { endExport(); }
+  };
   $("shareBtn").onclick = function () {
     if (!outFile) return;
     navigator.share({ files: [outFile], title: "النبراس" }).catch(function () {});
   };
+
+  /* keep playback running during export: pick up where it stopped, never restart from 0 */
+  function resumeExport() {
+    ensureAudio();
+    var D0 = dur();
+    if (oT() >= 0) O.resume();
+    else if (now() >= D0 - 0.3 || (S.hasAudio && aud.ended)) {
+      if (O && O.enabled()) O.start(0); else return finishExport();
+    } else {
+      if (S.hasAudio) { var pa = aud.play(); if (pa && pa.catch) pa.catch(function () {}); }
+      if (!S.hasAudio || vidOK()) { var pv = vPlay(); if (pv && pv.catch) pv.catch(function () {}); }
+    }
+    playing = true; setPlayIcon();
+    if (window.NibrasMusic) NibrasMusic.play(tnow());
+  }
+
   function checkExport() {
-    if (!exporting || !rec || rec.state !== "recording") return;
-    var D = tdur(), t = tnow();
+    if (!exporting || !live || finishing) return;
+    var D = tdur(), t = tnow(), n = performance.now();
     progress(t / D);
-    if (!playing || t >= D - 0.04) { progress(1); rec.stop(); }
+    if (enc) enc.frame(t);
+    if (t >= D - 0.04) { finishExport(); return; }
+    if (t > lastT + 0.001) { lastT = t; lastMove = n; }
+    if (!playing && n - lastResume > 500) { lastResume = n; resumeExport(); }
+    /* stuck with no progress for 10 s: save what was made rather than hang */
+    if (n - lastMove > 10000) finishExport();
   }
 
   /* ---------- render loop ---------- */
