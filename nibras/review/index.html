@@ -86,6 +86,13 @@ function ago(t,plain){if(!t)return"";var d=new Date(t);if(isNaN(d))return"";var 
   var k=new Date(d.getTime()+270*60000),hh=k.getUTCHours(),mm=k.getUTCMinutes();
   var txt=rel+" · "+fa((hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm);
   return plain?txt:'<span class="ago">🕒 '+txt+'</span>'}
+// user 2026-12-29: «تازه خبر» pill only while the news is fresh (2 hours)
+function fresh(t){if(!t)return true;var d=new Date(t);return isNaN(d)||Date.now()-d<=2*3600000}
+function openReel(o){
+  // reel: go straight to the reel editor with this reel's stories; its «تغیرات ثبت کړئ» saves the new video back here
+  try{localStorage.setItem("nibras-handoff",JSON.stringify({ts:Date.now(),items:o.items||[],returnTo:o.id}))}catch(e){toast("ونه شو");return}
+  location.href="../reel/?from=news";
+}
 function img(u){if(!u)return"";return /^https?:/.test(u)?u:RAW+u.replace(/^\//,"")}
 function api(method,path,body){
   var h={"Accept":"application/vnd.github+json","Authorization":"Bearer "+P.getToken()};
@@ -129,7 +136,7 @@ function render(){
 var editing=null,newPoster=null;
 $("pedit").onclick=function(){
   var f=$("ef"),o=editing.o;
-  try{localStorage.setItem("nibras-handoff",JSON.stringify({ts:Date.now(),time:Date.now(),headline:f.elements.headline.value||f.elements.title.value,location:f.elements.location.value,imageUrl:img(o.image||""),returnTo:o.id}))}catch(e){}
+  try{localStorage.setItem("nibras-handoff",JSON.stringify({ts:Date.now(),time:Date.now(),headline:f.elements.headline.value||f.elements.title.value,location:f.elements.location.value,imageUrl:img(o.image||""),tag:fresh(o.news_time||o.queued),returnTo:o.id}))}catch(e){}
   window.open("../poster/?from=news","_blank");
 };
 $("pfile").onchange=function(){
@@ -180,7 +187,7 @@ main.addEventListener("click",function(e){
   var b=e.target.closest("button[data-a]");if(!b)return;var id=b.closest("[data-id]").getAttribute("data-id"),a=b.getAttribute("data-a");
   if(a==="pub")act(id,function(it){it.status="approved"},"review: publish "+id,"خپرېږي – وېبسایټ او فیسبوک ~۳ دقیقې");
   else if(a==="rej"){if(confirm("دا خبر رد شي؟"))act(id,function(it){it.status="rejected"},"review: reject "+id,"رد شو")}
-  else if(a==="ed")openEdit(Q.items.find(function(x){return x.id===id}),"q");
+  else if(a==="ed"){var qi=Q.items.find(function(x){return x.id===id});if(qi&&qi.type==="reel"){if(qi.items&&qi.items.length)openReel(qi);else toast("د دې ریل خبرونه نشته")}else openEdit(qi,"q")}
   else if(a==="ped")openEdit(ARTS.find(function(x){return x.id===id}),"p");
   else if(a==="pdel"){if(confirm("دا خبر له وېبسایټه ړنګ شي؟"))P.remove(id).then(function(){toast("ړنګ شو");reloadArts()},function(e){toast("تېروتنه: "+e.message,4000)})}
 });

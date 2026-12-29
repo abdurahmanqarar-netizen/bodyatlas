@@ -2080,7 +2080,7 @@
 
         // "تازه خبر" pill toggle, on by default
         $("tag-toggle").addEventListener("click", function () {
-          state.tag = !state.tag;
+          state.tag = !state.tag; tagHold = null;
           this.setAttribute("aria-checked", String(state.tag));
           $("tag-state").textContent = state.tag ? "ON" : "OFF";
           schedule();
@@ -2220,10 +2220,11 @@
         var SET_KEY = "nibras-poster-settings";
         var DEFAULTS = { template: "classic", size: "square", hScale: 1, hColor: "", eColor: "", tag: true, decor: true, dateOn: true, dateMode: "both", layout: 1, split: "h", logo: "none", logoScale: 1, logoDx: 0, logoDy: 0 };
         var booted = false, suppress = false;
+        var tagHold = null; // news handoff can force the «تازه خبر» pill for one poster without changing the remembered setting
         function getSettings() {
           return {
             template: state.template, size: state.size, hScale: state.hScale, hColor: state.hColor, eColor: state.eColor,
-            tag: state.tag, decor: state.decor, dateOn: dateOpt.on, dateMode: dateOpt.mode, layout: state.layout, split: state.split,
+            tag: tagHold ? tagHold.saved : state.tag, decor: state.decor, dateOn: dateOpt.on, dateMode: dateOpt.mode, layout: state.layout, split: state.split,
             logo: state.logo ? (state.logo === brandLogo ? "brand" : "custom") : "none",
             logoScale: state.logoScale, logoDx: state.logoDx, logoDy: state.logoDy
           };
@@ -2533,6 +2534,11 @@
           if (!ts || Math.abs(Date.now() - ts) > 3600000) return;
           if (h.headline) $("headline").value = String(h.headline);
           if (h.location) $("place").value = String(h.location);
+          // user 2026-12-29: «تازه خبر» only on fresh news; the desk sends tag=false for older items
+          if (typeof h.tag === "boolean") {
+            tagHold = { saved: loadSettings().tag !== false };
+            state.tag = h.tag; setSwitch("tag-toggle", "tag-state", state.tag);
+          }
           schedule();
           onChange();
           toast("له خبرونو مېز څخه راغی");

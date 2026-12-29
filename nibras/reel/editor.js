@@ -355,6 +355,79 @@
       });
     });
   }
+  /* ---------- review queue: edit a queued reel and save it back (user 2026-12-29) ---------- */
+  function reviewReturn(id) {
+    var GH = "https://api.github.com/repos/abdurahmanqarar-netizen/alnibras/contents/";
+    var token = ""; try { token = localStorage.getItem("alnibras_gh_token") || ""; } catch (e) {}
+    var bar = document.createElement("div");
+    bar.setAttribute("style", "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;display:flex;gap:8px;align-items:center");
+    var save = document.createElement("button"), back = document.createElement("button");
+    var css = "border:0;border-radius:14px;padding:14px 20px;font:inherit;font-weight:700;font-size:17px;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer;";
+    save.type = back.type = "button";
+    save.setAttribute("style", css + "background:#1f9d55");
+    back.setAttribute("style", css + "background:#555");
+    save.textContent = "⏳ ریل راځي…"; save.disabled = true;
+    back.textContent = "شاته";
+    bar.appendChild(save); bar.appendChild(back); document.body.appendChild(bar);
+    back.onclick = function () { if (window.ReelExport && ReelExport.recording) return; location.href = "../review/"; };
+    (function wait() { if (window.__reelReady) { save.disabled = false; save.textContent = "✓ تغیرات ثبت کړئ"; } else setTimeout(wait, 400); })();
+    function b64(blob) {
+      return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(",")[1]); }; r.onerror = rej; r.readAsDataURL(blob); });
+    }
+    function api(method, path, body) {
+      var h = { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + token };
+      if (body) h["Content-Type"] = "application/json";
+      return fetch(GH + path + (method === "GET" ? "?ref=main&t=" + Date.now() : ""), { method: method, headers: h, body: body ? JSON.stringify(body) : undefined, cache: "no-store" })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || r.status); return j; }); });
+    }
+    function dec(c) { return decodeURIComponent(escape(atob(c.replace(/\n/g, "")))); }
+    function enc(t) { return btoa(unescape(encodeURIComponent(t))); }
+    function edited() {
+      return stories.map(function (s) {
+        var o = s._src || {};
+        return { headline: s.text, location: s.loc, imageUrl: o.imageUrl || "", videoUrl: o.videoUrl || "" };
+      });
+    }
+    window.__reelReturnHook = function (blob, ext) {
+      save.textContent = "⏳ پورته کېږي…";
+      var path = "videos/daily/" + id.replace(/^reel-/, "") + "-e" + Date.now().toString(36) + "." + ext;
+      var items = edited();
+      b64(blob).then(function (c) {
+        return api("PUT", path, { message: "reel: edited " + id, content: c, branch: "main" });
+      }).then(function upd(_, tries) {
+        tries = tries || 0;
+        return api("GET", "data/queue.json").then(function (j) {
+          var q = JSON.parse(dec(j.content));
+          var it = (q.items || []).find(function (x) { return x.id === id; });
+          if (!it) throw new Error("ریل په انتظار لیست کې نشته");
+          it.video = path; it.items = items; it.edited = true;
+          if (items[0] && items[0].imageUrl) it.image = items[0].imageUrl;
+          return api("PUT", "data/queue.json", { message: "review: reel edit " + id, content: enc(JSON.stringify(q, null, 1) + "\n"), branch: "main", sha: j.sha });
+        }).catch(function (e) { if (tries < 2 && /sha|conflict|409/i.test(e.message)) return upd(null, tries + 1); throw e; });
+      }).then(function () {
+        save.textContent = "✓ ثبت شو";
+        toast("تغیرات ثبت شول؛ اوس په انتظار لیست کې «خپور کړئ» ووهئ");
+        setTimeout(function () { location.href = "../review/"; }, 1500);
+      }).catch(function (e) {
+        save.disabled = false; save.textContent = "✓ تغیرات ثبت کړئ";
+        toast("ثبت نه شو: " + e.message);
+      });
+    };
+    save.onclick = function () {
+      if (!token) { toast("لومړی د بیاکتنې پاڼه کې ټوکن ثبت کړئ"); return; }
+      if (!stories.length) { toast("ریل کې هېڅ خبر نشته"); return; }
+      var r = document.querySelector('#e-quality input[value="720"]');
+      if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
+      save.disabled = true; save.textContent = "⏳ ریل جوړېږي… (پاڼه خلاصه پرېږدئ)";
+      if (window.ReelExport) ReelExport.start();
+      (function watch() {
+        setTimeout(function () {
+          if (window.ReelExport && ReelExport.recording) return watch();
+          if (save.textContent.indexOf("جوړېږي") >= 0) { save.disabled = false; save.textContent = "✓ تغیرات ثبت کړئ"; }
+        }, 5000);
+      })();
+    };
+  }
   (function handoff() {
     var params;
     try { params = new URLSearchParams(location.search); } catch (e) { return; }
@@ -378,11 +451,12 @@
       var hs0 = (parseInt(hSize.value, 10) || 100) / 100;
       var made = d.items.map(function (it) {
         var st = makeStory({ text: String(it.headline || "").trim(), loc: String(it.location || "").trim(), blob: null, hs: hs0 });
-        stories.push(st); return st;
+        st._src = it; stories.push(st); return st;
       });
       changed();
       selectStory(made[0]);
-      toast("د ورځې خبرونه راغلل");
+      toast(d.returnTo ? "ریل د ایډیټ لپاره راغی" : "د ورځې خبرونه راغلل");
+      if (d.returnTo) reviewReturn(String(d.returnTo));
       var k = 0;
       (function nextMedia() {
         if (k >= made.length) { window.__reelReady = true; changed(); if (stories[0]) selectStory(stories[0]); return; }
@@ -391,13 +465,13 @@
         if (!u) { nextMedia(); return; }
         fetchImage(u).then(function (blob) {
           var i = stories.indexOf(st);
-          if (i >= 0) stories[i] = makeStory({ text: st.text, loc: st.loc, blob: blob, hs: st.hs });
+          if (i >= 0) { stories[i] = makeStory({ text: st.text, loc: st.loc, blob: blob, hs: st.hs }); stories[i]._src = it; made[k - 1] = stories[i]; }
           nextMedia();
         }, function () {
           if (it.videoUrl && it.imageUrl) {
             fetchImage(it.imageUrl).then(function (blob) {
               var i = stories.indexOf(st);
-              if (i >= 0) stories[i] = makeStory({ text: st.text, loc: st.loc, blob: blob, hs: st.hs });
+              if (i >= 0) { stories[i] = makeStory({ text: st.text, loc: st.loc, blob: blob, hs: st.hs }); stories[i]._src = it; }
               nextMedia();
             }, nextMedia);
           } else nextMedia();

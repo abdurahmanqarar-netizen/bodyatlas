@@ -362,6 +362,14 @@
     var blob = new Blob(chunks, { type: baseType });
     var name = "alnibras-reel-" + stamp() + "." + ext;
 
+    /* review queue edit: hand the finished video to the «تغیرات ثبت کړئ» flow instead of downloading it */
+    if (window.__reelReturnHook) {
+      try { window.__reelReturnHook(blob, ext); } catch (e) {}
+      ReelEditor.time = 0;
+      if (window.ReelAudio) ReelAudio.seek(0);
+      return;
+    }
+
     if (lastUrl) URL.revokeObjectURL(lastUrl);
     lastUrl = URL.createObjectURL(blob);
     try { lastFile = new File([blob], name, { type: baseType }); } catch (e) { lastFile = null; }
