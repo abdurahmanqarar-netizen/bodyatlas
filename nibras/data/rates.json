@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T10:04:56Z",
+ "updated": "2026-12-31T17:59:46Z",
  "sarai": {
   "USD": {
    "buy": 67.8,
@@ -129,7 +129,6 @@
   }
  },
  "dab": {},
- "sarai_error": "<urlopen error [Errno -3] Temporary failure in name resolution>",
- "dab_error": "<urlopen error timed out>",
- "sarai_stale": true
+ "sarai_source": "sarafi.af — سرای شهزاده کابل",
+ "dab_error": "<urlopen error timed out>"
 }
