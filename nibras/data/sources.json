@@ -534,5 +534,14 @@
   "url": "https://almirsaad.com/feed/",
   "group": "emirate",
   "enabled": true
+ },
+ {
+  "id": "etilaatroz-fa",
+  "name": "اطلاعات روز",
+  "lang": "fa",
+  "type": "rss",
+  "url": "https://www.etilaatroz.com/feed/",
+  "group": "media",
+  "enabled": true
  }
 ]
